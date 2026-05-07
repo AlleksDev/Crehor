@@ -44,6 +44,15 @@
     --crehor-radio-card:      20px;
     --crehor-shadow-card:     0 12px 48px rgba(13, 36, 105, 0.14);
     --crehor-shadow-btn:      0 4px 14px rgba(13, 36, 105, 0.35);
+    --crehor-shadow-btn-hover: 0 6px 22px rgba(13, 36, 105, 0.40);
+
+    /* Anillos de foco y error (box-shadow) */
+    --crehor-foco-ring:       rgba(18, 64, 192, 0.13);
+    --crehor-error-ring:      rgba(220, 38, 38, 0.12);
+
+    /* Overlays del hero (gradientes semitransparentes) */
+    --crehor-hero-overlay-a:  rgba(18, 64, 192, 0.52);
+    --crehor-hero-overlay-b:  rgba(13, 36, 105, 0.38);
 }
 
 * {
@@ -114,7 +123,6 @@ app-vista-materias,
 app-vista-profesores,
 app-vista-agregar-horario,
 app-vista-armar-horario,
-app-login-form,
 app-vista-visualizar-horario,
 app-horario-visible {
     display: flex;
@@ -124,6 +132,214 @@ app-horario-visible {
     width: 100vw;
 }
 
+/* El layout de auth (login/register) no hereda el flex-column del body */
+app-auth-layout {
+    display: block;
+    width: 100vw;
+}
+
 ::-webkit-scrollbar {
     display: none;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   AUTH CARD — Estilos compartidos por login-form y register-form
+   Se definen globalmente para atravesar la encapsulación de Angular
+   ═══════════════════════════════════════════════════════════════ */
+
+/* Animación de entrada del card al ser insertado en el DOM */
+@keyframes authCardEnter {
+    from {
+        opacity: 0;
+        transform: translateY(18px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ── Tarjeta ── */
+.auth-card {
+    width: 100%;
+    background-color: var(--crehor-blanco);
+    border-radius: var(--crehor-radio-card);
+    box-shadow: var(--crehor-shadow-card);
+    padding: var(--crehor-padding-card);
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+    box-sizing: border-box;
+    animation: authCardEnter 0.34s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+}
+
+/* ── Cabecera ── */
+.auth-card__header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.55rem;
+}
+
+.auth-card__title {
+    font-size: 2.8rem;
+    font-weight: 800;
+    color: var(--crehor-azul-oscuro);
+    margin: 0;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.auth-card__divider {
+    width: 52px;
+    height: 3px;
+    background-color: var(--crehor-dorado);
+    border-radius: 2px;
+}
+
+.auth-card__subtitle {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--crehor-azul-oscuro);
+    margin: 0;
+}
+
+/* ── Formulario ── */
+.auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--crehor-gap-form);
+}
+
+/* ── Grupo de campo ── */
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+}
+
+.form-label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--crehor-texto-oscuro);
+    cursor: pointer;
+}
+
+/* ── Input ── */
+.form-input {
+    width: 100%;
+    height: 48px;
+    padding: 0 0.875rem;
+    font-size: 0.93rem;
+    color: var(--crehor-azul-oscuro);
+    background-color: var(--crehor-input-bg);
+    border: 1.5px solid var(--crehor-input-borde);
+    border-radius: var(--crehor-radio-input);
+    box-sizing: border-box;
+    outline: none;
+    transition: border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.form-input::placeholder {
+    color: var(--crehor-placeholder);
+    font-weight: 400;
+}
+
+/* Estado hover */
+.form-input:hover:not(:focus):not(:disabled) {
+    border-color: var(--crehor-input-hover);
+}
+
+/* Estado focus */
+.form-input:focus {
+    border-color: var(--crehor-input-foco);
+    box-shadow: 0 0 0 3px var(--crehor-foco-ring);
+}
+
+/* Estado error */
+.form-group--error .form-input {
+    border-color: var(--crehor-input-error);
+}
+
+.form-group--error .form-input:focus {
+    border-color: var(--crehor-input-error);
+    box-shadow: 0 0 0 3px var(--crehor-error-ring);
+}
+
+.form-error-msg {
+    font-size: 0.78rem;
+    color: var(--crehor-input-error);
+    font-weight: 500;
+}
+
+/* ── Botón principal ── */
+.auth-btn {
+    width: 100%;
+    height: 52px;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--crehor-blanco);
+    background-color: var(--crehor-azul-oscuro);
+    border: none;
+    border-radius: var(--crehor-radio-input);
+    cursor: pointer;
+    box-shadow: var(--crehor-shadow-btn);
+    transition: filter 0.22s ease, transform 0.12s ease, box-shadow 0.22s ease;
+    margin-top: 0.25rem;
+}
+
+.auth-btn:hover:not(:disabled) {
+    filter: brightness(1.14);
+    transform: translateY(-1px);
+    box-shadow: var(--crehor-shadow-btn-hover);
+}
+
+.auth-btn:active:not(:disabled) {
+    filter: brightness(0.95);
+    transform: translateY(0);
+}
+
+.auth-btn:disabled,
+.auth-btn--loading {
+    opacity: 0.60;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* ── Texto pie de tarjeta ── */
+.auth-footer-text {
+    text-align: center;
+    font-size: 0.875rem;
+    color: var(--crehor-texto-muted);
+    margin: 0;
+}
+
+.auth-footer-link {
+    color: var(--crehor-azul-fondo);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+    transition: color 0.18s ease;
+}
+
+.auth-footer-link:hover {
+    color: var(--crehor-azul-oscuro);
+}
+
+/* ── Responsive: card en móvil ── */
+@media (max-width: 640px) {
+    .auth-card {
+        border-radius: 16px;
+        padding: 2rem 1.5rem;
+    }
+
+    .auth-card__title {
+        font-size: 2.2rem;
+    }
+
+    .auth-card__subtitle {
+        font-size: 1.15rem;
+    }
 }

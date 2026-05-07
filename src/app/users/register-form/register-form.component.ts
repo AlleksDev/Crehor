@@ -1,0 +1,91 @@
+import { Component, EventEmitter, Output } from '@angular/core';
+import { UserService } from '../services/user.service';
+import { Iuser } from '../interface/iuser';
+
+interface IRegisterForm {
+  fullName: string;
+  email: string;
+  password: string;
+  confirmPassword: string;
+}
+
+@Component({
+  selector: 'app-register-form',
+  templateUrl: './register-form.component.html',
+  styleUrls: ['./register-form.component.css']
+})
+export class RegisterFormComponent {
+  /** Notifica al AuthLayoutComponent que el usuario quiere volver al login */
+  @Output() goLogin = new EventEmitter<void>();
+
+  registerData: IRegisterForm = {
+    fullName: '',
+    email: '',
+    password: '',
+    confirmPassword: ''
+  };
+
+  passwordMismatch: boolean = false;
+  isSubmitting: boolean = false;
+  registerError: string = '';
+  registerSuccess: boolean = false;
+
+  constructor(private userService: UserService) {}
+
+  /** Valida que las contraseñas coincidan */
+  checkPasswordMatch(): void {
+    this.passwordMismatch =
+      !!this.registerData.confirmPassword &&
+      this.registerData.password !== this.registerData.confirmPassword;
+  }
+
+  /** Emite el evento para que AuthLayoutComponent muestre el formulario de login */
+  goToLogin(): void {
+    this.goLogin.emit();
+  }
+
+  register(): void {
+    this.registerError = '';
+
+    // Validaciones básicas
+    if (
+      !this.registerData.fullName ||
+      !this.registerData.email ||
+      !this.registerData.password ||
+      !this.registerData.confirmPassword
+    ) {
+      alert('Por favor, completa todos los campos.');
+      return;
+    }
+
+    if (this.registerData.password !== this.registerData.confirmPassword) {
+      this.passwordMismatch = true;
+      return;
+    }
+
+    this.isSubmitting = true;
+
+    // Mapea al modelo Iuser que espera el servicio
+    const newUser: Iuser = {
+      id: 0,
+      name: this.registerData.email,
+      password: this.registerData.password,
+      idTeacher: 0
+    };
+
+    this.userService.register(newUser).subscribe({
+      next: () => {
+        this.isSubmitting = false;
+        this.registerSuccess = true;
+        alert('Cuenta creada exitosamente. Ahora puedes iniciar sesión.');
+        this.goToLogin();
+      },
+      error: (err) => {
+        this.isSubmitting = false;
+        this.registerError = 'Hubo un error al crear la cuenta. Intenta de nuevo.';
+        alert(this.registerError);
+        console.error('Error en registro:', err);
+      }
+    });
+  }
+}

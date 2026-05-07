@@ -1,4 +1,4 @@
-import { Component, DoCheck } from '@angular/core';
+import { Component, EventEmitter, Output } from '@angular/core';
 import { Router } from '@angular/router';
 import { Iuser } from '../interface/iuser';
 import { UserService } from '../services/user.service';
@@ -11,6 +11,9 @@ import { jwtDecode } from 'jwt-decode';
   styleUrls: ['./login-form.component.css']
 })
 export class LoginFormComponent {
+  /** Notifica al AuthLayoutComponent que el usuario quiere ir al registro */
+  @Output() goRegister = new EventEmitter<void>();
+
   user: Iuser = {
     id: 0,
     name: '',
@@ -22,8 +25,9 @@ export class LoginFormComponent {
 
   constructor(private router: Router, private userService: UserService, /* private alertService: AlertService */) {}
 
+  /** Emite el evento para que AuthLayoutComponent muestre el formulario de registro */
   goToRegister(): void {
-    this.router.navigate(['/register']);
+    this.goRegister.emit();
   }
 
   validateEmail(email: string): boolean {

@@ -1,0 +1,59 @@
+<main class="auth-page">
+
+  <!-- ══════════════════════════════════════════════════
+       FONDO IZQUIERDO — azul con patrón (posición absoluta)
+       Cubre toda la página como capa base
+       ══════════════════════════════════════════════════ -->
+  <section class="auth-hero" aria-hidden="true">
+    <div class="hero-content">
+      <div class="hero-logo-wrapper">
+        <span class="hero-linea-vertical"></span>
+        <div class="hero-logo-col">
+          <img
+            class="hero-logo"
+            src="crehor-yellow.svg"
+            alt="CREHOR – Logotipo"
+            width="200"
+            height="200">
+          <div class="hero-tags" role="list">
+            <span class="hero-tag" role="listitem">Crea horarios</span>
+            <span class="hero-tag" role="listitem">Optimiza tiempo</span>
+          </div>
+          <p class="hero-description">
+            Gestiona tus horarios académicos de manera eficiente y colaborativa.
+            Asigna profesores, materias y grupos con total control y flexibilidad.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════
+       FONDO DERECHO — panel claro (posición absoluta)
+       Cubre el tercio derecho de la pantalla
+       ══════════════════════════════════════════════════ -->
+  <div class="auth-right-bg" aria-hidden="true"></div>
+
+  <!-- ══════════════════════════════════════════════════
+       PANEL SUPERPUESTO — en flujo normal con z-index alto
+       Flota visualmente sobre ambos fondos (efecto overlay)
+       ══════════════════════════════════════════════════ -->
+  <div class="auth-overlay">
+    <div class="auth-card-wrapper">
+
+      <!-- Formulario de Login -->
+      <app-login-form
+        *ngIf="!showRegister"
+        (goRegister)="onSwitchToRegister()">
+      </app-login-form>
+
+      <!-- Formulario de Registro -->
+      <app-register-form
+        *ngIf="showRegister"
+        (goLogin)="onSwitchToLogin()">
+      </app-register-form>
+
+    </div>
+  </div>
+
+</main>

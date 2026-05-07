@@ -1,0 +1,112 @@
+<div class="auth-card" role="main">
+
+  <!-- Cabecera -->
+  <header class="auth-card__header">
+    <h1 class="auth-card__title">CREHOR</h1>
+    <div class="auth-card__divider" aria-hidden="true"></div>
+    <h2 class="auth-card__subtitle">Crear cuenta</h2>
+  </header>
+
+  <!-- Formulario de registro -->
+  <form
+    class="auth-form"
+    (ngSubmit)="register()"
+    #registerForm="ngForm"
+    novalidate
+    aria-label="Formulario de registro">
+
+    <!-- Campo: Nombre completo -->
+    <div class="form-group">
+      <label class="form-label" for="reg-fullname">Nombre completo:</label>
+      <input
+        class="form-input"
+        id="reg-fullname"
+        type="text"
+        name="fullName"
+        placeholder="Ej. Juan García López"
+        autocomplete="name"
+        [(ngModel)]="registerData.fullName"
+        required
+        aria-required="true">
+    </div>
+
+    <!-- Campo: Correo electrónico -->
+    <div class="form-group">
+      <label class="form-label" for="reg-email">Correo electrónico:</label>
+      <input
+        class="form-input"
+        id="reg-email"
+        type="email"
+        name="email"
+        placeholder="Ej. juanito123@gmail.com"
+        autocomplete="email"
+        [(ngModel)]="registerData.email"
+        required
+        aria-required="true">
+    </div>
+
+    <!-- Campo: Contraseña -->
+    <div class="form-group">
+      <label class="form-label" for="reg-password">Contraseña:</label>
+      <input
+        class="form-input"
+        id="reg-password"
+        type="password"
+        name="password"
+        placeholder="Mínimo 8 caracteres"
+        autocomplete="new-password"
+        [(ngModel)]="registerData.password"
+        (ngModelChange)="checkPasswordMatch()"
+        required
+        aria-required="true">
+    </div>
+
+    <!-- Campo: Confirmar contraseña -->
+    <div class="form-group" [class.form-group--error]="passwordMismatch">
+      <label class="form-label" for="reg-confirm">Confirmar contraseña:</label>
+      <input
+        class="form-input"
+        id="reg-confirm"
+        type="password"
+        name="confirmPassword"
+        placeholder="Repite tu contraseña"
+        autocomplete="new-password"
+        [(ngModel)]="registerData.confirmPassword"
+        (ngModelChange)="checkPasswordMatch()"
+        required
+        aria-required="true"
+        [attr.aria-invalid]="passwordMismatch ? 'true' : null">
+      <span class="form-error-msg" *ngIf="passwordMismatch" role="alert">
+        Las contraseñas no coinciden.
+      </span>
+    </div>
+
+    <!-- Botón principal -->
+    <button
+      class="auth-btn"
+      type="button"
+      [disabled]="isSubmitting || passwordMismatch"
+      [class.auth-btn--loading]="isSubmitting"
+      (click)="register()"
+      aria-label="Crear cuenta en CREHOR">
+      <span *ngIf="!isSubmitting">Registrarse</span>
+      <span *ngIf="isSubmitting" aria-live="polite">Creando cuenta...</span>
+    </button>
+
+  </form>
+
+  <!-- Pie: enlace a login -->
+  <p class="auth-footer-text">
+    ¿Ya tienes una cuenta?
+    <a
+      class="auth-footer-link"
+      (click)="goToLogin()"
+      (keydown.enter)="goToLogin()"
+      role="button"
+      tabindex="0"
+      aria-label="Volver al formulario de inicio de sesión">
+      Iniciar Sesión
+    </a>
+  </p>
+
+</div>

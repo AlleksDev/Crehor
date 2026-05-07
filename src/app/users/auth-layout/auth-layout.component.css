@@ -1,0 +1,210 @@
+/* ══════════════════════════════════════════════════════════════
+   AUTH PAGE — Contenedor raíz
+   Técnica de overlay:
+   · .auth-hero   → position: absolute, inset: 0  (azul, base)
+   · .auth-right-bg → position: absolute, derecha (claro)
+   · .auth-overlay  → position: relative, z-index alto (sobre ambos fondos)
+   El card dentro de .auth-overlay comienza en ~50 % del ancho,
+   penetrando visualmente la zona azul.
+   ══════════════════════════════════════════════════════════════ */
+
+.auth-page {
+  position: relative;
+  min-height: 100vh;
+  overflow: hidden;
+}
+
+/* ── Fondo azul + patrón checkerboard (cubre todo como capa base) ── */
+.auth-hero {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-color: var(--crehor-azul-fondo);
+  background-image:
+    linear-gradient(45deg,  var(--crehor-azul-patron) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--crehor-azul-patron) 25%, transparent 25%),
+    linear-gradient(45deg,  transparent 75%, var(--crehor-azul-patron) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--crehor-azul-patron) 75%);
+  background-size: 56px 56px;
+  background-position: 0 0, 0 28px, 28px -28px, -28px 0px;
+}
+
+/* Gradiente de profundidad sobre el patrón */
+.auth-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    155deg,
+    var(--crehor-hero-overlay-a) 0%,
+    transparent 48%,
+    var(--crehor-hero-overlay-b) 100%
+  );
+  pointer-events: none;
+}
+
+/* ── Contenido del hero: logo, línea, tags, descripción ── */
+.hero-content {
+  position: relative;
+  z-index: 2;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  padding-left: 12rem;
+  /* padding-right reserva espacio para que la tarjeta superpuesta no tape el texto */
+  padding-right: 40%;
+  box-sizing: border-box;
+}
+
+.hero-logo-wrapper {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 5rem;
+}
+
+/* Línea vertical dorada */
+.hero-linea-vertical {
+  display: block;
+  flex-shrink: 0;
+  width: 5px;
+  height: 440px;
+  background: linear-gradient(
+    180deg,
+    var(--crehor-linea-vertical) 10%,
+    transparent 100%
+  );
+  border-radius: 3px;
+}
+
+.hero-logo-col {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.hero-logo {
+  width: 200px;
+  height: auto;
+  display: block;
+  user-select: none;
+}
+
+/* Tags */
+.hero-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.hero-tag {
+  display: inline-block;
+  padding: 0.45rem 1.15rem;
+  background-color: var(--crehor-tag-bg);
+  border: 1px solid var(--crehor-tag-borde);
+  border-radius: 999px;
+  color: var(--crehor-texto-claro);
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+/* Párrafo descriptivo */
+.hero-description {
+  color: var(--crehor-texto-claro);
+  font-size: 1rem;
+  line-height: 1.7;
+  margin: 0;
+  max-width: 300px;
+}
+
+/* ── Fondo claro del panel derecho (cubre el tercio derecho) ── */
+.auth-right-bg {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 36%;
+  background-color: var(--crehor-fondo-panel);
+}
+
+/* ── Panel superpuesto: en flujo normal, z-index 10 ──
+   Ocupa 100 vh en altura y alinea el card a la derecha.
+   El card empieza en ~52 % desde la izquierda (penetra la zona azul)
+   y termina en ~93 % (en la zona clara), creando el efecto "flotante". */
+.auth-overlay {
+  position: relative;
+  z-index: 10;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 15%;
+  padding-top: 2rem;
+  padding-bottom: 2rem;
+  pointer-events: none;      /* evita bloquear clics en el hero */
+  box-sizing: border-box;
+}
+
+.auth-card-wrapper {
+  pointer-events: all;
+  width: 35%;
+  max-width: 500px;
+  min-width: 340px;
+}
+
+/* ════════════════════════════════════
+   RESPONSIVO
+   ════════════════════════════════════ */
+
+/* Tablet (≤ 960px) */
+@media (max-width: 960px) {
+  .hero-content {
+    padding-left: 2rem;
+    padding-right: 52%;
+  }
+
+  .hero-logo {
+    width: 160px;
+  }
+
+  .hero-linea-vertical {
+    height: 360px;
+  }
+
+  .auth-right-bg {
+    width: 30%;
+  }
+
+  .auth-card-wrapper {
+    width: 52%;
+  }
+}
+
+/* Móvil (≤ 640px): sólo se muestra el card sobre fondo azul */
+@media (max-width: 640px) {
+  .hero-content {
+    display: none;
+  }
+
+  .auth-right-bg {
+    display: none;
+  }
+
+  .auth-overlay {
+    justify-content: center;
+    padding-right: 1rem;
+    padding-left: 1rem;
+    align-items: flex-start;
+    padding-top: 2.5rem;
+  }
+
+  .auth-card-wrapper {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+}

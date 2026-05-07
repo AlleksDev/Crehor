@@ -1,109 +1,80 @@
-<main class="login-page">
+<div class="auth-card" role="main">
 
-  <!-- ══ Panel izquierdo: hero visual ══ -->
-  <section class="login-hero" aria-hidden="true">
-    <div class="hero-content">
-      <span class="hero-linea-vertical" aria-hidden="true"></span>
-      <div class="hero-logo-wrapper">
-        <img
-          class="hero-logo"
-          src="crehor-yellow.svg"
-          alt="CREHOR – Logotipo"
-          width="200"
-          height="200">
-        <div class="hero-tags" role="list">
-        <span class="hero-tag" role="listitem">Crea horarios</span>
-        <span class="hero-tag" role="listitem">Optimiza tiempo</span>
-      </div>
+  <!-- Cabecera -->
+  <header class="auth-card__header">
+    <h1 class="auth-card__title">CREHOR</h1>
+    <div class="auth-card__divider" aria-hidden="true"></div>
+    <h2 class="auth-card__subtitle">Acceso autorizado</h2>
+  </header>
 
-      <p class="hero-description">
-        Gestiona tus horarios académicos de manera eficiente y colaborativa.
-        Asigna profesores, materias y grupos con total control y flexibilidad.
-      </p>
-      </div>      
+  <!-- Formulario de login -->
+  <form
+    class="auth-form"
+    (ngSubmit)="login()"
+    #loginForm="ngForm"
+    novalidate
+    aria-label="Formulario de inicio de sesión">
+
+    <!-- Campo: correo electrónico -->
+    <div class="form-group" [class.form-group--error]="!nameValid">
+      <label class="form-label" for="login-email">Correo electrónico:</label>
+      <input
+        class="form-input"
+        id="login-email"
+        type="email"
+        name="name"
+        placeholder="Ej. juanito123@gmail.com"
+        autocomplete="email"
+        [(ngModel)]="user.name"
+        required
+        aria-required="true"
+        [attr.aria-invalid]="!nameValid ? 'true' : null">
+      <span class="form-error-msg" *ngIf="!nameValid" role="alert">
+        Ingresa un correo electrónico válido.
+      </span>
     </div>
-  </section>
 
-  <!-- ══ Panel derecho: formulario de autenticación ══ -->
-  <section class="login-panel">
-    <div class="login-card" role="main">
-
-      <header class="login-card__header">
-        <h1 class="login-card__title">CREHOR</h1>
-        <div class="login-card__divider" aria-hidden="true"></div>
-        <h2 class="login-card__subtitle">Acceso autorizado</h2>
-      </header>
-
-      <form
-        class="login-form"
-        (ngSubmit)="login()"
-        #loginForm="ngForm"
-        novalidate
-        aria-label="Formulario de inicio de sesión">
-
-        <!-- Campo: correo electrónico -->
-        <div class="form-group" [class.form-group--error]="!nameValid">
-          <label class="form-label" for="email">Correo electrónico:</label>
-          <input
-            class="form-input"
-            id="email"
-            type="email"
-            name="name"
-            placeholder="Ej. juanito123@gmail.com"
-            autocomplete="email"
-            [(ngModel)]="user.name"
-            required
-            aria-required="true"
-            [attr.aria-invalid]="!nameValid ? 'true' : null">
-          <span class="form-error-msg" *ngIf="!nameValid" role="alert">
-            Ingresa un correo electrónico válido.
-          </span>
-        </div>
-
-        <!-- Campo: contraseña -->
-        <div class="form-group">
-          <label class="form-label" for="password">Contraseña:</label>
-          <input
-            class="form-input"
-            id="password"
-            type="password"
-            name="password"
-            placeholder="password123"
-            autocomplete="current-password"
-            [(ngModel)]="user.password"
-            required
-            aria-required="true">
-        </div>
-
-        <!-- Botón principal -->
-        <button
-          class="login-btn"
-          type="button"
-          [disabled]="isSubmitting"
-          [class.login-btn--loading]="isSubmitting"
-          (click)="login()"
-          aria-label="Iniciar sesión en CREHOR">
-          <span *ngIf="!isSubmitting">Iniciar Sesión</span>
-          <span *ngIf="isSubmitting" aria-live="polite">Verificando...</span>
-        </button>
-
-      </form>
-
-      <!-- Enlace de registro -->
-      <p class="login-register">
-        ¿No tienes una cuenta?
-        <a
-          class="login-register__link"
-          (click)="goToRegister()"
-          role="button"
-          tabindex="0"
-          (keydown.enter)="goToRegister()"
-          aria-label="Ir al formulario de registro">
-          Regístrate
-        </a>
-      </p>
-
+    <!-- Campo: contraseña -->
+    <div class="form-group">
+      <label class="form-label" for="login-password">Contraseña:</label>
+      <input
+        class="form-input"
+        id="login-password"
+        type="password"
+        name="password"
+        placeholder="password123"
+        autocomplete="current-password"
+        [(ngModel)]="user.password"
+        required
+        aria-required="true">
     </div>
-  </section>
 
-</main>
+    <!-- Botón principal -->
+    <button
+      class="auth-btn"
+      type="button"
+      [disabled]="isSubmitting"
+      [class.auth-btn--loading]="isSubmitting"
+      (click)="login()"
+      aria-label="Iniciar sesión en CREHOR">
+      <span *ngIf="!isSubmitting">Iniciar Sesión</span>
+      <span *ngIf="isSubmitting" aria-live="polite">Verificando...</span>
+    </button>
+
+  </form>
+
+  <!-- Pie: enlace a registro -->
+  <p class="auth-footer-text">
+    ¿No tienes una cuenta?
+    <a
+      class="auth-footer-link"
+      (click)="goToRegister()"
+      (keydown.enter)="goToRegister()"
+      role="button"
+      tabindex="0"
+      aria-label="Ir al formulario de registro">
+      Regístrate
+    </a>
+  </p>
+
+</div>

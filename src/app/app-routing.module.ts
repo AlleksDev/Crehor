@@ -6,7 +6,7 @@ import { VistaArmarHorarioComponent } from './horario/vista-armar-horario/vista-
 import { VistaAgregarHorarioComponent } from './horario/vista-agregar-horario/vista-agregar-horario.component';
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
-import { LoginFormComponent } from './users/login-form/login-form.component';
+import { AuthLayoutComponent } from './users/auth-layout/auth-layout.component';
 import { VistaVisualizarHorarioComponent } from './horario/vista-visualizar-horario/vista-visualizar-horario.component';
 import { HorarioVisibleComponent } from './horario/horario-visible/horario-visible.component';
 
@@ -17,7 +17,9 @@ const routes:Routes = [
   {path: 'materias', component: VistaMateriasComponent},
   {path: 'addmat', component: VistaAgregarHorarioComponent},
   {path: 'armar-horario', component: VistaArmarHorarioComponent},
-  {path: 'login', component: LoginFormComponent},
+  // Ambas rutas usan AuthLayoutComponent; el toggle login/registro es interno
+  {path: 'login', component: AuthLayoutComponent},
+  {path: 'register', component: AuthLayoutComponent},
   {path: 'horario/:id', component: VistaVisualizarHorarioComponent},
   {path: 'home-teacher/:id', component: HorarioVisibleComponent}
 ]
