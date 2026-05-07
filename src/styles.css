@@ -1,14 +1,53 @@
 :root {
+    /* ── Tokens heredados (usados por otros componentes) ── */
     --azul: #334E58;
     --celeste: #48A4C1;
     --cielo: #DCF3FA;
     --blanco: white;
     --negro: black;
     --rojo: red;
+
+    /* ── CREHOR Design System ── */
+
+    /* Paleta de color */
+    --crehor-azul-fondo:      #1240C0;          /* Fondo panel izquierdo (hero) */
+    --crehor-azul-patron:     #0F35AA;          /* Cuadros del patrón checkerboard */
+    --crehor-azul-oscuro:     #0D2469;          /* Textos y botón principal */
+    --crehor-dorado:          #E4B311;          /* Acentos dorados (separador, logo) */
+    --crehor-blanco:          #FFFFFF;          /* Fondo tarjeta */
+    --crehor-fondo-panel:     #F0F2F8;          /* Fondo panel derecho */
+
+    /* Inputs */
+    --crehor-input-bg:        #FFFFFF;          /* Fondo del input */
+    --crehor-input-borde:     #D1D5DB;          /* Borde en reposo */
+    --crehor-input-hover:     #9CA3AF;          /* Borde en hover */
+    --crehor-input-foco:      #1240C0;          /* Borde en focus */
+    --crehor-input-error:     #DC2626;          /* Borde en error */
+    --crehor-placeholder:     #9CA3AF;          /* Color placeholder */
+
+    /* Tipografía */
+    --crehor-texto-oscuro:    #0D2469;          /* Títulos y labels */
+    --crehor-texto-claro:     rgba(255,255,255,0.90); /* Texto sobre fondo azul */
+    --crehor-texto-muted:     #6B7280;          /* Texto secundario */
+
+    /* Elementos decorativos del hero */
+    --crehor-tag-bg:          rgba(0, 0, 0, 0.22);
+    --crehor-tag-borde:       rgba(255, 255, 255, 0.30);
+    --crehor-linea-vertical:  #E4B311;
+
+    /* Espaciados */
+    --crehor-gap-form:        1.5rem;
+    --crehor-padding-card:    3rem;
+
+    /* Bordes y sombras */
+    --crehor-radio-input:     8px;
+    --crehor-radio-card:      20px;
+    --crehor-shadow-card:     0 12px 48px rgba(13, 36, 105, 0.14);
+    --crehor-shadow-btn:      0 4px 14px rgba(13, 36, 105, 0.35);
 }
 
 * {
-    font-family: "Inria Sans", sans-serif;
+    font-family: "Poppins", sans-serif;
 }
 
 body {
