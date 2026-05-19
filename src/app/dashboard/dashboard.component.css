@@ -1,0 +1,156 @@
+.dashboard-container {
+    width: 100%;
+    max-width: 1200px;
+    padding: 2rem;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+/* Header */
+.dashboard-header {
+    background-color: var(--crehor-azul-fondo, #1240C0);
+    border-radius: 8px;
+    padding: 1.5rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: white;
+}
+
+.dashboard-title {
+    margin: 0;
+    font-size: 2rem;
+    font-weight: 700;
+    font-family: 'Times New Roman', Times, serif;
+}
+
+.dashboard-header-icon {
+    font-size: 2.2rem;
+    opacity: 0.9;
+}
+
+/* Main Banner */
+.dashboard-banner {
+    background-color: #D6DEED;
+    border: 1px solid var(--crehor-azul-fondo, #1240C0);
+    border-radius: 8px;
+    padding: 3rem 2rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.dashboard-banner-icon {
+    font-size: 2.8rem;
+    color: var(--crehor-azul-fondo, #1240C0);
+    margin-bottom: 1rem;
+}
+
+.dashboard-banner-title {
+    margin: 0 0 0.5rem 0;
+    color: var(--crehor-azul-oscuro, #0D2469);
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+.dashboard-banner-subtitle {
+    margin: 0 0 1.5rem 0;
+    color: #5C6E99;
+    font-size: 0.85rem;
+}
+
+.btn-nuevo-horario {
+    background-color: var(--crehor-dorado, #E4B311);
+    color: black;
+    font-weight: 600;
+    font-size: 1rem;
+    padding: 0.8rem 1.8rem;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: filter 0.2s;
+}
+
+.btn-nuevo-horario:hover {
+    filter: brightness(1.05);
+}
+
+/* Cards */
+.dashboard-cards {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.5rem;
+}
+
+.dash-card {
+    border-radius: 8px;
+    padding: 1.2rem 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+}
+
+.dash-card--blue {
+    background-color: var(--crehor-azul-fondo, #1240C0);
+    color: white;
+}
+
+.dash-card--white {
+    background-color: white;
+    border: 1.5px solid var(--crehor-azul-fondo, #1240C0);
+    color: var(--crehor-azul-fondo, #1240C0);
+}
+
+.dash-card-icon {
+    font-size: 2.5rem;
+}
+
+.dash-card--blue .dash-card-icon {
+    color: white;
+}
+
+.dash-card--white .dash-card-icon {
+    color: var(--crehor-azul-fondo, #1240C0);
+}
+
+.dash-card-content {
+    display: flex;
+    flex-direction: column;
+}
+
+.dash-card-label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+.dash-card--blue .dash-card-label {
+    opacity: 0.8;
+}
+.dash-card--white .dash-card-label {
+    color: #798DBA;
+}
+
+.dash-card-value {
+    font-size: 2rem;
+    font-weight: 800;
+    line-height: 1;
+    margin-top: 0.2rem;
+}
+
+@media (max-width: 1024px) {
+    .dashboard-cards {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 640px) {
+    .dashboard-cards {
+        grid-template-columns: 1fr;
+    }
+}

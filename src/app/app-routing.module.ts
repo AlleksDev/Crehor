@@ -9,9 +9,11 @@ import { RouterModule, Routes } from '@angular/router';
 import { AuthLayoutComponent } from './users/auth-layout/auth-layout.component';
 import { VistaVisualizarHorarioComponent } from './horario/vista-visualizar-horario/vista-visualizar-horario.component';
 import { HorarioVisibleComponent } from './horario/horario-visible/horario-visible.component';
+import { DashboardComponent } from './dashboard/dashboard.component';
 
 const routes:Routes = [
-  {path: '', component: VistaPrincipalComponent},
+  {path: '', component: DashboardComponent},
+  {path: 'grupos', component: VistaPrincipalComponent},
   {path: 'horarios', component: VistaHorariosComponent},
   {path: 'profs', component: VistaProfesoresComponent},
   {path: 'materias', component: VistaMateriasComponent},

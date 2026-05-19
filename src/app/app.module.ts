@@ -10,10 +10,12 @@ import { HorarioModule } from "./horario/horario.module";
 import { SidebarComponent } from './standalone/sidebar/sidebar.component';
 import { FormsModule } from '@angular/forms';
 import { UsersModule } from './users/users.module';
+import { DashboardComponent } from './dashboard/dashboard.component';
 
 @NgModule({
   declarations: [
-    AppComponent
+    AppComponent,
+    DashboardComponent
   ],
   imports: [
     BrowserModule,

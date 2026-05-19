@@ -24,6 +24,15 @@ export class VistaPrincipalComponent {
       },
       error => {
         console.error('Error al obtener los grupos:', error);
+        // Cargar datos precargados si falla la API
+        this.grupos = [
+          { id: 1, grade: 2, group: 'A', hasSchedule: true, status: 'Activo', startDate: '12 de enero', hours: 12, teachers: 12 },
+          { id: 2, grade: 2, group: 'A', hasSchedule: true, status: 'Activo', startDate: '12 de enero', hours: 20, teachers: 12 },
+          { id: 3, grade: 2, group: 'A', hasSchedule: true, status: 'Activo', startDate: '12 de enero', hours: 10, teachers: 12 },
+          { id: 4, grade: 2, group: 'A', hasSchedule: true, status: 'Activo', startDate: '12 de enero', hours: 40, teachers: 12 },
+          { id: 5, grade: 2, group: 'A', hasSchedule: true, status: 'Activo', startDate: '12 de enero', hours: 12, teachers: 12 },
+          { id: 6, grade: 2, group: 'A', hasSchedule: false, status: 'Inactivo', startDate: '12 de enero', hours: null, teachers: null }
+        ] as any[];
       }
     );
   }
