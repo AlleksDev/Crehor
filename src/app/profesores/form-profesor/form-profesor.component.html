@@ -1,22 +1,114 @@
-<div class="container-form">
-    <form class="form" action="">
-        <div class="header-form">
-            <h1>Agregar profesor</h1>
-            <button class="close-btn" (click)="changeVisibility()">x</button>
+<div class="modal-overlay">
+  <div class="modal-card">
+
+    <!-- Cabecera -->
+    <div class="modal-header">
+      <h2 class="modal-title">Agregar Profesor</h2>
+      <button class="modal-close-btn" (click)="changeVisibility()" aria-label="Cerrar">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <div class="modal-divider"></div>
+
+    <!-- Formulario en grid 2 columnas -->
+    <form class="modal-form" action="">
+
+      <div class="modal-grid">
+
+        <!-- Nombre -->
+        <div class="form-group">
+          <label class="form-label" for="nombre">Nombre</label>
+          <input
+            id="nombre"
+            class="form-input"
+            type="text"
+            placeholder="Ej. Carlos"
+            name="name"
+            [(ngModel)]="prof.name"
+          />
         </div>
-        <label for="">Nombre</label>
-        <input id="nombre" type="text" placeholder="Nombre" name="name" [(ngModel)]="prof.name" /> 
-        <label for="">Apellido(s)</label>
-        <input id="apellido" type="text" placeholder="Apellido" name="lastname" [(ngModel)]="prof.lastname" /> 
-        <label for="">Contraseña</label>
-        <input id="password" type="password" placeholder="Contraseña" name="password" [(ngModel)]="password" /> 
-        <label for="">Telefono</label>
-        <input id="phone" type="text" placeholder="Numero telefonico" class="numero" name="phone" [(ngModel)]="prof.phone" />
-        <select name="especialidad" [value]="prof.specialism" id="especialidad" [(ngModel)]="prof.specialism">
-            <option *ngFor="let espe of especialidades" value={{espe.id}} > {{espe.name}} </option>
-        </select>
-        <label for="">Titulo</label>
-        <input id="numCreditos" type="text" placeholder="Titulo" name="degree" [(ngModel)]="prof.degree" />
-        <button type="button" (click)="clickButton()">Agregar</button>
+
+        <!-- Apellido(s) -->
+        <div class="form-group">
+          <label class="form-label" for="apellido">Apellido(s)</label>
+          <input
+            id="apellido"
+            class="form-input"
+            type="text"
+            placeholder="Ej. Ramírez"
+            name="lastname"
+            [(ngModel)]="prof.lastname"
+          />
+        </div>
+
+        <!-- Contraseña -->
+        <div class="form-group">
+          <label class="form-label" for="password">Contraseña</label>
+          <input
+            id="password"
+            class="form-input"
+            type="password"
+            placeholder="••••••••"
+            name="password"
+            [(ngModel)]="password"
+          />
+        </div>
+
+        <!-- Teléfono -->
+        <div class="form-group">
+          <label class="form-label" for="phone">Teléfono</label>
+          <input
+            id="phone"
+            class="form-input"
+            type="text"
+            placeholder="Ej. 555-1234"
+            name="phone"
+            [(ngModel)]="prof.phone"
+          />
+        </div>
+
+        <!-- Especialidad -->
+        <div class="form-group">
+          <label class="form-label" for="especialidad">Especialidad</label>
+          <select
+            id="especialidad"
+            class="form-input modal-select"
+            name="especialidad"
+            [value]="prof.specialism"
+            [(ngModel)]="prof.specialism"
+          >
+            <option value="" disabled>Seleccionar...</option>
+            <option *ngFor="let espe of especialidades" [value]="espe.id">{{ espe.name }}</option>
+          </select>
+        </div>
+
+        <!-- Título -->
+        <div class="form-group">
+          <label class="form-label" for="numCreditos">Título</label>
+          <input
+            id="numCreditos"
+            class="form-input"
+            type="text"
+            placeholder="Ej. Licenciatura"
+            name="degree"
+            [(ngModel)]="prof.degree"
+          />
+        </div>
+
+      </div><!-- /modal-grid -->
+
+      <!-- Acciones -->
+      <div class="modal-actions">
+        <button type="button" class="modal-btn modal-btn--cancel" (click)="changeVisibility()">
+          Cancelar
+        </button>
+        <button type="button" class="modal-btn modal-btn--primary" (click)="clickButton()">
+          <i class="fa-solid fa-floppy-disk"></i>
+          Guardar
+        </button>
+      </div>
+
     </form>
+  </div>
 </div>

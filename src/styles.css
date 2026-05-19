@@ -36,7 +36,7 @@
     --crehor-linea-vertical:  #E4B311;
 
     /* Espaciados */
-    --crehor-gap-form:        1.5rem;
+    --crehor-gap-form:        0.8rem;
     --crehor-padding-card:    3rem;
 
     /* Bordes y sombras */
@@ -53,6 +53,45 @@
     /* Overlays del hero (gradientes semitransparentes) */
     --crehor-hero-overlay-a:  rgba(18, 64, 192, 0.52);
     --crehor-hero-overlay-b:  rgba(13, 36, 105, 0.38);
+
+    /* ── Sidebar ── */
+    --crehor-sidebar-width:   260px;
+    --crehor-sidebar-bg:      #FFFFFF;
+    --crehor-sidebar-border:  #E5E7EB;
+    --crehor-content-bg:      #F4F6FA;
+
+    /* Navegación sidebar */
+    --crehor-nav-text:        #4B5563;
+    --crehor-nav-active-color:#1240C0;
+    --crehor-nav-active-bg:   rgba(18, 64, 192, 0.07);
+    --crehor-nav-hover-bg:    rgba(18, 64, 192, 0.04);
+
+    /* Tabla */
+    --crehor-tabla-header-bg: #F3F4F6;
+    --crehor-tabla-border:    #E5E7EB;
+    --crehor-tabla-row-hover: #F9FAFB;
+    --crehor-tabla-texto:     #111827;
+    --crehor-tabla-texto-muted:#6B7280;
+
+    /* Badges de estado */
+    --crehor-badge-activo-bg:     rgba(18, 64, 192, 0.10);
+    --crehor-badge-activo-color:  #1240C0;
+    --crehor-badge-inactivo-bg:   rgba(220, 38, 38, 0.10);
+    --crehor-badge-inactivo-color:#DC2626;
+
+    /* Botones de acción en tabla */
+    --crehor-accion-edit:     #1240C0;
+    --crehor-accion-delete:   #DC2626;
+
+    /* Paginación */
+    --crehor-page-active-bg:    #0D2469;
+    --crehor-page-active-color: #FFFFFF;
+    --crehor-page-border:       #D1D5DB;
+
+    /* Modales */
+    --crehor-modal-overlay:     rgba(13, 36, 105, 0.35);
+    --crehor-modal-shadow:      0 16px 56px rgba(13, 36, 105, 0.22);
+    --crehor-logout-hover-bg:   rgba(220, 38, 38, 0.07);
 }
 
 * {
@@ -60,15 +99,20 @@
 }
 
 body {
-    width: 100vw;
-    margin: 0%;
-    padding: 0%;
-    display: flex;
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    min-height: 100vh;
+    display: block;
+    overflow-x: hidden;
     box-sizing: border-box;
-    flex-direction: column;
-    justify-content: start;
-    align-items: center;
 }
+
+app-root {
+    display: block;
+    width: 100%;
+}
+
 .form {
     width: 80vw;
     display: flex;
@@ -120,7 +164,6 @@ body {
 
 app-vista-principal,
 app-vista-materias,
-app-vista-profesores,
 app-vista-agregar-horario,
 app-vista-armar-horario,
 app-vista-visualizar-horario,
@@ -129,13 +172,13 @@ app-horario-visible {
     flex-direction: column;
     align-items: center;
     box-sizing: border-box;
-    width: 100vw;
+    width: 100%;
 }
 
 /* El layout de auth (login/register) no hereda el flex-column del body */
 app-auth-layout {
     display: block;
-    width: 100vw;
+    width: 100%;
 }
 
 ::-webkit-scrollbar {
@@ -182,8 +225,9 @@ app-auth-layout {
 }
 
 .auth-card__title {
+    font-family: 'times new roman';
     font-size: 2.8rem;
-    font-weight: 800;
+    font-weight: bolder;
     color: var(--crehor-azul-oscuro);
     margin: 0;
     text-transform: uppercase;
@@ -198,6 +242,7 @@ app-auth-layout {
 }
 
 .auth-card__subtitle {
+    font-family: 'times new roman';
     font-size: 1.4rem;
     font-weight: 700;
     color: var(--crehor-azul-oscuro);

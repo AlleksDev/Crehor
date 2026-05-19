@@ -1,58 +1,153 @@
-.container-form {
-    position: fixed;
-    left: 0%;
-    top: 0%;
-    width: 100vw;
-    height: 100vh;
-    display: grid;
-    place-items: center;
-    backdrop-filter: brightness(0.8);
+/* ══════════════════════════════════════════════════════════
+   FORM PROFESOR — Modal de agregar / editar profesor
+   ══════════════════════════════════════════════════════════ */
+
+/* Overlay de fondo */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--crehor-modal-overlay);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  padding: 1.5rem;
+  box-sizing: border-box;
 }
 
-.form {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: end;
-    width: 60vw;
-    box-sizing: border-box;
-    padding: 50px;
-    background-color: var(--blanco);
-    box-shadow: 0px 2px 10px var(--azul);
-    border-radius: 20px;
+/* Tarjeta del modal */
+.modal-card {
+  width: 100%;
+  max-width: 620px;
+  background-color: var(--crehor-blanco);
+  border-radius: 16px;
+  box-shadow: var(--crehor-modal-shadow);
+  padding: 2rem 2.25rem;
+  box-sizing: border-box;
+  animation: authCardEnter 0.28s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
 }
 
-.form label {
-    width: 100%;
-    margin: 10px 0%;
+/* Cabecera */
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
 }
 
-.header-form {
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+.modal-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--crehor-azul-oscuro);
+  margin: 0;
 }
 
-.form h1 {
-    width: 100%;
-    text-align: center;
-    letter-spacing: 0.8px;
+.modal-close-btn {
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--crehor-tabla-texto-muted);
+  font-size: 1.1rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.15s ease, color 0.15s ease;
+  font-family: inherit;
 }
 
-.close-btn {
-    position: absolute;
-    right: 20px;
-    width: 40px;
-    height: 40px;
-    font-size: 32px;
-    font-weight: 600;
-    background: none;
-    border: none;
-    color: var(--azul);
-    letter-spacing: 0.8px;
+.modal-close-btn:hover {
+  background-color: rgba(220, 38, 38, 0.08);
+  color: var(--crehor-accion-delete);
 }
-.close-btn:hover {
-    filter: brightness(0.8);
-    transition: .2s;
+
+/* Divisor */
+.modal-divider {
+  height: 1px;
+  background-color: var(--crehor-tabla-border);
+  margin-bottom: 1.5rem;
+}
+
+/* Grid 2 columnas */
+.modal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.modal-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem 1.25rem;
+}
+
+/* Select estilo coherente */
+.modal-select {
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236B7280' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  padding-right: 2.25rem;
+}
+
+/* Acciones del modal */
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding-top: 0.25rem;
+  border-top: 1px solid var(--crehor-tabla-border);
+}
+
+.modal-btn {
+  height: 42px;
+  padding: 0 1.25rem;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  transition: filter 0.18s ease, box-shadow 0.18s ease;
+  border: none;
+}
+
+.modal-btn--cancel {
+  background-color: var(--crehor-blanco);
+  border: 1.5px solid var(--crehor-tabla-border);
+  color: var(--crehor-nav-text);
+}
+
+.modal-btn--cancel:hover {
+  border-color: var(--crehor-input-hover);
+}
+
+.modal-btn--primary {
+  background-color: var(--crehor-azul-fondo);
+  color: var(--crehor-blanco);
+  box-shadow: var(--crehor-shadow-btn);
+}
+
+.modal-btn--primary:hover {
+  filter: brightness(1.1);
+  box-shadow: var(--crehor-shadow-btn-hover);
+}
+
+/* Responsive */
+@media (max-width: 560px) {
+  .modal-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .modal-card {
+    padding: 1.5rem 1.25rem;
+  }
 }

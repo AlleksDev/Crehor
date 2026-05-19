@@ -1,0 +1,19 @@
+/* ══════════════════════════════════════════════════════════
+   APP SHELL — Layout raíz con sidebar fijo + área de contenido
+   ══════════════════════════════════════════════════════════ */
+
+.app-shell {
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  min-height: 100vh;
+  background-color: var(--crehor-content-bg);
+}
+
+.app-content {
+  flex: 1;
+  min-width: 0;          /* evita desbordamiento en flex */
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+}

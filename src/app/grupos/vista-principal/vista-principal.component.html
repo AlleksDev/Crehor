@@ -1,6 +1,64 @@
-<section class="vista-grupos">
-    <button class="btn-add-grupo" (click)="changeVisibilityForm()" *ngIf="teacherId==='16'"
-        >+</button>
-    <app-grupo-form [(grupos)]="grupos" [(visible)]="formVisible" *ngIf="formVisible"></app-grupo-form>
-    <app-grupo-card *ngFor="let grupo of grupos" [id]="grupo.id" [grado] = "grupo.grade" [grupo]="grupo.group" [horario]="grupo.hasSchedule"></app-grupo-card>
+<section class="dashboard-container">
+  <!-- Header -->
+  <div class="dashboard-header">
+    <h1 class="dashboard-title">Organiza tus horarios</h1>
+    <i class="fa-solid fa-table-cells-large dashboard-header-icon"></i>
+  </div>
+
+  <!-- Main Banner -->
+  <div class="dashboard-banner">
+    <div class="dashboard-banner-icon">
+      <i class="fa-solid fa-share-nodes"></i>
+    </div>
+    <h2 class="dashboard-banner-title">Gestiona tus horarios académicos de manera eficiente y colaborativa.</h2>
+    <p class="dashboard-banner-subtitle">Asigna profesores, materias y grupos con total control y flexibilidad.</p>
+    <button class="btn-nuevo-horario" (click)="changeVisibilityForm()">
+      <i class="fa-solid fa-plus"></i> Nuevo horario
+    </button>
+  </div>
+
+  <app-grupo-form [(grupos)]="grupos" [(visible)]="formVisible" *ngIf="formVisible"></app-grupo-form>
+
+  <!-- Cards -->
+  <div class="dashboard-cards">
+    <div class="dash-card dash-card--blue">
+      <div class="dash-card-icon">
+        <i class="fa-regular fa-calendar"></i>
+      </div>
+      <div class="dash-card-content">
+        <span class="dash-card-label">HORARIOS</span>
+        <span class="dash-card-value">33</span>
+      </div>
+    </div>
+
+    <div class="dash-card dash-card--white">
+      <div class="dash-card-icon">
+        <i class="fa-solid fa-chalkboard-user"></i>
+      </div>
+      <div class="dash-card-content">
+        <span class="dash-card-label">PROFESORES</span>
+        <span class="dash-card-value">33</span>
+      </div>
+    </div>
+
+    <div class="dash-card dash-card--white">
+      <div class="dash-card-icon">
+        <i class="fa-solid fa-book"></i>
+      </div>
+      <div class="dash-card-content">
+        <span class="dash-card-label">MATERIAS</span>
+        <span class="dash-card-value">33</span>
+      </div>
+    </div>
+
+    <div class="dash-card dash-card--white">
+      <div class="dash-card-icon">
+        <i class="fa-solid fa-users"></i>
+      </div>
+      <div class="dash-card-content">
+        <span class="dash-card-label">GRUPOS</span>
+        <span class="dash-card-value">33</span>
+      </div>
+    </div>
+  </div>
 </section>

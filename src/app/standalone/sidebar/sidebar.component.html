@@ -1,0 +1,37 @@
+<aside class="sidebar">
+
+  <!-- Logo -->
+  <div class="sidebar__logo-wrapper">
+    <img
+      src="crehor.svg"
+      alt="CREHOR Logo"
+      class="sidebar__logo"
+    />
+  </div>
+
+  <!-- Navegación principal -->
+  <nav class="sidebar__nav">
+    <ul class="sidebar__nav-list">
+      <li *ngFor="let item of navItems" class="sidebar__nav-item">
+        <a
+          [routerLink]="item.route"
+          routerLinkActive="sidebar__nav-link--active"
+          [routerLinkActiveOptions]="{ exact: item.route === '/' }"
+          class="sidebar__nav-link"
+        >
+          <i [class]="item.icon" class="sidebar__nav-icon"></i>
+          <span class="sidebar__nav-label">{{ item.label }}</span>
+        </a>
+      </li>
+    </ul>
+  </nav>
+
+  <!-- Cerrar sesión (pegado al fondo) -->
+  <div class="sidebar__footer">
+    <button class="sidebar__logout-btn" (click)="logout()">
+      <i class="fa-solid fa-right-from-bracket sidebar__nav-icon"></i>
+      <span class="sidebar__nav-label">Cerrar Sesión</span>
+    </button>
+  </div>
+
+</aside>

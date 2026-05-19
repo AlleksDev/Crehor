@@ -1,8 +1,160 @@
-<section>
-    <button *ngIf="teacherId==='16'" class="btn-add-profesor" (click)="changeVisibilityForm()">+</button>
-    <app-confirmar-delete *ngIf="visibleDelete" [(i)]="i" [(visible)]="visibleDelete"></app-confirmar-delete>
-    <app-form-profesor [(profesores)]="profesores" [(i)]="i" [(visible)]="visibleForm" *ngIf="visibleForm"></app-form-profesor>
-    <app-profesor-line 
-        *ngFor=" let prof of profesores" [(i)]="i" [(visible)]="visibleForm" [(visibleDelete)]="visibleDelete" [prof]="prof">
-    </app-profesor-line> 
+<section class="prof-page">
+
+  <!-- Barra superior -->
+  <header class="prof-topbar">
+    <div class="prof-topbar__left">
+      <h1 class="prof-title">Profesores</h1>
+      <span class="prof-total-badge">Total: {{ filteredProfesores.length }}</span>
+    </div>
+
+    <div class="prof-topbar__right">
+      <!-- Busqueda -->
+      <div class="prof-search">
+        <i class="fa-solid fa-magnifying-glass prof-search__icon"></i>
+        <input
+          class="prof-search__input"
+          type="text"
+          placeholder="Buscar profesor..."
+          [(ngModel)]="searchQuery"
+          (ngModelChange)="onSearchChange()"
+        />
+      </div>
+
+      <!-- Boton Filtrar -->
+      <button class="prof-btn prof-btn--outline">
+        <i class="fa-solid fa-filter"></i>
+        Filtrar
+      </button>
+
+      <!-- Nuevo Profesor (solo admin) -->
+      <button
+        *ngIf="teacherId === '16'"
+        class="prof-btn prof-btn--primary"
+        (click)="changeVisibilityForm()"
+      >
+        <i class="fa-solid fa-plus"></i>
+        Nuevo Profesor
+      </button>
+    </div>
+  </header>
+
+  <!-- Modales (logica heredada, sin modificar) -->
+  <app-confirmar-delete
+    *ngIf="visibleDelete"
+    [(i)]="i"
+    [(visible)]="visibleDelete"
+    [(profesores)]="profesores"
+  ></app-confirmar-delete>
+
+  <app-form-profesor
+    *ngIf="visibleForm"
+    [(profesores)]="profesores"
+    [(i)]="i"
+    [(visible)]="visibleForm"
+  ></app-form-profesor>
+
+  <!-- Tabla -->
+  <div class="prof-table-wrapper">
+    <table class="prof-table">
+      <thead class="prof-table__head">
+        <tr>
+          <th class="prof-table__th">Nombre</th>
+          <th class="prof-table__th">Estado</th>
+          <th class="prof-table__th">Especialidad</th>
+          <th class="prof-table__th">Horas asignadas</th>
+          <th class="prof-table__th">Materias asignadas</th>
+          <th class="prof-table__th prof-table__th--center">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr
+          *ngFor="let prof of paginatedProfesores"
+          class="prof-table__row"
+        >
+          <!-- Nombre -->
+          <td class="prof-table__td">
+            <div class="prof-cell-name">
+              <span class="prof-avatar">{{ prof.name[0] }}{{ prof.lastname[0] }}</span>
+              <div>
+                <p class="prof-cell-name__full">{{ prof.name }} {{ prof.lastname }}</p>
+                <p class="prof-cell-name__sub">{{ prof.degree }}</p>
+              </div>
+            </div>
+          </td>
+
+          <!-- Estado -->
+          <td class="prof-table__td">
+            <span class="prof-badge prof-badge--activo">Activo</span>
+          </td>
+
+          <!-- Especialidad -->
+          <td class="prof-table__td prof-cell--muted">
+            {{ getEspecialidadName(prof.specialism) }}
+          </td>
+
+          <!-- Horas asignadas -->
+          <td class="prof-table__td prof-cell--muted">-</td>
+
+          <!-- Materias asignadas -->
+          <td class="prof-table__td prof-cell--muted">-</td>
+
+          <!-- Acciones -->
+          <td class="prof-table__td prof-table__td--center">
+            <div class="prof-actions">
+              <button
+                class="prof-action-btn prof-action-btn--edit"
+                title="Editar"
+                (click)="openEditFromTable(prof)"
+              >
+                <i class="fa-solid fa-pen"></i>
+              </button>
+              <button
+                class="prof-action-btn prof-action-btn--delete"
+                title="Eliminar"
+                (click)="openDeleteFromTable(prof)"
+              >
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </div>
+          </td>
+        </tr>
+
+        <!-- Estado vacio -->
+        <tr *ngIf="paginatedProfesores.length === 0">
+          <td colspan="6" class="prof-table__empty">
+            No se encontraron profesores.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Paginacion -->
+  <div class="prof-pagination" *ngIf="totalPages > 1">
+    <button
+      class="prof-page-btn"
+      (click)="goToPage(currentPage - 1)"
+      [disabled]="currentPage === 1"
+    >
+      &lsaquo;
+    </button>
+
+    <button
+      *ngFor="let p of pageNumbers"
+      class="prof-page-btn"
+      [class.prof-page-btn--active]="p === currentPage"
+      (click)="goToPage(p)"
+    >
+      {{ p }}
+    </button>
+
+    <button
+      class="prof-page-btn"
+      (click)="goToPage(currentPage + 1)"
+      [disabled]="currentPage === totalPages"
+    >
+      &rsaquo;
+    </button>
+  </div>
+
 </section>
