@@ -1,40 +1,52 @@
 <section class="prof-page">
 
-  <!-- Barra superior -->
-  <header class="prof-topbar">
-    <div class="prof-topbar__left">
-      <h1 class="prof-title">Profesores</h1>
-      <span class="prof-total-badge">Total: {{ filteredProfesores.length }}</span>
+  <!-- ================= BANNER HEADER PREMIUM ================= -->
+  <header class="horarios-hero-banner">
+    <div class="banner-overlay-glow"></div>
+    
+    <div class="banner-content-left">
+      <div class="banner-pretitle">CATÁLOGO DOCENTE</div>
+      <h1 class="banner-title">Gestión de Profesores</h1>
+      <p class="banner-subtitle">Administra la base de datos de los docentes, sus especialidades y títulos académicos. Registra, edita o elimina profesores para la asignación inteligente de horarios.</p>
+      
+      <!-- Stats Pills Integrados -->
+      <div class="banner-stats">
+        <div class="stat-glass-badge">
+          <i class="fa-solid fa-user-tie"></i>
+          <span>Total: <strong>{{ displayProfesores.length }}</strong></span>
+        </div>
+        <div class="stat-glass-badge stat-glass-badge--success">
+          <i class="fa-solid fa-circle-check"></i>
+          <span>Activos: <strong>{{ displayProfesores.length }}</strong></span>
+        </div>
+      </div>
     </div>
 
-    <div class="prof-topbar__right">
-      <!-- Busqueda -->
-      <div class="prof-search">
-        <i class="fa-solid fa-magnifying-glass prof-search__icon"></i>
-        <input
-          class="prof-search__input"
-          type="text"
-          placeholder="Buscar profesor..."
-          [(ngModel)]="searchQuery"
-          (ngModelChange)="onSearchChange()"
-        />
+    <div class="banner-content-right">
+      <!-- Barra de Acciones Translucidas -->
+      <div class="banner-actions-box">
+        <!-- Búsqueda Premium Translucida -->
+        <div class="banner-search-box">
+          <i class="fa-solid fa-magnifying-glass search-box-icon"></i>
+          <input 
+            type="text" 
+            placeholder="Buscar profesor..." 
+            class="search-box-input"
+            [(ngModel)]="searchQuery"
+            (ngModelChange)="onSearchChange()"
+          />
+        </div>
+        
+        <!-- Nuevo Profesor (solo admin) -->
+        <button
+          *ngIf="teacherId === '16'"
+          class="btn-banner-action btn-banner-action--primary"
+          (click)="changeVisibilityForm()"
+        >
+          <i class="fa-solid fa-plus"></i>
+          <span>Nuevo Profesor</span>
+        </button>
       </div>
-
-      <!-- Boton Filtrar -->
-      <button class="prof-btn prof-btn--outline">
-        <i class="fa-solid fa-filter"></i>
-        Filtrar
-      </button>
-
-      <!-- Nuevo Profesor (solo admin) -->
-      <button
-        *ngIf="teacherId === '16'"
-        class="prof-btn prof-btn--primary"
-        (click)="changeVisibilityForm()"
-      >
-        <i class="fa-solid fa-plus"></i>
-        Nuevo Profesor
-      </button>
     </div>
   </header>
 

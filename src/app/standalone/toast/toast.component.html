@@ -1,0 +1,23 @@
+<div class="toast-wrapper">
+  <div
+    *ngFor="let toast of toasts$ | async"
+    [class]="'toast-card toast-card--' + toast.type"
+    role="alert"
+  >
+    <div class="toast-card__icon-container">
+      <i [class]="getIcon(toast.type) + ' toast-card__icon'"></i>
+    </div>
+    
+    <div class="toast-card__content">
+      <p class="toast-card__message">{{ toast.message }}</p>
+    </div>
+
+    <button
+      class="toast-card__close-btn"
+      (click)="remove(toast.id)"
+      aria-label="Cerrar"
+    >
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+  </div>
+</div>

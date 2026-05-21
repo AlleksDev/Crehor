@@ -1,45 +1,88 @@
+/* ── MATERIA SELECTION CARD — Estilos Modernos ── */
+
 .card-complete {
-    background-color: var(--blanco);
-    position: relative;
-    border: 3px solid var(--azul);
-    border-radius: 20px;
-    padding: 30px;
-    box-sizing: border-box;
-    width: 14vw;
-    height: 36vh;
-    display: flex;
-    justify-content: center;
-    align-items: start;
-    gap: 20px;
+  background-color: var(--crehor-card-bg);
+  border: 1px solid var(--crehor-border);
+  border-radius: var(--radius-md);
+  padding: 18px 20px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 110px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  font-family: var(--font-primary);
+  position: relative;
+  overflow: hidden;
 }
 
-.card-complete h4 {
-    font-size: 32px;
-    margin: 0%;
+.card-complete::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 100%;
+  background: var(--crehor-border);
+  transition: background-color 0.25s ease;
+}
+
+.card-complete:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  border-color: hsl(var(--primary-h), var(--primary-s), 80%);
+}
+
+.card-complete.selected {
+  background-color: var(--crehor-primary-light);
+  border-color: var(--crehor-primary);
+  box-shadow: 0 0 0 3px var(--crehor-primary-glow);
+}
+
+.card-complete.selected::before {
+  background-color: var(--crehor-primary);
 }
 
 .left-side-card {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 80%;
 }
 
-.left-side-card p,
-.left-side-card h3 {
-    margin: 0;
+.materia-name-complete {
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--crehor-dark);
+  margin: 0;
+  line-height: 1.35;
 }
 
-.left-side-card h3 {
-    font-size: 20px;
-    text-align: left;
+.materia-meta-complete {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.76rem;
+  color: #64748B;
+  font-weight: 600;
 }
-.left-side-card span,
-.left-side-card p {
-    text-align: left;
-    font-size: 18px;
+
+.materia-meta-complete i {
+  color: var(--crehor-primary);
 }
-.selected {
-    background-color: var(--cielo);
+
+.right-side-card {
+  font-family: var(--font-heading);
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: hsl(var(--primary-h), var(--primary-s), 80%);
+  transition: color 0.25s ease;
+}
+
+.card-complete.selected .right-side-card {
+  color: var(--crehor-primary);
 }

@@ -9,6 +9,16 @@
    ══════════════════════════════════════════════════════════════ */
 
 .auth-page {
+  --crehor-azul-fondo: #0d5de6;
+  --crehor-azul-patron: #0b4fc7;
+  --crehor-hero-overlay-a: rgba(255, 255, 255, 0.05);
+  --crehor-hero-overlay-b: rgba(0, 0, 0, 0.1);
+  --crehor-linea-vertical: #F5B800;
+  --crehor-tag-bg: rgba(255, 255, 255, 0.12);
+  --crehor-tag-borde: rgba(255, 255, 255, 0.18);
+  --crehor-texto-claro: #ffffff;
+  --crehor-fondo-panel: #f5f5f5;
+
   position: relative;
   min-height: 100vh;
   overflow: hidden;

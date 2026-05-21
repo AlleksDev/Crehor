@@ -17,7 +17,11 @@ export class MateriaCardComponent {
   @Input() creditos: number = 0
   @Input() grado: number = 0
 
-  constructor(private matServ: MateriaService) {}
+  teacherId: string = ''
+
+  constructor(private matServ: MateriaService) {
+    this.teacherId = localStorage.getItem('teacherId') || '';
+  }
 
   openDelete(): void {
     this.i = this.id

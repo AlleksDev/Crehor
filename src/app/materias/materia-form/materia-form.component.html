@@ -1,31 +1,82 @@
-<div class="container-form">
-    <form class="form" action="">
-        <div class="header-form">
-            <h1>Agregar materia</h1>
-            <button class="close-btn" (click)="changeVisibility()">x</button>
-        </div>
-        <label for="">Nombre</label>
-        <input id="name" type="text" placeholder="Nombre" name="name" [(ngModel)]="materi.name" /> 
-        <select [value]="" name="state" id="state" [(ngModel)]="materi.state">
-            <option value="" disabled selected>Selecciona una opcion</option>
-            <option [value]="true">Activa</option>
-            <option [value]="false">Inactiva</option>
-        </select>
-        <div>
-            <div class="numeros-input">
-                <label for="">Grado</label>
-                <input id="grade" type="text" placeholder="Grado" class="numero" name="grade" [(ngModel)]="materi.grade" />
-            </div>
-            <div class="numeros-input">
-                <label for="">Creditos</label>
-                <input id="credits" type="text" placeholder="Numero de creditos"  class="numero" name="credits" [(ngModel)]="materi.credits" />
-            </div>
-            <div class="numeros-input">
-                <label for="">Horas a la semana</label>
-                <input id="Horas" type="text"  placeholder="Horas por semana" class="numero" name="hours" [(ngModel)]="materi.hours" />
-            </div>
-        </div>
+<div class="glass-overlay" (click)="changeVisibility()">
+  <div class="modal-content-premium" (click)="$event.stopPropagation()">
+    <button class="modal-close-x" (click)="changeVisibility()">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
     
-        <button type="button" (click)="clickButton()">Agregar</button>
+    <header class="modal-header-premium">
+      <h2 class="modal-title-premium">{{ i < 0 ? 'Agregar Materia' : 'Editar Materia' }}</h2>
+      <p class="modal-subtitle-premium">Completa los detalles de la asignatura escolar.</p>
+    </header>
+
+    <form class="modal-form-premium">
+      <div class="form-group-premium">
+        <label class="form-label-premium" for="name">Nombre de la Materia</label>
+        <input 
+          id="name" 
+          type="text" 
+          placeholder="Ej. Matemáticas I, Física, Química" 
+          class="input-premium" 
+          name="name" 
+          [(ngModel)]="materi.name" 
+          required
+        />
+      </div>
+
+      <div class="form-group-premium">
+        <label class="form-label-premium" for="state">Estado</label>
+        <select class="input-premium" name="state" id="state" [(ngModel)]="materi.state" required>
+          <option [value]="true">Activa</option>
+          <option [value]="false">Inactiva</option>
+        </select>
+      </div>
+
+      <div class="form-row-premium">
+        <div class="form-group-premium">
+          <label class="form-label-premium" for="grade">Grado</label>
+          <input 
+            id="grade" 
+            type="number" 
+            placeholder="Grado" 
+            class="input-premium" 
+            name="grade" 
+            [(ngModel)]="materi.grade" 
+            required
+          />
+        </div>
+        <div class="form-group-premium">
+          <label class="form-label-premium" for="credits">Créditos</label>
+          <input 
+            id="credits" 
+            type="number" 
+            placeholder="Créditos"  
+            class="input-premium" 
+            name="credits" 
+            [(ngModel)]="materi.credits" 
+            required
+          />
+        </div>
+        <div class="form-group-premium">
+          <label class="form-label-premium" for="hours">Horas / Sem</label>
+          <input 
+            id="hours" 
+            type="number"  
+            placeholder="Horas" 
+            class="input-premium" 
+            name="hours" 
+            [(ngModel)]="materi.hours" 
+            required
+          />
+        </div>
+      </div>
+    
+      <footer class="modal-footer-premium">
+        <button type="button" class="btn-outline" (click)="changeVisibility()">Cancelar</button>
+        <button type="button" class="btn-primary" (click)="clickButton()">
+          <i class="fa-solid fa-circle-check"></i>
+          {{ i < 0 ? 'Registrar Asignatura' : 'Guardar Cambios' }}
+        </button>
+      </footer>
     </form>
+  </div>
 </div>

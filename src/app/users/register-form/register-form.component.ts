@@ -1,6 +1,7 @@
 import { Component, EventEmitter, Output } from '@angular/core';
 import { UserService } from '../services/user.service';
 import { Iuser } from '../interface/iuser';
+import { ToastService } from '../../services/toast.service';
 
 interface IRegisterForm {
   fullName: string;
@@ -30,7 +31,10 @@ export class RegisterFormComponent {
   registerError: string = '';
   registerSuccess: boolean = false;
 
-  constructor(private userService: UserService) {}
+  constructor(
+    private userService: UserService,
+    private toastService: ToastService
+  ) {}
 
   /** Valida que las contraseñas coincidan */
   checkPasswordMatch(): void {
@@ -54,7 +58,7 @@ export class RegisterFormComponent {
       !this.registerData.password ||
       !this.registerData.confirmPassword
     ) {
-      alert('Por favor, completa todos los campos.');
+      this.toastService.showWarning('Por favor, completa todos los campos.');
       return;
     }
 
@@ -77,13 +81,13 @@ export class RegisterFormComponent {
       next: () => {
         this.isSubmitting = false;
         this.registerSuccess = true;
-        alert('Cuenta creada exitosamente. Ahora puedes iniciar sesión.');
+        this.toastService.showSuccess('Cuenta creada exitosamente. Ahora puedes iniciar sesión.');
         this.goToLogin();
       },
       error: (err) => {
         this.isSubmitting = false;
         this.registerError = 'Hubo un error al crear la cuenta. Intenta de nuevo.';
-        alert(this.registerError);
+        this.toastService.showError(this.registerError);
         console.error('Error en registro:', err);
       }
     });

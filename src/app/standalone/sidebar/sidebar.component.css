@@ -23,11 +23,11 @@
   display: flex;
   align-items: center;
   gap: 0.1rem;
-  padding: 1.75rem 1.5rem 1.5rem;
+  padding: 1.5rem 1.5rem 1rem;
   font-family: 'Times New Roman', Times, serif;
   font-size: 1.65rem;
   font-weight: 600;
-  color: var(--crehor-azul-oscuro, #1240C0);
+  color: var(--crehor-logo);
   border-bottom: 1px solid var(--crehor-sidebar-border);
 }
 
@@ -121,4 +121,119 @@
 
 .sidebar__logout-btn:hover {
   background-color: var(--crehor-logout-hover-bg);
+}
+
+/* ==========================================================================
+   RESPONSIVE DESIGN: NATIVE BOTTOM NAVIGATION FOR MOBILE
+   ========================================================================== */
+@media (max-width: 768px) {
+  .sidebar {
+    width: 100%;
+    height: 64px;
+    min-height: 64px;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    top: auto;
+    flex-direction: row;
+    border-right: none;
+    border-top: 1px solid var(--crehor-sidebar-border);
+    background-color: var(--crehor-sidebar-bg, #ffffff);
+    z-index: 9999;
+    box-shadow: 0 -4px 16px rgba(11, 27, 61, 0.08);
+    overflow: hidden;
+  }
+
+  .sidebar__logo-wrapper {
+    display: none;
+  }
+
+  .sidebar__nav {
+    padding: 0;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+  }
+
+  .sidebar__nav-list {
+    flex-direction: row;
+    justify-content: space-around;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+    gap: 0;
+  }
+
+  .sidebar__nav-item {
+    width: auto;
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    height: 100%;
+  }
+
+  .sidebar__nav-link {
+    flex-direction: column;
+    gap: 3px;
+    padding: 6px 4px;
+    font-size: 0.68rem;
+    border-radius: 8px;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    width: 100%;
+    height: 100%;
+    background: transparent;
+  }
+
+  .sidebar__nav-link:hover {
+    background-color: rgba(4, 43, 129, 0.05);
+  }
+
+  .sidebar__nav-link--active {
+    background-color: rgba(4, 43, 129, 0.08);
+    color: var(--crehor-nav-active-color, #042B81);
+  }
+
+  .sidebar__nav-icon {
+    font-size: 1.25rem;
+    margin: 0;
+    width: auto;
+    height: auto;
+  }
+
+  .sidebar__nav-label {
+    display: block;
+    font-size: 0.65rem;
+    font-weight: 600;
+  }
+
+  .sidebar__footer {
+    padding: 0;
+    border-top: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: auto;
+    height: 100%;
+    flex-shrink: 0;
+  }
+
+  .sidebar__logout-btn {
+    flex-direction: column;
+    gap: 3px;
+    padding: 6px 12px;
+    font-size: 0.68rem;
+    border-radius: 8px;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    height: 100%;
+    margin: 0;
+  }
+  
+  .sidebar__logout-btn:hover {
+    background-color: rgba(239, 68, 68, 0.08);
+  }
 }

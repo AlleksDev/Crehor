@@ -1,16 +1,21 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
 import { GruposService } from '../services/grupos.service';
 import { Igrupo } from '../interfaces/igrupo';
+import { ToastService } from '../../services/toast.service';
+
 @Component({
   selector: 'app-grupo-form',
   templateUrl: './grupo-form.component.html',
   styleUrl: './grupo-form.component.css'
 })
-export class GrupoFormComponent {
+export class GrupoFormComponent implements OnInit {
   @Input() visible: boolean = false
   @Output() visibleChange = new EventEmitter<boolean>()
   @Input() grupos: Igrupo[] = []
   @Output() gruposChange = new EventEmitter<Igrupo[]>()
+  @Input() editingGroup: Igrupo | null = null
+  @Output() update = new EventEmitter<boolean>()
+  
   grupo: Igrupo = {
     id: 0,
     grade: 0,
@@ -18,28 +23,51 @@ export class GrupoFormComponent {
     hasSchedule: false
   }
 
-  constructor(private grpSrv: GruposService){}
+  constructor(
+    private grpSrv: GruposService,
+    private toastService: ToastService
+  ){}
+
+  ngOnInit(): void {
+    if (this.editingGroup) {
+      this.grupo = { ...this.editingGroup };
+    }
+  }
 
   changeVisibility(): void {
     this.visibleChange.emit(!this.visible)
   }
 
   addGrupo(){
-    if(this.grupo.grade && this.grupo.group){
-      this.grpSrv.add(this.grupo).subscribe(
-        (respuesta) => {
-          console.log('Grupo agregado con éxito:', respuesta);
-          this.grupos.push(this.grupo); // Agrega el nuevo grupo al arreglo de grupos
-          this.gruposChange.emit(this.grupos)
-        },
-        (error) => {
-          console.error('Error al agregar el grupo:', error);
-        }
-      );
-      this.visibleChange.emit(!this.visible)
-    }
-    else {
-      alert('Completa todos los campos xfi u.u')
+    if (this.grupo.grade && this.grupo.group) {
+      if (this.editingGroup) {
+        this.grpSrv.edit(this.editingGroup.id, this.grupo).subscribe(
+          (respuesta) => {
+            this.toastService.showSuccess(`¡Grupo ${this.grupo.grade}º ${this.grupo.group} modificado con éxito!`);
+            this.update.emit(true);
+          },
+          (error) => {
+            this.toastService.showError('Ocurrió un error al intentar modificar el grupo.');
+            console.error('Error al editar el grupo:', error);
+          }
+        );
+      } else {
+        this.grpSrv.add(this.grupo).subscribe(
+          (respuesta) => {
+            this.toastService.showSuccess(`¡Grupo ${this.grupo.grade}º ${this.grupo.group} agregado con éxito!`);
+            this.grupos.push(respuesta);
+            this.gruposChange.emit(this.grupos);
+            this.update.emit(true);
+          },
+          (error) => {
+            this.toastService.showError('Ocurrió un error al intentar agregar el grupo.');
+            console.error('Error al agregar el grupo:', error);
+          }
+        );
+      }
+      this.visibleChange.emit(false);
+    } else {
+      this.toastService.showWarning('Por favor, completa todos los campos del grupo.');
     }
   }
 }

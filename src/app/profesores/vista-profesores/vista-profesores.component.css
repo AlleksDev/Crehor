@@ -362,3 +362,213 @@
     padding: 0.75rem 0.875rem;
   }
 }
+
+/* ================= BANNER HERO PREMIUM ================= */
+.horarios-hero-banner {
+    position: relative;
+    width: 100%;
+    min-height: 220px;
+    background: linear-gradient(135deg, #0B1B3D 0%, #152A56 50%, #1A365D 100%);
+    border-radius: var(--radius-lg, 20px);
+    padding: 2.5rem 3rem;
+    box-sizing: border-box;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    overflow: hidden;
+    box-shadow: var(--shadow-lg, 0 16px 48px rgba(11, 27, 61, 0.10));
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.banner-overlay-glow {
+    position: absolute;
+    top: -50%;
+    right: -10%;
+    width: 400px;
+    height: 400px;
+    background: radial-gradient(circle, hsla(224, 83%, 41%, 0.35) 0%, transparent 70%);
+    pointer-events: none;
+    filter: blur(40px);
+}
+
+.banner-content-left {
+    position: relative;
+    z-index: 2;
+    max-width: 65%;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.banner-pretitle {
+    font-family: var(--font-heading);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    color: var(--crehor-gold);
+}
+
+.banner-title {
+    font-family: var(--font-heading);
+    font-size: 2.2rem;
+    font-weight: 800;
+    color: var(--crehor-white);
+    margin: 0;
+    line-height: 1.2;
+}
+
+.banner-subtitle {
+    font-size: 0.92rem;
+    color: #94A3B8;
+    line-height: 1.5;
+    margin: 0.4rem 0 1rem 0;
+}
+
+/* Glass Stats */
+.banner-stats {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.stat-glass-badge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(8px);
+    padding: 6px 14px;
+    border-radius: var(--radius-full, 999px);
+    color: #E2E8F0;
+    font-size: 0.82rem;
+}
+
+.stat-glass-badge i {
+    font-size: 0.85rem;
+    color: #94A3B8;
+}
+
+.stat-glass-badge strong {
+    color: var(--crehor-white);
+    font-weight: 700;
+}
+
+.stat-glass-badge--success {
+    background: rgba(16, 185, 129, 0.08);
+    border-color: rgba(16, 185, 129, 0.2);
+}
+.stat-glass-badge--success i {
+    color: var(--success);
+}
+
+.banner-content-right {
+    position: relative;
+    z-index: 2;
+    width: 30%;
+    display: flex;
+    justify-content: flex-end;
+}
+
+/* Actions box (Buscador + Botón) */
+.banner-actions-box {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+    max-width: 320px;
+}
+
+/* Translucent Search Input */
+.banner-search-box {
+    position: relative;
+    width: 100%;
+}
+
+.search-box-input {
+    width: 100%;
+    height: 44px;
+    padding: 0 16px 0 46px;
+    border-radius: var(--radius-md, 12px);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background-color: rgba(255, 255, 255, 0.06);
+    backdrop-filter: blur(10px);
+    color: var(--crehor-white);
+    font-size: 0.92rem;
+    outline: none;
+    transition: all 0.25s ease;
+    box-sizing: border-box;
+}
+
+.search-box-input:focus {
+    background-color: rgba(255, 255, 255, 0.12);
+    border-color: var(--crehor-gold);
+    box-shadow: 0 0 15px rgba(245, 184, 0, 0.25);
+}
+
+.search-box-input::placeholder {
+    color: #94A3B8;
+}
+
+.search-box-icon {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #94A3B8;
+    font-size: 0.95rem;
+    pointer-events: none;
+}
+
+/* Botón premium de banner */
+.btn-banner-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 44px;
+    border-radius: var(--radius-md, 12px);
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    border: none;
+    box-sizing: border-box;
+    width: 100%;
+}
+
+.btn-banner-action--primary {
+    background: linear-gradient(135deg, var(--crehor-primary, #042B81) 0%, var(--crehor-primary-hover, #032162) 100%);
+    color: var(--crehor-white);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    box-shadow: var(--shadow-sm);
+}
+
+.btn-banner-action--primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 24px rgba(4, 43, 129, 0.25);
+    filter: brightness(1.1);
+}
+
+/* Responsive banner */
+@media (max-width: 992px) {
+    .horarios-hero-banner {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 2rem;
+        gap: 1.5rem;
+    }
+    
+    .banner-content-left {
+        max-width: 100%;
+    }
+    
+    .banner-content-right {
+        width: 100%;
+        justify-content: flex-start;
+    }
+    
+    .banner-actions-box {
+        max-width: 100%;
+    }
+}

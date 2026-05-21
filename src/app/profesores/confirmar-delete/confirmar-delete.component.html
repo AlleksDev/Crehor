@@ -1,28 +1,26 @@
-<div class="modal-overlay">
-  <div class="modal-card">
-
-    <!-- Icono de advertencia -->
-    <div class="modal-icon-wrapper">
-      <i class="fa-solid fa-triangle-exclamation modal-icon"></i>
+<div class="glass-overlay" (click)="cancel()">
+  <div class="modal-content-premium text-center-premium" (click)="$event.stopPropagation()">
+    <button class="modal-close-x" (click)="cancel()">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+    
+    <div class="modal-warning-icon-wrapper">
+      <i class="fa-solid fa-triangle-exclamation modal-warning-icon"></i>
     </div>
 
-    <!-- Mensaje -->
-    <h2 class="modal-heading">Eliminar profesor</h2>
-    <p class="modal-subtext">
-      Esta acción es permanente y no se puede deshacer.<br/>
-      ¿Confirmas que deseas eliminar este elemento?
-    </p>
+    <header class="modal-header-premium">
+      <h2 class="modal-title-premium">Eliminar Profesor</h2>
+      <p class="modal-subtitle-premium">
+        ¿Estás completamente seguro de eliminar este docente? Esta acción desvinculará sus registros y no se puede deshacer.
+      </p>
+    </header>
 
-    <!-- Acciones -->
-    <div class="modal-actions">
-      <button class="modal-btn modal-btn--cancel" (click)="cancel()">
-        Cancelar
+    <footer class="modal-footer-premium justify-center-premium">
+      <button type="button" class="btn-outline" (click)="cancel()">Cancelar</button>
+      <button type="button" class="btn-delete-premium" (click)="confirmDelete()">
+        <i class="fa-solid fa-trash-can"></i>
+        Confirmar Eliminación
       </button>
-      <button class="modal-btn modal-btn--danger" (click)="confirmDelete()">
-        <i class="fa-solid fa-trash"></i>
-        Eliminar
-      </button>
-    </div>
-
+    </footer>
   </div>
 </div>

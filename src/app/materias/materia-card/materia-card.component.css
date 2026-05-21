@@ -1,63 +1,141 @@
-.card-materia {
-    position: relative;
-    display: flex;
-    justify-content: space-between;
-    width: 20vw;
-    height: 30vh;
-    border-radius: 20px;
-    border: solid 3px var(--azul);
-    box-sizing: border-box;
-    padding: 30px;
-    margin: 0%;
+/* ── MATERIA CARD — Estilo de Tarjetas Premium ── */
+
+.materia-card-premium {
+  background-color: var(--crehor-card-bg);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--crehor-border);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 180px;
+  box-shadow: var(--shadow-sm);
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+  box-sizing: border-box;
 }
 
-.left-side {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
+.materia-card-premium::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 100%;
+  background: linear-gradient(to bottom, var(--crehor-primary) 0%, hsl(var(--primary-h), var(--primary-s), 60%) 100%);
+  border-radius: 4px 0 0 4px;
 }
 
-.left-side h3 {
-    font-size: 24px;
-    font-weight: 400;
-    margin: 0%;
+.materia-card-premium:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
+  border-color: hsl(var(--primary-h), var(--primary-s), 80%);
 }
 
-.card-materia h4 {
-    font-size: 36px;
-    margin: 0% 0 0 20px;
-    font-weight: lighter;
+/* Header */
+.materia-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
 }
 
-.card-materia:hover {
-    background-color: var(--cielo);
-    color: var(--azul);
-    transition: 0.3s;
+.materia-badge-grado {
+  background-color: var(--crehor-primary-glow);
+  color: var(--crehor-primary);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  letter-spacing: 0.05em;
 }
 
-.btn-actions {
-    position: absolute;
-    bottom: 20px;
-    right: 20px;
-    display: flex;
-    width: auto;
-    gap: 10px;
+.materia-badge-id {
+  font-size: 0.74rem;
+  color: #64748B;
+  font-weight: 600;
 }
 
-.btn-actions button {
-    position: relative;
-    width: 50%;
-    min-height: 20px;
-    height: auto;
-    border: none;
-    transition: 0.2s;
+/* Body */
+.materia-card-body {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  margin-bottom: 18px;
 }
 
-.btn-actions button i {
-    font-size: 18px;
+.materia-name {
+  font-size: 1.12rem;
+  font-weight: 700;
+  color: var(--crehor-dark);
+  margin: 0 0 8px 0;
+  line-height: 1.35;
 }
 
-.btn-actions button:hover {
-    transform: scale(1.4);
-    transition: 0.2s;
+.materia-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.materia-detail-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  color: #64748B;
+  font-weight: 500;
+}
+
+.materia-detail-item i {
+  color: var(--crehor-primary);
+}
+
+/* Footer Actions */
+.materia-card-footer {
+  display: flex;
+  gap: 8px;
+  border-top: 1px dashed var(--crehor-border);
+  padding-top: 14px;
+  margin-top: auto;
+}
+
+.btn-action-premium {
+  height: 34px;
+  border-radius: var(--radius-sm);
+  font-size: 0.78rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  border: none;
+  transition: all 0.2s ease;
+}
+
+.btn-action-premium.edit {
+  background-color: var(--crehor-primary-light);
+  color: var(--crehor-primary);
+  flex-grow: 1;
+}
+
+.btn-action-premium.edit:hover {
+  background-color: var(--crehor-primary);
+  color: var(--crehor-white);
+}
+
+.btn-action-premium.delete {
+  background-color: var(--error-glow);
+  color: var(--error);
+  width: 34px;
+  flex-shrink: 0;
+}
+
+.btn-action-premium.delete:hover {
+  background-color: var(--error);
+  color: var(--crehor-white);
 }

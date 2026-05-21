@@ -1,14 +1,46 @@
-<div class="container-form">
-    <form action="" class="form">
-        <div class="header-form">
-            <h1>Agregar grupo</h1>
-            <button class="close-btn" (click)="changeVisibility()">x</button>
-        </div>
-        <label for="">Grado:</label>
-        <input placeholder="Grado" type="number" name="grade" [(ngModel)]="grupo.grade">
+<div class="glass-overlay" (click)="changeVisibility()">
+  <div class="modal-content-premium" (click)="$event.stopPropagation()">
+    <button class="modal-close-x" (click)="changeVisibility()">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
     
-        <label for="">Grupo: </label>
-        <input placeholder="Grupo" type="text" name="group" [(ngModel)]="grupo.group">
-        <button type="button" (click)="addGrupo()">Agregar</button>
+    <header class="modal-header-premium">
+      <h2 class="modal-title-premium">{{ editingGroup ? 'Editar Grupo' : 'Nuevo Grupo' }}</h2>
+      <p class="modal-subtitle-premium">{{ editingGroup ? 'Modifica los datos del grupo escolar actual.' : 'Completa los datos para registrar un nuevo grupo escolar.' }}</p>
+    </header>
+
+    <form class="modal-form-premium">
+      <div class="form-group-premium">
+        <label class="form-label-premium">Grado Académico</label>
+        <input 
+          class="input-premium" 
+          placeholder="Ej. 1, 2, 3" 
+          type="number" 
+          name="grade" 
+          [(ngModel)]="grupo.grade"
+          required
+        >
+      </div>
+
+      <div class="form-group-premium">
+        <label class="form-label-premium">Grupo / Letra</label>
+        <input 
+          class="input-premium" 
+          placeholder="Ej. A, B, C" 
+          type="text" 
+          name="group" 
+          [(ngModel)]="grupo.group"
+          required
+        >
+      </div>
+
+      <footer class="modal-footer-premium">
+        <button type="button" class="btn-outline" (click)="changeVisibility()">Cancelar</button>
+        <button type="button" class="btn-primary" (click)="addGrupo()">
+          <i class="fa-solid" [ngClass]="editingGroup ? 'fa-floppy-disk' : 'fa-circle-check'"></i>
+          {{ editingGroup ? 'Guardar Cambios' : 'Registrar Grupo' }}
+        </button>
+      </footer>
     </form>
+  </div>
 </div>

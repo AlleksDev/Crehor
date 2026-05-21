@@ -1,17 +1,19 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
 import { Imateria } from '../interfaces/imateria';
 import { MateriaService } from '../materia.service';
+import { ToastService } from '../../services/toast.service';
+
 @Component({
   selector: 'app-materia-form',
   templateUrl: './materia-form.component.html',
   styleUrl: './materia-form.component.css'
 })
-export class MateriaFormComponent {
-  @Input() i:number = -1
+export class MateriaFormComponent implements OnInit {
+  @Input() i: number = -1
   @Output() iChange = new EventEmitter<number>()
   @Input() visible: boolean = true
   @Output() visibleChange = new EventEmitter<boolean>()
-  @Input() materi : Imateria = {
+  @Input() materi: Imateria = {
     id: 0,
     name: '',
     credits: 0,
@@ -25,55 +27,76 @@ export class MateriaFormComponent {
   @Input() update: boolean = true
   @Output() updateChange = new EventEmitter<boolean>()
 
-  constructor(private matServ: MateriaService){ }
+  constructor(
+    private matServ: MateriaService,
+    private toastService: ToastService
+  ) { }
 
+  ngOnInit(): void {
+    this.matServ.getAll().subscribe({
+      next: (response) => {
+        this.materias = response;
+        this.loadSubjectToEdit();
+      },
+      error: (error) => {
+        console.error('Error al cargar materias en formulario:', error);
+      }
+    });
+  }
+
+  private loadSubjectToEdit(): void {
+    if (this.i >= 0) {
+      const match = this.materias.find(m => m.id === this.i);
+      if (match) {
+        this.materi = { ...match };
+      }
+    }
+  }
 
   changeVisibility(): void {
     this.visibleChange.emit(!this.visible); 
   }
 
   clickButton(): number {
-    console.log('Indice ' ,this.i);
-    
-    let auxMat : Imateria = {
+    let auxMat: Imateria = {
       id: 0,
       name: this.materi.name,
-      credits: this.materi.credits,
-      hours: this.materi.hours,
-      grade: this.materi.grade,
-      state: this.materi.state
+      credits: Number(this.materi.credits),
+      hours: Number(this.materi.hours),
+      grade: Number(this.materi.grade),
+      state: this.materi.state === true || String(this.materi.state) === 'true'
     }
-    if(!(auxMat.name && auxMat.grade && auxMat.credits && auxMat.hours && auxMat.state)){
-      alert("Completa los campos plis uwu")
-      return 0
+
+    if (!auxMat.name || auxMat.grade === null || auxMat.grade === undefined || auxMat.credits === null || auxMat.credits === undefined || auxMat.hours === null || auxMat.hours === undefined) {
+      this.toastService.showWarning("Por favor, completa todos los campos obligatorios.");
+      return 0;
     }
-    if(this.i<0){
-      this.matServ.add(auxMat).subscribe(
-        response => {
-          alert('Add todo bien :D ')
-          console.log(response);          
+
+    if (this.i < 0) {
+      this.matServ.add(auxMat).subscribe({
+        next: (response) => {
+          this.toastService.showSuccess('Materia registrada con éxito.');
+          this.updateChange.emit(true);
         },
-        error =>{
-          alert('algo add salio mal')
-          console.log(error);
+        error: (error) => {
+          this.toastService.showError('Error al registrar la materia.');
+          console.error(error);
         }
-      )
-    }
-    else{
-      this.matServ.edit(this.i, auxMat).subscribe(
-        response => {
-          alert('Edit todo bien :D ')
-          console.log(response);          
+      });
+    } else {
+      this.matServ.edit(this.i, auxMat).subscribe({
+        next: (response) => {
+          this.toastService.showSuccess('Materia actualizada con éxito.');
+          this.updateChange.emit(true);
         },
-        error =>{
-          alert('algo edit salio mal')
-          console.log(error);
+        error: (error) => {
+          this.toastService.showError('Error al actualizar la materia.');
+          console.error(error);
         }
-      )
+      });
     }
-    this.iChange.emit(-1)
-    this.updateChange.emit(true)
-    this.visibleChange.emit(!this.visible)
-    return 0
+    this.iChange.emit(-1);
+    this.visibleChange.emit(!this.visible);
+    return 0;
   }
 }

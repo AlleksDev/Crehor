@@ -1,21 +1,52 @@
-<table class="plantilla-dias">
-    <tr>
-        <th class="celda-hora" ></th>
-        <th class="dia" *ngFor="let dia of dias">
-            {{dia}}
+<div class="calendar-table-wrapper">
+  <table class="plantilla-dias">
+    <thead>
+      <tr>
+        <th class="celda-hora-header">
+          <i class="fa-regular fa-clock"></i> Hora
         </th>
-    </tr>
-    <tr>
-        <tr *ngFor="let row of schedule; let hour = index">
-            <td class="celda-hora"> 
-                {{hour+7}}:00 - {{hour+8}}:00
-            </td>
-            <td
-              *ngFor="let cell of row; let day = index"
-              [class.placeholder]="!cell && selectedCard"
-              [class.locked]="cell?.locked"
-              (click)="onCellClick(hour, day)">
-              {{ cell?.name || (cursoCandidato.materia.name && !cell ? cursoCandidato.materia.name : '') }}
-            </td>
-          </tr>
-</table>
+        <th class="dia-header" *ngFor="let dia of dias">
+          {{ dia }}
+        </th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let row of schedule; let hour = index" class="grid-row">
+        <!-- Celda de Hora -->
+        <td class="celda-hora"> 
+          <span class="time-block">{{ hour + 7 }}:00</span>
+          <span class="time-span">{{ hour + 7 }}:00 - {{ hour + 8 }}:00</span>
+        </td>
+        
+        <!-- Celdas de Días -->
+        <td
+          *ngFor="let cell of row; let day = index"
+          class="grid-cell"
+          [class.has-content]="cell"
+          [class.hover-preview]="!cell && cursoCandidato.materia.name"
+          [style.backgroundColor]="cell ? getSubjectColor(cell.name) : ''"
+          [style.borderLeftColor]="cell ? getSubjectBorderColor(cell.name) : ''"
+          [style.color]="cell ? getSubjectTextColor(cell.name) : ''"
+          (click)="onCellClick(hour, day)"
+        >
+          <!-- Si hay un curso asignado en esta celda -->
+          <div class="scheduled-card" *ngIf="cell">
+            <span class="subject-title">{{ cell.name }}</span>
+            <span class="teacher-subtitle">
+              <i class="fa-solid fa-user-tie"></i> {{ cell.teacherName }}
+            </span>
+            <div class="card-action-overlay">
+              <i class="fa-solid fa-trash-can"></i> Liberar hora
+            </div>
+          </div>
+
+          <!-- Vista Previa Hover si no hay celda pero hay materia seleccionada -->
+          <div class="hover-preview-card" *ngIf="!cell && cursoCandidato.materia.name">
+            <span class="preview-subject">{{ cursoCandidato.materia.name }}</span>
+            <span class="preview-hint"><i class="fa-solid fa-plus"></i> Asignar bloque</span>
+          </div>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>

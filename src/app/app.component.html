@@ -1,3 +1,6 @@
+<!-- Contenedor global de Toasts -->
+<app-toast-container></app-toast-container>
+
 <!-- Rutas de autenticación: sin sidebar -->
 <router-outlet *ngIf="!showSidebar"></router-outlet>
 
@@ -7,4 +10,18 @@
   <main class="app-content">
     <router-outlet></router-outlet>
   </main>
+</div>
+
+<!-- Indicador de estado de conexión API (Floating Pill) -->
+<div 
+  class="connection-indicator" 
+  [ngClass]="isOffline ? 'connection-indicator--offline' : 'connection-indicator--online'"
+>
+  <span class="indicator-pulse"></span>
+  <span>{{ isOffline ? '⚡ Modo Local' : '📡 API Online' }}</span>
+  <div class="tooltip-content">
+    {{ isOffline 
+      ? 'CREHOR opera de manera local en tu navegador. Tus datos se guardan de forma segura fuera de línea.' 
+      : 'Conectado de manera segura con el servidor central de CREHOR.' }}
+  </div>
 </div>

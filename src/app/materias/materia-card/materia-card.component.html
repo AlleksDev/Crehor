@@ -1,16 +1,26 @@
-<div class="card-materia">
-    <div class="left-side">   
-        <h3> {{nombre}} </h3>
-        <span> {{id}} </span>
-        <p> {{creditos}} </p>
+<div class="materia-card-premium">
+  <div class="materia-card-header">
+    <span class="materia-badge-grado">{{ grado }}º Grado</span>
+    <span class="materia-badge-id">ID: {{ id }}</span>
+  </div>
+
+  <div class="materia-card-body">
+    <h3 class="materia-name">{{ nombre }}</h3>
+    <div class="materia-details">
+      <div class="materia-detail-item">
+        <i class="fa-solid fa-graduation-cap"></i>
+        <span>{{ creditos }} Créditos</span>
+      </div>
     </div>
-    <h4> {{grado}}ᵒ </h4>
-    <div class="btn-actions">
-        <button (click)="openEdit()">
-            <i class="fa-solid fa-pen"></i> 
-        </button>
-        <button (click)="openDelete()">
-            <i class="fa-solid fa-trash" style="color: rgb(195, 23, 34);"></i>
-        </button>
-    </div>
+  </div>
+
+  <div class="materia-card-footer" *ngIf="teacherId === '16'">
+    <button class="btn-action-premium edit" (click)="openEdit()" title="Editar Materia">
+      <i class="fa-solid fa-pen"></i>
+      Editar
+    </button>
+    <button class="btn-action-premium delete" (click)="openDelete()" title="Eliminar Materia">
+      <i class="fa-solid fa-trash-can"></i>
+    </button>
+  </div>
 </div>

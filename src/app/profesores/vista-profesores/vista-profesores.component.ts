@@ -42,25 +42,26 @@ export class VistaProfesoresComponent {
 
   constructor(private profServ: ProfesorService, private speciServ: EspecialidadService) {
     this.teacherId = localStorage.getItem('teacherId') || '';
-    profServ.getAll().subscribe(
-      response => {
-        this.profesores = response;
-        this.profesores.shift();
-        console.log(this.profesores);
+    profServ.getAll().subscribe({
+      next: (response) => {
+        // Safe filtering of Coordinator ID 16 instead of unstable shift()
+        this.profesores = response.filter((p: any) => p.id !== 16);
+        console.log('Profesores cargados:', this.profesores);
       },
-      error => {
-        console.log('Errorsito en: ', error);
+      error: (error) => {
+        console.error('Error al cargar profesores:', error);
       }
-    ),
-    speciServ.getAll().subscribe(
-      response => {
+    });
+
+    speciServ.getAll().subscribe({
+      next: (response) => {
         this.especialidades = response;
-        console.log(this.profesores);
+        console.log('Especialidades cargadas:', this.especialidades);
       },
-      error => {
-        console.log('Errorsito en: ', error);
+      error: (error) => {
+        console.error('Error al cargar especialidades:', error);
       }
-    );
+    });
   }
 
   /* ── Método heredado (no modificar) ── */

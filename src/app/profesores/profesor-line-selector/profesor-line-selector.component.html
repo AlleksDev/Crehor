@@ -1,9 +1,12 @@
-<button [class.selected]="isSelected" class="line-profesor-selector" (click)="seleccionar()">
-    <div class="texto-line">
-        <h4> {{"Profr. " + prof.name +" "+prof.lastname}} </h4>
-        <span> {{prof.specialism}} </span>
+<button [class.selected]="isSelected" class="prof-selector-line" (click)="seleccionar()">
+  <div class="prof-selector-info">
+    <div class="prof-selector-avatar">{{ prof.name[0] }}{{ prof.lastname[0] }}</div>
+    <div class="prof-selector-details">
+      <h4 class="prof-selector-name">{{ prof.name }} {{ prof.lastname }}</h4>
+      <span class="prof-selector-subtitle">{{ prof.degree || 'Docente' }} • Especialidad ID: {{ prof.specialism }}</span>
     </div>
-    <div class="seleccionador">
-        <i class="fa-solid fa-check"></i>
-    </div>
+  </div>
+  <div class="prof-selector-checkbox">
+    <i class="fa-solid fa-check"></i>
+  </div>
 </button>

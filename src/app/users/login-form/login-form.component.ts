@@ -2,7 +2,7 @@ import { Component, EventEmitter, Output } from '@angular/core';
 import { Router } from '@angular/router';
 import { Iuser } from '../interface/iuser';
 import { UserService } from '../services/user.service';
-//import { AlertService } from '../../../services/alert.service';
+import { ToastService } from '../../services/toast.service';
 import { jwtDecode } from 'jwt-decode';
 
 @Component({
@@ -23,7 +23,11 @@ export class LoginFormComponent {
   nameValid: boolean = true;
   isSubmitting: boolean = false;
 
-  constructor(private router: Router, private userService: UserService, /* private alertService: AlertService */) {}
+  constructor(
+    private router: Router,
+    private userService: UserService,
+    private toastService: ToastService
+  ) {}
 
   /** Emite el evento para que AuthLayoutComponent muestre el formulario de registro */
   goToRegister(): void {
@@ -39,8 +43,7 @@ export class LoginFormComponent {
     this.isSubmitting = true;
 
     if (!this.user.name || !this.user.password) {
-      /* this.alertService.showWarning('Por favor, completa todos los campos.'); */
-      alert('Por favor, completa todos los campos.');
+      this.toastService.showWarning('Por favor, completa todos los campos.');
       this.isSubmitting = false;
       return;
     }
@@ -48,8 +51,7 @@ export class LoginFormComponent {
     this.userService.login(this.user).subscribe(
       response => {
         console.log('Bienvenido', response);
-        /* this.alertService.showSuccess('Inicio de sesión exitoso.'); */
-        alert('Inicio de sesión exitoso.');
+        this.toastService.showSuccess('Inicio de sesión exitoso.');
         const token = response.token;
         localStorage.setItem('jwtToken', token);
 
@@ -67,8 +69,7 @@ export class LoginFormComponent {
         }
       },
       error => {
-        /* this.alertService.showError('Hubo un error al iniciar sesión.'); */
-        alert('Hubo un error al iniciar sesión.');
+        this.toastService.showError('Hubo un error al iniciar sesión. Verifica tus credenciales.');
         this.isSubmitting = false;
       }
     );

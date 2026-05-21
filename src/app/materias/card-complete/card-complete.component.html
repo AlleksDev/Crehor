@@ -1,11 +1,15 @@
-<button [class.selected]= "isSelected" class="card-complete" (click)="seleccionar()">
-    <div class="left-side-card">   
-        <h3> {{curso.materia.name}} </h3>
-        <span> {{curso.materia.id}} </span>
-        <p> {{curso.materia.credits}} </p>
-        <p> {{curso.profr.name + " " +curso.profr.lastname}} </p> 
-
-        <p> {{curso.materia.hours}} </p>
+<button [class.selected]="isSelected" class="card-complete" (click)="seleccionar()">
+  <div class="left-side-card">   
+    <h3 class="materia-name-complete">{{ curso.materia.name }}</h3>
+    <div class="materia-meta-complete">
+      <span>ID: {{ curso.materia.id }}</span>
+      <span>•</span>
+      <span><i class="fa-solid fa-graduation-cap"></i> {{ curso.materia.credits }} Cred</span>
+      <span>•</span>
+      <span><i class="fa-solid fa-clock"></i> {{ curso.materia.hours }} hrs</span>
     </div>
-    <h4> {{curso.materia.grade}} </h4>
+  </div>
+  <div class="right-side-card">
+    {{ curso.materia.grade }}º
+  </div>
 </button>

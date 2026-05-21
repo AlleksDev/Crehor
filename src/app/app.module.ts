@@ -8,6 +8,7 @@ import { MateriasModule } from './materias/materias.module';
 import { ProfesoresModule } from "./profesores/profesores.module";
 import { HorarioModule } from "./horario/horario.module";
 import { SidebarComponent } from './standalone/sidebar/sidebar.component';
+import { ToastComponent } from './standalone/toast/toast.component';
 import { FormsModule } from '@angular/forms';
 import { UsersModule } from './users/users.module';
 import { DashboardComponent } from './dashboard/dashboard.component';
@@ -25,6 +26,7 @@ import { DashboardComponent } from './dashboard/dashboard.component';
     ProfesoresModule,
     HorarioModule,
     SidebarComponent,
+    ToastComponent,
     CommonModule,
     FormsModule,
     UsersModule

@@ -1,112 +1,109 @@
-/* ══════════════════════════════════════════════════════════
-   CONFIRMAR DELETE — Modal de confirmación de eliminación
-   ══════════════════════════════════════════════════════════ */
+/* ── ESTILOS DE DIÁLOGOS DE CONFIRMACIÓN DE ELIMINACIÓN ── */
 
-/* Overlay de fondo */
-.modal-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
+.modal-close-x {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  background: none;
+  border: none;
+  font-size: 1.15rem;
+  color: var(--crehor-texto-muted);
+  cursor: pointer;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: var(--crehor-modal-overlay);
-  backdrop-filter: blur(3px);
-  -webkit-backdrop-filter: blur(3px);
-  padding: 1.5rem;
-  box-sizing: border-box;
+  transition: all 0.2s ease;
 }
 
-/* Tarjeta del modal */
-.modal-card {
-  width: 100%;
-  max-width: 420px;
-  background-color: var(--crehor-blanco);
-  border-radius: 16px;
-  box-shadow: var(--crehor-modal-shadow);
-  padding: 2.25rem 2rem;
-  box-sizing: border-box;
+.modal-close-x:hover {
+  background-color: #F1F5F9;
+  color: var(--crehor-dark);
+}
+
+.text-center-premium {
+  text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1rem;
-  text-align: center;
-  animation: authCardEnter 0.28s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
 }
 
-/* Icono de advertencia */
-.modal-icon-wrapper {
-  width: 60px;
-  height: 60px;
+.modal-warning-icon-wrapper {
+  width: 64px;
+  height: 64px;
+  background-color: var(--error-glow);
+  color: var(--error);
   border-radius: 50%;
-  background-color: var(--crehor-badge-inactivo-bg);
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 0.25rem;
+  font-size: 1.75rem;
+  margin-bottom: 20px;
+  animation: warningPulse 2s infinite ease-in-out;
 }
 
-.modal-icon {
-  font-size: 1.6rem;
-  color: var(--crehor-accion-delete);
+@keyframes warningPulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.2); }
+  50% { transform: scale(1.05); box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); }
 }
 
-/* Textos */
-.modal-heading {
-  font-size: 1.2rem;
-  font-weight: 700;
-  color: var(--crehor-tabla-texto);
-  margin: 0;
+.modal-header-premium {
+  margin-bottom: 28px;
 }
 
-.modal-subtext {
-  font-size: 0.875rem;
-  color: var(--crehor-tabla-texto-muted);
-  margin: 0;
-  line-height: 1.6;
+.modal-title-premium {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--crehor-dark);
 }
 
-/* Acciones */
-.modal-actions {
+.modal-subtitle-premium {
+  margin: 8px 0 0 0;
+  font-size: 0.88rem;
+  color: #64748B;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.modal-footer-premium {
   display: flex;
-  gap: 0.75rem;
+  gap: 12px;
   width: 100%;
-  margin-top: 0.5rem;
 }
 
-.modal-btn {
-  flex: 1;
-  height: 44px;
-  border-radius: 8px;
+.modal-footer-premium button {
+  flex-grow: 1;
+}
+
+.justify-center-premium {
+  justify-content: center;
+}
+
+.btn-delete-premium {
+  background: linear-gradient(135deg, var(--error) 0%, #DC2626 100%);
+  color: var(--crehor-white);
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 10px 20px;
   font-size: 0.9rem;
   font-weight: 600;
-  font-family: inherit;
   cursor: pointer;
+  box-shadow: 0 4px 14px var(--error-glow);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.45rem;
-  transition: filter 0.18s ease, box-shadow 0.18s ease;
-  border: none;
+  gap: 8px;
+  transition: all 0.2s ease;
 }
 
-.modal-btn--cancel {
-  background-color: var(--crehor-blanco);
-  border: 1.5px solid var(--crehor-tabla-border);
-  color: var(--crehor-nav-text);
+.btn-delete-premium:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(239, 68, 68, 0.35);
+  filter: brightness(1.05);
 }
 
-.modal-btn--cancel:hover {
-  border-color: var(--crehor-input-hover);
-}
-
-.modal-btn--danger {
-  background-color: var(--crehor-accion-delete);
-  color: var(--crehor-blanco);
-  box-shadow: 0 4px 14px rgba(220, 38, 38, 0.30);
-}
-
-.modal-btn--danger:hover {
-  filter: brightness(1.1);
-  box-shadow: 0 6px 20px rgba(220, 38, 38, 0.38);
+.btn-delete-premium:active {
+  transform: translateY(0);
 }

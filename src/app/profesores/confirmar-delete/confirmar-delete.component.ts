@@ -1,6 +1,7 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { ProfesorService } from '../services/profesor.service';
 import { Iprofesor } from '../interfaces/Iprofesor';
+import { ToastService } from '../../services/toast.service';
 
 @Component({
   selector: 'app-confirmar-delete',
@@ -13,9 +14,12 @@ export class ConfirmarDeleteComponent {
   @Input() i:number = -1
   @Output() iChange = new EventEmitter<number>()
   @Input() profesores: Iprofesor[] = []
-  @Output() profesoresChange = new EventEmitter<Iprofesor[]>
+  @Output() profesoresChange = new EventEmitter<Iprofesor[]>()
 
-  constructor(private profServ: ProfesorService) {}
+  constructor(
+    private profServ: ProfesorService,
+    private toastService: ToastService
+  ) {}
 
   cancel():void {
     this.visibleChange.emit(!this.visible)
@@ -23,17 +27,18 @@ export class ConfirmarDeleteComponent {
   }
 
   confirmDelete(): void {
-    
-    this.profServ.delete(this.i).subscribe(
-      response => {
-        console.log('usuario eliminado con exito', response);
+    this.profServ.delete(this.i).subscribe({
+      next: (response) => {
+        this.toastService.showSuccess('Profesor eliminado con éxito.');
+        const updatedList = this.profesores.filter(p => p.id !== this.i);
+        this.profesoresChange.emit(updatedList);
       },
-      error => {
-        console.log(this.i);
-        console.log('Error al eliminar', error);
+      error: (error) => {
+        this.toastService.showError('Ocurrió un error al intentar eliminar el profesor.');
+        console.error('Error al eliminar:', error);
       }
-    )
-    this.visibleChange.emit(!this.visible);
-    this.iChange.emit(-1)
+    });
+    this.visibleChange.emit(false);
+    this.iChange.emit(-1);
   }
 } 
