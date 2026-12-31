@@ -1,231 +1,127 @@
-<section class="dash-page" *ngIf="!loading">
-  <!-- Cabecera de Bienvenida -->
-  <header class="dash-welcome">
-    <div class="dash-welcome__left">
-      <h1 class="dash-welcome__title">Panel de Control</h1>
-      <p class="dash-welcome__subtitle">Hola, {{ username }}. Te damos la bienvenida a CREHOR.</p>
-    </div>
-    <div class="dash-welcome__date">
-      <i class="fa-regular fa-calendar-days"></i>
-      <span>{{ todayDate | date:'longDate' || 'Periodo Escolar Activo' }}</span>
-    </div>
-  </header>
+<div class="pagina" *ngIf="loading" aria-busy="true">
+  <span class="solo-lector" role="status">Cargando el panel</span>
+  <div class="esqueleto" style="height: 150px"></div>
+  <div class="rejilla"><div class="esqueleto" style="height: 380px"></div><div class="esqueleto" style="height: 380px"></div></div>
+</div>
 
-  <!-- Banner Hero Principal -->
-  <div class="dash-hero">
-    <div class="dash-hero__content">
-      <div class="dash-hero__badge">
-        <i class="fa-solid fa-sparkles"></i>
-        <span>Optimización Inteligente</span>
-      </div>
-      <h2 class="dash-hero__title">Diseña horarios escolares perfectos en minutos.</h2>
-      <p class="dash-hero__desc">
-        Distribuye materias, vincula docentes capacitados y gestiona grupos escolares de forma automatizada y sin conflictos de espacio ni tiempo.
+<div class="pagina" *ngIf="!loading && fallo">
+  <div class="vacio">
+    <h1>No se pudo cargar el panel</h1>
+    <p>Revisa tu conexión y vuelve a intentarlo. Tus horarios guardados no se modificaron.</p>
+    <button type="button" class="btn btn--primario" (click)="cargar()">Reintentar</button>
+  </div>
+</div>
+
+<div class="pagina" *ngIf="!loading && !fallo">
+  <div class="cabecera">
+    <div>
+      <h1>{{ titular }}</h1>
+      <p class="cabecera__nota">
+        Hoy es {{ todayDate | date: "EEEE d 'de' MMMM" }}.
+        Tienes <a routerLink="/grupos">{{ grupos.length }} {{ grupos.length === 1 ? 'grupo' : 'grupos' }}</a>,
+        <a routerLink="/profs">{{ profesores.length }} {{ profesores.length === 1 ? 'docente' : 'docentes' }}</a> y
+        <a routerLink="/materias">{{ materias.length }} {{ materias.length === 1 ? 'materia' : 'materias' }}</a>.
       </p>
-      <div class="dash-hero__actions">
-        <button class="btn-primary" (click)="nuevoHorario()">
-          <i class="fa-solid fa-calendar-plus"></i>
-          Planificar Horario
-        </button>
-      </div>
     </div>
-    <div class="dash-hero__illustration">
-      <div class="cube-deco deco-1"></div>
-      <div class="cube-deco deco-2"></div>
-      <div class="cube-deco deco-3"></div>
-      <i class="fa-solid fa-clock-rotate-left main-clock-icon"></i>
+    <div class="cabecera__acciones">
+      <button *ngIf="pendientes.length" type="button" class="btn btn--primario" (click)="abrir(pendientes[0])">
+        <app-icono n="mas"></app-icono> Armar horario de {{ pendientes[0].grade }}°{{ pendientes[0].group }}
+      </button>
+      <a *ngIf="!pendientes.length" class="btn btn--primario" [routerLink]="grupos.length ? '/horarios' : '/grupos'">
+        {{ grupos.length ? 'Ver horarios' : 'Registrar grupo' }}
+      </a>
     </div>
   </div>
 
-  <!-- Cuadrícula de Tarjetas de Métricas -->
-  <div class="metrics-grid">
-    <!-- Horarios -->
-    <div class="metric-card metric-card--gradient-blue">
-      <div class="metric-card__header">
-        <span class="metric-card__tag">Activos</span>
-        <div class="metric-card__icon-wrapper">
-          <i class="fa-solid fa-calendar-days"></i>
-        </div>
+  <div class="rejilla">
+    <!-- Ocupación: cuántos grupos están en clase en cada hora -->
+    <section class="panel semana" aria-labelledby="t-semana">
+      <h2 id="t-semana">Grupos en clase a cada hora</h2>
+      <p class="panel__nota">{{ pico || 'Más intenso significa más grupos en clase al mismo tiempo.' }}</p>
+      <table class="calor">
+        <caption class="solo-lector">Número de grupos en clase por día y hora</caption>
+        <thead>
+          <tr>
+            <td></td>
+            <th scope="col" *ngFor="let d of dias"><span class="largo">{{ d }}</span><span class="corto" aria-hidden="true">{{ d.slice(0, 3) }}</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let fila of ocupacion; let f = index">
+            <th scope="row">{{ f + 7 }}:00</th>
+            <td *ngFor="let c of fila">
+              <span tabindex="0" [appPista]="c.detalle" [class]="'calor__c k' + nivel(c.total)">{{ c.total || '' }}<span class="solo-lector" *ngIf="!c.total">0</span></span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="calor__escala" *ngIf="maxOcupacion > 0" aria-hidden="true">
+        <span>0</span>
+        <i *ngFor="let n of [0, 1, 2, 3, 4]" [class]="'k' + n"></i>
+        <span>{{ maxOcupacion }} {{ maxOcupacion === 1 ? 'grupo' : 'grupos' }}</span>
       </div>
-      <div class="metric-card__body">
-        <h3 class="metric-card__value">{{ stats.horarios }}</h3>
-        <p class="metric-card__label">Horarios Generados</p>
-      </div>
-    </div>
+    </section>
 
-    <!-- Profesores -->
-    <div class="metric-card">
-      <div class="metric-card__header">
-        <span class="metric-card__tag metric-card__tag--gray">Catálogo</span>
-        <div class="metric-card__icon-wrapper metric-card__icon-wrapper--green">
-          <i class="fa-solid fa-chalkboard-user"></i>
-        </div>
-      </div>
-      <div class="metric-card__body">
-        <h3 class="metric-card__value">{{ stats.profesores }}</h3>
-        <p class="metric-card__label">Profesores Registrados</p>
-      </div>
-    </div>
+    <!-- Avance: un recuadro por grupo -->
+    <section class="panel avance" aria-labelledby="t-avance">
+      <h2 id="t-avance">Avance por grado</h2>
+      <p class="panel__nota">Cada recuadro es un grupo. Toca uno para abrirlo.</p>
+      <ul class="grados" *ngIf="grados.length; else sinGrupos">
+        <li *ngFor="let g of grados">
+          <span class="grados__n">{{ g.grado }}° grado</span>
+          <span class="grados__g">
+            <button type="button" *ngFor="let x of g.grupos" class="recuadro" [class.recuadro--listo]="x.hasSchedule"
+              [appPista]="x.hasSchedule ? 'Con horario: ' + (x.hours || 0) + ' h a la semana' : 'Sin horario'"
+              [attr.aria-label]="'Grupo ' + x.grade + '°' + x.group + (x.hasSchedule ? ', con horario. Abrir' : ', sin horario. Armar')"
+              (click)="abrir(x)">{{ x.group }}</button>
+          </span>
+          <span class="grados__c">{{ g.listos }} de {{ g.grupos.length }}</span>
+        </li>
+      </ul>
+      <ng-template #sinGrupos><p class="sin-datos">Todavía no hay grupos registrados.</p></ng-template>
+      <p class="clave"><span><i class="recuadro recuadro--listo"></i> Con horario</span><span><i class="recuadro"></i> Pendiente</span></p>
+    </section>
 
-    <!-- Materias -->
-    <div class="metric-card">
-      <div class="metric-card__header">
-        <span class="metric-card__tag metric-card__tag--gray">Materias</span>
-        <div class="metric-card__icon-wrapper metric-card__icon-wrapper--amber">
-          <i class="fa-solid fa-book-open"></i>
+    <!-- Carga: barras apiladas por materia -->
+    <section class="panel carga" aria-labelledby="t-carga">
+      <h2 id="t-carga">Horas de clase por docente</h2>
+      <p class="panel__nota">Horas a la semana, separadas por materia.</p>
+      <ng-container *ngIf="cargas.length; else sinDocentes">
+        <ul class="leyenda" *ngIf="leyenda.length">
+          <li *ngFor="let m of leyenda"><i class="muestra" [class]="'muestra ' + color.clase(m)"></i>{{ m }}</li>
+        </ul>
+        <div class="barras">
+          <ul>
+            <li *ngFor="let c of cargas">
+              <span class="barras__n">{{ c.nombre }}</span>
+              <span class="barras__p">
+                <span class="barras__b" [style.width.%]="(c.total / maxCarga) * 100">
+                  <i *ngFor="let t of c.tramos" tabindex="0" role="img" [class]="color.clase(t.materia)" [style.flex-grow]="t.horas"
+                    [appPista]="t.materia + ': ' + t.horas + ' h'" [attr.aria-label]="t.materia + ', ' + t.horas + ' horas'"></i>
+                </span>
+                <span class="barras__v">{{ c.total }}<span class="solo-lector"> horas</span></span>
+              </span>
+            </li>
+          </ul>
+          <div class="eje" aria-hidden="true"><span *ngFor="let n of escalaCarga" [style.left.%]="(n / maxCarga) * 100">{{ n }}</span></div>
         </div>
-      </div>
-      <div class="metric-card__body">
-        <h3 class="metric-card__value">{{ stats.materias }}</h3>
-        <p class="metric-card__label">Materias Disponibles</p>
-      </div>
-    </div>
+      </ng-container>
+      <ng-template #sinDocentes><p class="sin-datos">Registra docentes para ver su carga semanal.</p></ng-template>
+    </section>
 
-    <!-- Grupos -->
-    <div class="metric-card">
-      <div class="metric-card__header">
-        <span class="metric-card__tag metric-card__tag--gray">Aulas</span>
-        <div class="metric-card__icon-wrapper metric-card__icon-wrapper--purple">
-          <i class="fa-solid fa-people-group"></i>
-        </div>
-      </div>
-      <div class="metric-card__body">
-        <h3 class="metric-card__value">{{ stats.grupos }}</h3>
-        <p class="metric-card__label">Grupos Escolares</p>
-      </div>
-    </div>
+    <!-- Especialidades: un punto por docente -->
+    <section class="panel" aria-labelledby="t-esp">
+      <h2 id="t-esp">Docentes por especialidad</h2>
+      <p class="panel__nota">Sirve para detectar áreas con poca cobertura.</p>
+      <ul class="barras barras--simple" *ngIf="especialidades.length">
+        <li *ngFor="let e of especialidades">
+          <span class="barras__n">{{ e.nombre }}</span>
+          <span class="barras__p">
+            <span class="barras__b" *ngIf="e.total" [style.width.%]="(e.total / maxEspecialidad) * 100"><i></i></span>
+            <span class="barras__v">{{ e.total }}</span>
+          </span>
+        </li>
+      </ul>
+    </section>
   </div>
-
-  <!-- ================= SECCIÓN DE GRÁFICAS PROFESIONALES ================= -->
-  <div class="dash-charts-row">
-    <!-- Gráfica de Barras Verticales: Completitud por Grado -->
-    <div class="detail-panel chart-panel">
-      <div class="chart-panel__header">
-        <h3 class="detail-panel__title">
-          <i class="fa-solid fa-chart-column chart-panel-icon chart-panel-icon--blue"></i>
-          Estatus de Planificación por Grado
-        </h3>
-        <p class="detail-panel__desc">Visualización del avance de asignación de horarios en cada grado.</p>
-      </div>
-      
-      <div class="chart-container-vertical">
-        <div class="chart-vertical-bar-wrapper" *ngFor="let stat of gradeStats">
-          <div class="chart-vertical-bar-outer">
-            <div 
-              class="chart-vertical-bar-inner" 
-              [style.height.%]="stat.percent"
-            >
-              <div class="bar-tooltip-premium">
-                <strong>{{ stat.percent }}%</strong>
-                <span>{{ stat.scheduled }} de {{ stat.total }} grupos</span>
-              </div>
-            </div>
-          </div>
-          <span class="chart-bar-label">{{ stat.gradeLabel }}</span>
-          <span class="chart-bar-value" [class.value-completed]="stat.percent === 100">{{ stat.percent }}%</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- Gráfica de Distribución Horizontal: Profesores por Especialidad -->
-    <div class="detail-panel chart-panel">
-      <div class="chart-panel__header">
-        <h3 class="detail-panel__title">
-          <i class="fa-solid fa-chart-bar chart-panel-icon chart-panel-icon--amber"></i>
-          Distribución de Cátedra Docente
-        </h3>
-        <p class="detail-panel__desc">Cantidad y concentración de docentes asignados por especialidad académica.</p>
-      </div>
-      
-      <div class="chart-container-horizontal">
-        <div class="chart-horizontal-row" *ngFor="let spec of specialtyStats">
-          <div class="chart-row-labels">
-            <span class="chart-row-name">{{ spec.name }}</span>
-            <span class="chart-row-value-badge" [class.badge-active]="spec.count > 0">
-              {{ spec.count }} {{ spec.count === 1 ? 'Docente' : 'Docentes' }}
-            </span>
-          </div>
-          <div class="chart-row-bar-outer">
-            <div 
-              class="chart-row-bar-inner" 
-              [style.width.%]="spec.count > 5 ? 100 : (spec.count / 5) * 100"
-            ></div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Sección Intermedia: Progreso y Acciones Rápidas -->
-  <div class="dash-details-row">
-    <!-- Tarjeta de Avance Escolar -->
-    <div class="detail-panel progress-panel">
-      <h3 class="detail-panel__title">Avance de Planificación</h3>
-      <p class="detail-panel__desc">Porcentaje de grupos que ya cuentan con un horario escolar asignado.</p>
-      
-      <div class="progress-radial-container">
-        <div class="progress-bar-linear">
-          <div class="progress-bar-linear__fill" [style.width.%]="completenessPercent"></div>
-        </div>
-        <div class="progress-info-row">
-          <span class="progress-percent-text">{{ completenessPercent }}% Completado</span>
-          <span class="progress-ratio-text">{{ stats.horarios }} / {{ stats.grupos }} Grupos</span>
-        </div>
-      </div>
-
-      <div class="progress-status-msg" [ngSwitch]="true">
-        <p *ngSwitchCase="completenessPercent === 100" class="status-msg status-msg--success">
-          <i class="fa-solid fa-circle-check"></i> ¡Excelente! Todos los grupos tienen horarios generados.
-        </p>
-        <p *ngSwitchCase="completenessPercent > 50" class="status-msg status-msg--info">
-          <i class="fa-solid fa-circle-info"></i> Vas por buen camino. Más de la mitad de los grupos están planificados.
-        </p>
-        <p *ngSwitchDefault class="status-msg status-msg--warning">
-          <i class="fa-solid fa-circle-exclamation"></i> Tienes grupos pendientes de asignación de horario.
-        </p>
-      </div>
-    </div>
-
-    <!-- Panel de Accesos Rápidos -->
-    <div class="detail-panel shortcuts-panel">
-      <h3 class="detail-panel__title">Accesos Rápidos</h3>
-      <p class="detail-panel__desc">Navega directamente a los principales flujos administrativos del sistema.</p>
-
-      <div class="shortcuts-grid">
-        <a routerLink="/horarios" class="shortcut-item">
-          <div class="shortcut-item__icon shortcut-item__icon--blue">
-            <i class="fa-solid fa-calendar-days"></i>
-          </div>
-          <span class="shortcut-item__label">Horarios</span>
-        </a>
-
-        <a routerLink="/profs" class="shortcut-item">
-          <div class="shortcut-item__icon shortcut-item__icon--green">
-            <i class="fa-solid fa-user-tie"></i>
-          </div>
-          <span class="shortcut-item__label">Profesores</span>
-        </a>
-
-        <a routerLink="/materias" class="shortcut-item">
-          <div class="shortcut-item__icon shortcut-item__icon--amber">
-            <i class="fa-solid fa-graduation-cap"></i>
-          </div>
-          <span class="shortcut-item__label">Materias</span>
-        </a>
-
-        <a routerLink="/grupos" class="shortcut-item">
-          <div class="shortcut-item__icon shortcut-item__icon--purple">
-            <i class="fa-solid fa-users-gear"></i>
-          </div>
-          <span class="shortcut-item__label">Grupos</span>
-        </a>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- Skeleton Loader en Carga -->
-<div class="dash-loading" *ngIf="loading">
-  <div class="spinner-premium"></div>
-  <p>Cargando información escolar...</p>
 </div>
