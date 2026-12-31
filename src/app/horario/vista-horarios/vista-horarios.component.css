@@ -1,8 +1,9 @@
 .hojas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 20px; }
 .hoja { display: flex; flex-direction: column; gap: 14px; padding: 18px 20px 20px; background: var(--panel); border: 1px solid var(--linea); border-radius: var(--r-panel); }
-.hoja__cab { display: flex; align-items: center; justify-content: space-between; }
-.hoja__cab h2 { font-size: 1.9rem; font-weight: 800; }
+.hoja { min-width: 0; }
+.hoja__cab { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; }
+.hoja__cab h2 { min-width: 0; overflow-wrap: anywhere; font-size: 1.9rem; font-weight: 800; }
 .hoja__semana { height: 128px; }
 .hoja__dato { color: var(--tinta-2); }
-.hoja__acc { display: flex; gap: 8px; margin-top: auto; }
-.hoja__acc .btn { flex: 1; padding: 0 12px; }
+.hoja__acc { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
+.hoja__acc .btn { flex: 1 1 auto; padding: 0 12px; }

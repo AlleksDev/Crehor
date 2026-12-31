@@ -10,7 +10,7 @@
         <app-icono n="buscar"></app-icono>
         <input type="search" class="entrada" placeholder="Buscar por nombre o grado" [(ngModel)]="searchQuery">
       </label>
-      <button *ngIf="teacherId === '16'" type="button" class="btn btn--primario" (click)="changeVisibility()"><app-icono n="mas"></app-icono>Nueva materia</button>
+      <button *ngIf="teacherId === '16'" type="button" class="btn btn--primario btn--agregar" (click)="changeVisibility()"><app-icono n="mas"></app-icono><span class="btn__txt">Nueva materia</span></button>
     </div>
   </div>
 

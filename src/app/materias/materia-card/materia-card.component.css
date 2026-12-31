@@ -1,13 +1,14 @@
-:host { display: block; }
+:host { display: block; container-type: inline-size; }
 .fila { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 6px 16px; align-items: center; min-height: 60px; padding: 8px 10px 8px 18px; font-variant-numeric: tabular-nums; }
-.fila:hover { background: var(--panel-2); }
+@media (hover: hover) { .fila:hover { background: var(--panel-2); } }
 .muestra { width: 22px; height: 22px; border-radius: var(--r-ficha); }
+.fila__n { min-width: 0; overflow-wrap: anywhere; hyphens: auto; }
 .fila__n strong { font-size: 1.05rem; }
-.fila__off { margin-left: 10px; padding: 1px 8px; border-radius: 99px; background: var(--hueco); color: var(--tinta-2); font-size: .85rem; font-weight: 600; }
+.fila__off { display: inline-block; margin-left: 10px; padding: 1px 8px; border-radius: 99px; background: var(--hueco); color: var(--tinta-2); font-size: .85rem; font-weight: 600; }
 .fila__ds { display: grid; grid-template-columns: 130px 100px; }
 .fila__d { color: var(--tinta-2); }
 .fila__a { white-space: nowrap; }
-@media (max-width: 560px) {
+@container (max-width: 600px) {
   .fila { grid-template-columns: auto minmax(0, 1fr) auto; padding: 12px 8px 12px 16px; row-gap: 2px; }
   .fila__ds { grid-column: 2; grid-row: 2; display: flex; flex-wrap: wrap; gap: 0 16px; }
   .fila__a { grid-column: 3; grid-row: 1 / 3; }

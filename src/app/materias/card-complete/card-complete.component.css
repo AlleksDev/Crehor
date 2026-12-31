@@ -1,14 +1,20 @@
 :host { display: block; }
-.opcion { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; width: 100%; min-height: 60px; padding: 10px 14px; border: 1.5px solid var(--linea); border-radius: var(--r-control); background: var(--panel); text-align: left; cursor: pointer; transition: border-color .15s, background-color .15s; }
-.opcion:hover { border-color: var(--linea-fuerte); background: var(--panel-2); }
+.opcion { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; width: 100%; min-height: 60px; padding: 10px 14px; border: 1.5px solid var(--linea); border-radius: var(--r-control); background: var(--panel); text-align: left; cursor: pointer; transition: border-color .15s ease, background-color .15s ease, scale .16s var(--ease-out); }
+.opcion:active { scale: .98; }
+@media (hover: hover) { .opcion:hover { border-color: var(--linea-fuerte); background: var(--panel-2); } }
 .opcion.elegida { border-color: var(--sol); outline: 1.5px solid var(--sol); background: var(--aviso-suave); }
 .opcion:focus-visible { outline: 3px solid var(--foco); }
-.opcion__t { font-size: .9rem; color: var(--tinta-2); line-height: 1.3; }
+.opcion__t { min-width: 0; overflow-wrap: anywhere; hyphens: auto; font-size: .9rem; color: var(--tinta-2); line-height: 1.3; }
 .opcion__t strong { display: block; font-size: 1rem; color: var(--tinta); }
 .opcion__e, .opcion__h { font-size: .88rem; color: var(--tinta-2); white-space: nowrap; }
 .opcion__h { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .opcion__h.completa { color: var(--bien); }
 .opcion__h.excedida { color: var(--mal); }
-.tramos { grid-column: 1 / -1; display: flex; gap: 2px; height: 8px; margin-top: 4px; }
-.tramos i { flex: 1; border-radius: 2px; background: var(--hueco); box-shadow: inset 0 0 0 1px var(--linea-fuerte); }
+.tramos { grid-column: 1 / 3; grid-row: 2; display: flex; gap: 2px; height: 8px; }
+/* Con avance, el nombre usa todo el ancho y la cuenta va junto a sus casillas */
+.con-avance { align-content: space-between; row-gap: 8px; }
+.con-avance .opcion__t { grid-column: 2 / -1; }
+.con-avance .opcion__h { grid-column: 3; grid-row: 2; }
+.tramos i { transition: background-color .2s ease; flex: 1; border-radius: 2px; background: var(--hueco); box-shadow: inset 0 0 0 1px var(--linea-fuerte); }
 .tramos i.lleno { background: var(--ficha); box-shadow: none; }
+@media (prefers-reduced-motion: reduce) { .opcion:active { scale: 1; } }

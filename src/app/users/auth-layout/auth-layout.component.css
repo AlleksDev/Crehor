@@ -12,7 +12,7 @@
 .acceso__barra .volver { margin: 0; }
 .acceso__caja { width: 100%; max-width: 420px; margin: auto; padding: 32px 0; }
 .acceso__demo { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--linea); color: var(--tinta-2); }
-.acceso__demo button { padding: 4px 0; border: 0; background: none; color: var(--enlace); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.acceso__demo button { min-height: 40px; padding: 0; border: 0; background: none; color: var(--enlace); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 @media (max-width: 860px) {
   .acceso { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
   .acceso__marca { padding: 20px; gap: 0; }

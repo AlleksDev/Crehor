@@ -1,4 +1,4 @@
-<button type="button" class="opcion" [class.elegida]="isSelected" [attr.aria-pressed]="isSelected" (click)="seleccionar()">
+<button type="button" class="opcion" [class.con-avance]="colocadas !== null" [class.elegida]="isSelected" [attr.aria-pressed]="isSelected" (click)="seleccionar()">
   <i [class]="'muestra ' + color.clase(curso.materia.name)"></i>
   <span class="opcion__t">
     <strong>{{ curso.materia.name }}</strong>

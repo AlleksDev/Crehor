@@ -1,4 +1,4 @@
 .grado { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 20px; align-items: start; }
 .grado h2 { padding-top: 18px; font-size: 1.25rem; }
 .grado li + li { border-top: 1px solid var(--linea); }
-@media (max-width: 760px) { .grado { grid-template-columns: minmax(0, 1fr); gap: 8px; } .grado h2 { padding: 0; } }
+@media (max-width: 960px) { .grado { grid-template-columns: minmax(0, 1fr); gap: 8px; } .grado h2 { padding: 0; } }

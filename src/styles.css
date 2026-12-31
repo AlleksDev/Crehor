@@ -11,6 +11,11 @@
   --titulos: 'Gabarito', 'Trebuchet MS', sans-serif;
   --texto: 'Atkinson Hyperlegible Next', Verdana, sans-serif;
 
+  /* Movimiento: entra rápido, sale un poco antes. Nada de la interfaz pasa de 300 ms salvo diálogos y avisos */
+  --ease-out: cubic-bezier(.23, 1, .32, 1);
+  --ease-in-out: cubic-bezier(.77, 0, .175, 1);
+  --ease-drawer: cubic-bezier(.32, .72, 0, 1);
+
   /* Radios: ficha < control < panel */
   --r-ficha: 5px;
   --r-control: 8px;
@@ -127,7 +132,7 @@
 /* ── Documento ── */
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; scrollbar-color: var(--linea-fuerte) transparent; -webkit-text-size-adjust: 100%; }
-body { margin: 0; min-height: 100dvh; background: var(--fondo); color: var(--tinta); font: 400 1rem/1.5 var(--texto); }
+body { margin: 0; min-height: 100dvh; background: var(--fondo); color: var(--tinta); font: 400 1rem/1.5 var(--texto); overflow-wrap: break-word; -webkit-tap-highlight-color: transparent; }
 h1, h2, h3, h4, p, ul, ol, dl, dd, figure { margin: 0; }
 ul, ol { padding: 0; list-style: none; }
 h1, h2, h3, h4 { font-family: var(--titulos); font-weight: 700; line-height: 1.15; text-wrap: balance; }
@@ -142,9 +147,10 @@ a { color: var(--enlace); text-underline-offset: 3px; }
 
 /* ── Estructura de la app ── */
 .app-shell { display: grid; grid-template-columns: 232px minmax(0, 1fr); min-height: 100dvh; }
+@media (max-width: 1100px) { .app-shell { grid-template-columns: 96px minmax(0, 1fr); } }
 .app-content { min-width: 0; }
 .app-shell .app-content { padding: 36px clamp(20px, 3.5vw, 52px) 56px; }
-.pagina { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
+.pagina { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; animation: aparecer .18s ease; }
 
 @media (max-width: 860px) {
   .app-shell { display: block; }
@@ -154,30 +160,42 @@ a { color: var(--enlace); text-underline-offset: 3px; }
 
 /* ── Cabecera de página ── */
 .cabecera { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 32px; }
+.cabecera > :first-child { min-width: 0; flex: 1 1 260px; }
 .cabecera h1 { font-size: 2.1rem; letter-spacing: -.015em; }
 .cabecera__nota { margin-top: 6px; color: var(--tinta-2); max-width: 62ch; }
-.cabecera__acciones { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.cabecera__acciones { display: flex; gap: 10px; align-items: center; }
+.cabecera__acciones .btn { flex: none; }
 .volver { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; margin-bottom: 6px; font-weight: 600; text-decoration: none; }
-.volver:hover { text-decoration: underline; }
+@media (hover: hover) { .volver:hover { text-decoration: underline; } }
 @media (max-width: 860px) {
   .cabecera h1 { font-size: 1.75rem; }
-  .cabecera__acciones { width: 100%; }
-  .cabecera__acciones > .buscador { flex: 1 1 200px; }
+  .cabecera > :first-child { flex-basis: 100%; }
+  .cabecera__acciones { width: 100%; flex-wrap: wrap; }
+  .cabecera__acciones > .buscador { flex: 1 1 100%; }
+
+  /* Agregar pasa a ser botón flotante, sobre la barra inferior */
+  .btn.btn--agregar { position: fixed; right: 16px; bottom: calc(80px + env(safe-area-inset-bottom)); z-index: 40; width: 58px; height: 58px; padding: 0; border-radius: 50%; font-size: 1.45rem; box-shadow: 0 10px 22px -8px rgba(6, 26, 84, .6); }
+  .btn--agregar .btn__txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  /* La última fila nunca queda debajo del botón */
+  .app-shell .app-content:has(.btn--agregar) { padding-bottom: calc(160px + env(safe-area-inset-bottom)); }
 }
 
 /* ── Botones ── */
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: var(--r-control); border: 1.5px solid transparent; font-weight: 700; line-height: 1.2; text-decoration: none; cursor: pointer; transition: background-color .15s, border-color .15s, color .15s; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: var(--r-control); border: 1.5px solid transparent; font-weight: 700; line-height: 1.2; text-decoration: none; cursor: pointer; transition: background-color .15s ease, border-color .15s ease, color .15s ease, scale .16s var(--ease-out); }
 .btn--primario { background: var(--marca); color: var(--marca-tinta); }
-.btn--primario:hover { background: var(--marca-hover); }
+@media (hover: hover) { .btn--primario:hover { background: var(--marca-hover); } }
 .btn--linea { background: var(--panel); color: var(--tinta); border-color: var(--linea-fuerte); }
-.btn--linea:hover { background: var(--panel-2); border-color: var(--tinta); }
+@media (hover: hover) { .btn--linea:hover { background: var(--panel-2); border-color: var(--tinta); } }
 .btn--peligro { background: var(--mal); color: var(--mal-tinta); }
-.btn--peligro:hover { filter: brightness(.92); }
+@media (hover: hover) { .btn--peligro:hover { filter: brightness(.92); } }
 .btn:disabled { background: var(--hueco); color: var(--tinta-2); border-color: transparent; cursor: not-allowed; filter: none; }
-.btn-icono { display: inline-grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: var(--r-control); background: transparent; color: var(--tinta-2); cursor: pointer; }
-.btn-icono:hover { background: var(--hueco); color: var(--tinta); }
-.btn-icono--peligro:hover { background: var(--mal-suave); color: var(--mal); }
-.boton-tema { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-width: 44px; min-height: 44px; padding: 0 10px; border: 0; border-radius: var(--r-control); background: transparent; color: inherit; font-weight: 600; cursor: pointer; }
+.btn-icono { display: inline-grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: var(--r-control); background: transparent; color: var(--tinta-2); cursor: pointer; transition: background-color .15s ease, color .15s ease, scale .16s var(--ease-out); }
+@media (hover: hover) { .btn-icono:hover { background: var(--hueco); color: var(--tinta); } }
+@media (hover: hover) { .btn-icono--peligro:hover { background: var(--mal-suave); color: var(--mal); } }
+.boton-tema { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-width: 44px; min-height: 44px; padding: 0 10px; border: 0; border-radius: var(--r-control); background: transparent; color: inherit; font-weight: 600; cursor: pointer; transition: scale .16s var(--ease-out); }
+
+/* Respuesta al presionar, igual en toda la app */
+:is(.btn, .btn-icono, .boton-tema, .boton):active:not(:disabled) { scale: .97; }
 
 /* ── Campos ── */
 .campo { display: grid; gap: 6px; align-content: start; }
@@ -186,10 +204,10 @@ a { color: var(--enlace); text-underline-offset: 3px; }
 .campo__error { display: flex; gap: 6px; align-items: center; font-size: .9rem; font-weight: 600; color: var(--mal); }
 .entrada { width: 100%; height: 46px; padding: 0 14px; border: 1.5px solid var(--linea-fuerte); border-radius: var(--r-control); background: var(--panel); color: var(--tinta); caret-color: var(--enlace); }
 .entrada::placeholder { color: var(--tinta-2); opacity: 1; }
-.entrada:hover { border-color: var(--tinta); }
+@media (hover: hover) { .entrada:hover { border-color: var(--tinta); } }
 .entrada:focus-visible { outline: 3px solid var(--foco); outline-offset: 0; }
 .entrada[aria-invalid='true'] { border-color: var(--mal); }
-.buscador { position: relative; min-width: min(270px, 100%); }
+.buscador { position: relative; display: block; width: 290px; min-width: 0; }
 .buscador app-icono { position: absolute; left: 13px; top: 50%; translate: 0 -50%; color: var(--tinta-2); pointer-events: none; }
 .buscador .entrada { padding-left: 40px; height: 44px; }
 
@@ -206,24 +224,24 @@ a { color: var(--enlace); text-underline-offset: 3px; }
 .muestra { display: inline-block; flex: none; width: 14px; height: 14px; border-radius: 4px; background: var(--ficha); }
 
 /* ── Tabla ── */
-.tabla-marco { background: var(--panel); border: 1px solid var(--linea); border-radius: var(--r-panel); overflow: clip; }
+.tabla-marco { container-type: inline-size; background: var(--panel); border: 1px solid var(--linea); border-radius: var(--r-panel); overflow: clip; }
 .tabla { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .tabla th { padding: 13px 18px; text-align: left; font: 600 .95rem var(--titulos); color: var(--tinta-2); border-bottom: 1px solid var(--linea); }
 .tabla td { padding: 11px 18px; border-bottom: 1px solid var(--linea); vertical-align: middle; }
 .tabla tr:last-child td { border-bottom: 0; }
-.tabla tbody tr:hover { background: var(--panel-2); }
+@media (hover: hover) { .tabla tbody tr:hover { background: var(--panel-2); } }
 .tabla .num { text-align: right; }
 .tabla .acciones { width: 1%; white-space: nowrap; text-align: right; }
 .tabla strong { font-weight: 700; }
 .tabla__sub { display: block; color: var(--tinta-2); font-size: .9rem; }
 
-/* En móvil cada fila se lee como ficha: etiqueta a la izquierda, dato a la derecha */
-@media (max-width: 700px) {
+/* Cuando la tabla no cabe, cada fila se lee como ficha: etiqueta a la izquierda, dato a la derecha */
+@container (max-width: 720px) {
   .tabla--fichas thead { position: absolute; clip-path: inset(50%); }
   .tabla--fichas, .tabla--fichas tbody { display: block; }
-  .tabla--fichas tr { display: grid; grid-template-columns: 1fr auto; align-items: center; padding: 12px 8px 12px 16px; border-bottom: 1px solid var(--linea); }
+  .tabla--fichas tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding: 12px 8px 12px 16px; border-bottom: 1px solid var(--linea); }
   .tabla--fichas tr:last-child { border-bottom: 0; }
-  .tabla--fichas td { display: flex; justify-content: space-between; gap: 16px; grid-column: 1 / -1; padding: 3px 8px 3px 0; border: 0; text-align: right; }
+  .tabla--fichas td { min-width: 0; overflow-wrap: anywhere; display: flex; justify-content: space-between; gap: 16px; grid-column: 1 / -1; padding: 3px 8px 3px 0; border: 0; text-align: right; }
   .tabla--fichas td[data-t]::before { content: attr(data-t); color: var(--tinta-2); font-size: .92rem; white-space: nowrap; }
   .tabla--fichas td.principal { grid-column: 1; text-align: left; justify-content: flex-start; font-size: 1.05rem; }
   .tabla--fichas td.acciones { grid-column: 2; grid-row: 1; width: auto; justify-content: flex-end; padding: 0; gap: 0; }
@@ -238,8 +256,8 @@ a { color: var(--enlace); text-underline-offset: 3px; }
 @keyframes latido { from { opacity: .95; } to { opacity: .5; } }
 
 /* ── Diálogo ── */
-.velo { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 16px; overflow-y: auto; background: rgba(4, 13, 45, .62); animation: aparecer .16s ease-out; }
-.dialogo { position: relative; width: 100%; max-width: 520px; padding: 28px; border-radius: var(--r-panel); background: var(--panel); border: 1px solid var(--linea); box-shadow: var(--sombra); animation: asentar .22s cubic-bezier(.16, 1, .3, 1); }
+.velo { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 16px; overflow-y: auto; background: rgba(4, 13, 45, .62); animation: velo .2s ease; }
+.dialogo { position: relative; width: 100%; max-width: 520px; padding: 28px; border-radius: var(--r-panel); background: var(--panel); border: 1px solid var(--linea); box-shadow: var(--sombra); animation: asentar .25s var(--ease-out); }
 .dialogo h2 { font-size: 1.5rem; padding-right: 44px; }
 .dialogo > p { margin-top: 8px; color: var(--tinta-2); }
 .dialogo__x { position: absolute; right: 16px; top: 18px; }
@@ -249,15 +267,31 @@ a { color: var(--enlace); text-underline-offset: 3px; }
 form .dialogo__pie { margin-top: 6px; }
 @media (max-width: 480px) { .dialogo { padding: 22px 18px; } .dialogo__pie { flex-direction: column-reverse; flex-wrap: nowrap; align-items: stretch; } }
 @keyframes aparecer { from { opacity: 0; } }
-@keyframes asentar { from { opacity: 0; transform: translateY(10px); } }
+@keyframes velo { from { background-color: transparent; } }
+@keyframes asentar { from { opacity: 0; transform: scale(.96); } }
+@keyframes subir { from { transform: translateY(100%); } }
+
+/* En el teléfono el diálogo sube desde abajo, cerca del pulgar y del botón que lo abre */
+@media (max-width: 600px) {
+  .velo { place-items: end stretch; padding: 40px 0 0; }
+  .dialogo { max-width: none; border-width: 1px 0 0; border-radius: 18px 18px 0 0; padding: 24px 18px calc(20px + env(safe-area-inset-bottom)); animation: subir .36s var(--ease-drawer); }
+}
 
 /* ── Globo de datos ── */
 .pista { position: fixed; z-index: 200; max-width: 260px; padding: 7px 11px; border-radius: var(--r-control); background: var(--tinta); color: var(--panel); font-size: .9rem; line-height: 1.35; white-space: pre-line; pointer-events: none; }
+.pista--entra { animation: pista .14s var(--ease-out); }
+@keyframes pista { from { opacity: 0; transform: scale(.96); } }
+
+/* Cambio de tema: un fundido corto en lugar de un golpe de color */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .2s; }
 
 /* ── Movimiento reducido: se conservan los cambios de estado, sin desplazamientos ── */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .dialogo, .esqueleto { animation: none; }
+  .dialogo { animation: aparecer .2s ease; }
+  .esqueleto { animation: none; }
+  .pista--entra { animation-name: aparecer; }
+  :is(.btn, .btn-icono, .boton-tema, .boton):active:not(:disabled) { scale: 1; }
 }
 
 /* ── Impresión ── */

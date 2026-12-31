@@ -24,7 +24,7 @@
       <app-boton-tema></app-boton-tema>
       <button type="button" class="riel__salir" (click)="logout()">
         <app-icono n="salir"></app-icono>
-        <span>{{ userService.esDemo ? 'Salir de la demo' : 'Cerrar sesión' }}</span>
+        <span>{{ userService.esDemo ? 'Salir' : 'Cerrar' }}<span class="riel__mas"> {{ userService.esDemo ? 'de la demo' : 'sesión' }}</span></span>
       </button>
     </div>
   </div>

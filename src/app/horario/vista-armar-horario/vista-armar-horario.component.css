@@ -7,6 +7,6 @@
   .mesa { grid-template-columns: minmax(0, 1fr); }
   /* Las clases quedan a la vista mientras se recorre la semana */
   .clases { top: 0; z-index: 20; display: flex; gap: 8px; margin: 0 -16px; padding: 10px 16px; overflow-x: auto; background: var(--fondo); scroll-snap-type: x proximity; }
-  .clases app-card-complete { flex: 0 0 min(250px, 74vw); scroll-snap-align: center; }
+  .clases app-card-complete { flex: 0 0 min(250px, 74vw); scroll-snap-align: center; display: grid; }
   .clave { display: none; }
 }

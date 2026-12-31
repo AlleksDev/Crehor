@@ -12,7 +12,7 @@
         <app-icono n="buscar"></app-icono>
         <input type="search" class="entrada" placeholder="Buscar, por ejemplo 2A" [(ngModel)]="searchQuery">
       </label>
-      <button *ngIf="teacherId === '16'" type="button" class="btn btn--primario" (click)="openAddForm()"><app-icono n="mas"></app-icono>Nuevo grupo</button>
+      <button *ngIf="teacherId === '16'" type="button" class="btn btn--primario btn--agregar" (click)="openAddForm()"><app-icono n="mas"></app-icono><span class="btn__txt">Nuevo grupo</span></button>
     </div>
   </div>
 
