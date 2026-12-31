@@ -21,8 +21,6 @@ export class VistaMateriasComponent {
     this.matServ.getAll().subscribe(
       response => {
         this.materias = response
-        console.log('Exitito', response);
-        
       },
       error => {
         console.log('Error al obtener las materias', error);
@@ -41,6 +39,23 @@ export class VistaMateriasComponent {
     );
   }
 
+  get activas(): number {
+    return this.materias.filter(m => String(m.state) === 'true' || String(m.state) === '1').length;
+  }
+
+  get porGrado(): { grado: number; materias: Imateria[] }[] {
+    const lista = this.filteredMaterias;
+    if (lista === this.previa.lista || (lista.length === this.previa.lista.length && lista.every((m, k) => m === this.previa.lista[k]))) {
+      return this.previa.grupos;
+    }
+    const mapa = new Map<number, Imateria[]>();
+    lista.forEach(m => mapa.set(m.grade, [...(mapa.get(m.grade) || []), m]));
+    const grupos = [...mapa].sort((a, b) => a[0] - b[0]).map(([grado, materias]) => ({ grado, materias }));
+    this.previa = { lista, grupos };
+    return grupos;
+  }
+  private previa: { lista: Imateria[]; grupos: { grado: number; materias: Imateria[] }[] } = { lista: [], grupos: [] };
+
   changeVisibility(): void {
     this.visibleForm = !this.visibleForm;
     if (this.visibleForm) {
@@ -53,8 +68,6 @@ export class VistaMateriasComponent {
       this.matServ.getAll().subscribe(
         response => {
           this.materias = response
-          console.log('Exitito', response);
-          
         },
         error => {
           console.log('Error al obtener las materias', error);

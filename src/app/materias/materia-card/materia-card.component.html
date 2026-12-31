@@ -1,26 +1,10 @@
-<div class="materia-card-premium">
-  <div class="materia-card-header">
-    <span class="materia-badge-grado">{{ grado }}º Grado</span>
-    <span class="materia-badge-id">ID: {{ id }}</span>
-  </div>
-
-  <div class="materia-card-body">
-    <h3 class="materia-name">{{ nombre }}</h3>
-    <div class="materia-details">
-      <div class="materia-detail-item">
-        <i class="fa-solid fa-graduation-cap"></i>
-        <span>{{ creditos }} Créditos</span>
-      </div>
-    </div>
-  </div>
-
-  <div class="materia-card-footer" *ngIf="teacherId === '16'">
-    <button class="btn-action-premium edit" (click)="openEdit()" title="Editar Materia">
-      <i class="fa-solid fa-pen"></i>
-      Editar
-    </button>
-    <button class="btn-action-premium delete" (click)="openDelete()" title="Eliminar Materia">
-      <i class="fa-solid fa-trash-can"></i>
-    </button>
-  </div>
+<div class="fila">
+  <i [class]="'muestra ' + color.clase(nombre)"></i>
+  <span class="fila__n"><strong>{{ nombre }}</strong><span class="fila__off" *ngIf="!estaActiva">Inactiva</span></span>
+  <span class="fila__ds"><span class="fila__d">{{ horas }} h a la semana</span>
+  <span class="fila__d">{{ creditos }} créditos</span></span>
+  <span class="fila__a" *ngIf="teacherId === '16'">
+    <button type="button" class="btn-icono" (click)="openEdit()" title="Editar" [attr.aria-label]="'Editar ' + nombre"><app-icono n="editar"></app-icono></button>
+    <button type="button" class="btn-icono btn-icono--peligro" (click)="openDelete()" title="Eliminar" [attr.aria-label]="'Eliminar ' + nombre"><app-icono n="borrar"></app-icono></button>
+  </span>
 </div>

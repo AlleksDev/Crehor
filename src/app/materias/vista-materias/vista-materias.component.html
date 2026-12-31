@@ -1,93 +1,54 @@
-<section class="mat-page">
-  <!-- ================= BANNER HEADER PREMIUM ================= -->
-  <header class="horarios-hero-banner">
-    <div class="banner-overlay-glow"></div>
-    
-    <div class="banner-content-left">
-      <div class="banner-pretitle">PLAN DE ESTUDIOS</div>
-      <h1 class="banner-title">Gestión de Materias</h1>
-      <p class="banner-subtitle">Administra las asignaturas del plan académico, sus créditos y niveles escolares correspondientes. Crea, edita o elimina materias de forma rápida y sencilla.</p>
-      
-      <!-- Stats Pills Integrados -->
-      <div class="banner-stats">
-        <div class="stat-glass-badge">
-          <i class="fa-solid fa-book"></i>
-          <span>Total materias: <strong>{{ materias.length }}</strong></span>
-        </div>
-        <div class="stat-glass-badge stat-glass-badge--success">
-          <i class="fa-solid fa-circle-check"></i>
-          <span>Activas: <strong>{{ filteredMaterias.length }}</strong></span>
-        </div>
-      </div>
+<div class="pagina">
+  <div class="cabecera">
+    <div>
+      <h1>Materias</h1>
+      <p class="cabecera__nota" *ngIf="materias.length">{{ materias.length }} en el catálogo, {{ activas }} activas. Cada una conserva su color en todos los horarios.</p>
     </div>
-
-    <div class="banner-content-right">
-      <!-- Barra de Acciones Translucidas -->
-      <div class="banner-actions-box">
-        <!-- Búsqueda Premium Translucida -->
-        <div class="banner-search-box">
-          <i class="fa-solid fa-magnifying-glass search-box-icon"></i>
-          <input 
-            type="text" 
-            placeholder="Buscar materia o grado..." 
-            class="search-box-input"
-            [(ngModel)]="searchQuery"
-          />
-        </div>
-        
-        <!-- Nueva Materia (solo admin) -->
-        <button
-          *ngIf="teacherId === '16'"
-          class="btn-banner-action btn-banner-action--primary"
-          (click)="changeVisibility()"
-        >
-          <i class="fa-solid fa-plus"></i>
-          <span>Nueva Materia</span>
-        </button>
-      </div>
+    <div class="cabecera__acciones">
+      <label class="buscador">
+        <span class="solo-lector">Buscar materia</span>
+        <app-icono n="buscar"></app-icono>
+        <input type="search" class="entrada" placeholder="Buscar por nombre o grado" [(ngModel)]="searchQuery">
+      </label>
+      <button *ngIf="teacherId === '16'" type="button" class="btn btn--primario" (click)="changeVisibility()"><app-icono n="mas"></app-icono>Nueva materia</button>
     </div>
-  </header>
-
-  <!-- Modales -->
-  <app-confirmar-delete-materia 
-    *ngIf="visibleDelete" 
-    [(i)]="i" 
-    [(visible)]="visibleDelete" 
-    [(update)]="update"
-  ></app-confirmar-delete-materia>
-
-  <app-materia-form 
-    *ngIf="visibleForm" 
-    [(i)]="i" 
-    [(visible)]="visibleForm" 
-    [(update)]="update"
-  ></app-materia-form>
-
-  <!-- Grid de Materias -->
-  <div class="mat-grid">
-    <!-- Card de Agregar (Solo admin) -->
-    <div 
-      *ngIf="teacherId === '16'" 
-      class="mat-card-add-trigger" 
-      (click)="changeVisibility()"
-    >
-      <div class="mat-card-add-trigger__content">
-        <div class="mat-card-add-trigger__icon">
-          <i class="fa-solid fa-circle-plus"></i>
-        </div>
-        <p class="mat-card-add-trigger__text">Agregar Nueva Materia</p>
-      </div>
-    </div>
-
-    <app-materia-card 
-      *ngFor="let mat of filteredMaterias"
-      [(i)]="i" 
-      [(visible)]="visibleForm" 
-      [(visibleDelete)]="visibleDelete" 
-      [nombre]="mat.name" 
-      [id]="mat.id" 
-      [creditos]="mat.credits" 
-      [grado]="mat.grade"
-    ></app-materia-card>
   </div>
-</section>
+
+  <div class="vacio" *ngIf="!filteredMaterias.length">
+    <h2>{{ searchQuery ? 'Ninguna materia coincide con "' + searchQuery + '"' : 'Todavía no hay materias' }}</h2>
+    <p>{{ searchQuery ? 'Revisa la ortografía o busca por número de grado.' : 'Registra las materias con sus horas por semana para poder colocarlas en un horario.' }}</p>
+  </div>
+
+  <section class="grado" *ngFor="let g of porGrado" [attr.aria-label]="g.grado + '° grado'">
+    <h2>{{ g.grado }}° grado</h2>
+    <ul class="tabla-marco">
+      <li *ngFor="let mat of g.materias">
+        <app-materia-card
+          [(i)]="i"
+          [(visible)]="visibleForm"
+          [(visibleDelete)]="visibleDelete"
+          [nombre]="mat.name"
+          [id]="mat.id"
+          [creditos]="mat.credits"
+          [horas]="mat.hours"
+          [activa]="mat.state"
+          [grado]="mat.grade"
+        ></app-materia-card>
+      </li>
+    </ul>
+  </section>
+</div>
+
+<app-confirmar-delete-materia
+  *ngIf="visibleDelete"
+  [(i)]="i"
+  [(visible)]="visibleDelete"
+  [(update)]="update"
+></app-confirmar-delete-materia>
+
+<app-materia-form
+  *ngIf="visibleForm"
+  [(i)]="i"
+  [(visible)]="visibleForm"
+  [(update)]="update"
+></app-materia-form>

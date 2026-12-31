@@ -1,82 +1,38 @@
-<div class="glass-overlay" (click)="changeVisibility()">
-  <div class="modal-content-premium" (click)="$event.stopPropagation()">
-    <button class="modal-close-x" (click)="changeVisibility()">
-      <i class="fa-solid fa-xmark"></i>
-    </button>
-    
-    <header class="modal-header-premium">
-      <h2 class="modal-title-premium">{{ i < 0 ? 'Agregar Materia' : 'Editar Materia' }}</h2>
-      <p class="modal-subtitle-premium">Completa los detalles de la asignatura escolar.</p>
-    </header>
-
-    <form class="modal-form-premium">
-      <div class="form-group-premium">
-        <label class="form-label-premium" for="name">Nombre de la Materia</label>
-        <input 
-          id="name" 
-          type="text" 
-          placeholder="Ej. Matemáticas I, Física, Química" 
-          class="input-premium" 
-          name="name" 
-          [(ngModel)]="materi.name" 
-          required
-        />
+<div class="velo" (appDialogo)="changeVisibility()">
+  <div class="dialogo">
+    <button type="button" class="btn-icono dialogo__x" (click)="changeVisibility()" aria-label="Cerrar"><app-icono n="cerrar"></app-icono></button>
+    <h2>{{ i < 0 ? 'Nueva materia' : 'Editar materia' }}</h2>
+    <form (ngSubmit)="clickButton()">
+      <div class="campo">
+        <label for="name">Nombre</label>
+        <input id="name" type="text" class="entrada" name="name" placeholder="Matemáticas I" autocomplete="off" [(ngModel)]="materi.name" required>
       </div>
-
-      <div class="form-group-premium">
-        <label class="form-label-premium" for="state">Estado</label>
-        <select class="input-premium" name="state" id="state" [(ngModel)]="materi.state" required>
-          <option [value]="true">Activa</option>
-          <option [value]="false">Inactiva</option>
+      <div class="dialogo__fila">
+        <div class="campo">
+          <label for="grade">Grado</label>
+          <input id="grade" type="number" min="1" inputmode="numeric" class="entrada" name="grade" [ngModel]="materi.grade || null" (ngModelChange)="materi.grade = $event" required>
+        </div>
+        <div class="campo">
+          <label for="credits">Créditos</label>
+          <input id="credits" type="number" min="0" inputmode="numeric" class="entrada" name="credits" [ngModel]="materi.credits || null" (ngModelChange)="materi.credits = $event" required>
+        </div>
+        <div class="campo">
+          <label for="hours">Horas por semana</label>
+          <input id="hours" type="number" min="0" inputmode="numeric" class="entrada" name="hours" [ngModel]="materi.hours || null" (ngModelChange)="materi.hours = $event" required>
+        </div>
+      </div>
+      <div class="campo">
+        <label for="state">Estado</label>
+        <select class="entrada" name="state" id="state" [(ngModel)]="materi.state" required>
+          <option [ngValue]="true">Activa</option>
+          <option [ngValue]="false">Inactiva</option>
         </select>
+        <span class="campo__ayuda">Solo las materias activas aparecen al armar un horario.</span>
       </div>
-
-      <div class="form-row-premium">
-        <div class="form-group-premium">
-          <label class="form-label-premium" for="grade">Grado</label>
-          <input 
-            id="grade" 
-            type="number" 
-            placeholder="Grado" 
-            class="input-premium" 
-            name="grade" 
-            [(ngModel)]="materi.grade" 
-            required
-          />
-        </div>
-        <div class="form-group-premium">
-          <label class="form-label-premium" for="credits">Créditos</label>
-          <input 
-            id="credits" 
-            type="number" 
-            placeholder="Créditos"  
-            class="input-premium" 
-            name="credits" 
-            [(ngModel)]="materi.credits" 
-            required
-          />
-        </div>
-        <div class="form-group-premium">
-          <label class="form-label-premium" for="hours">Horas / Sem</label>
-          <input 
-            id="hours" 
-            type="number"  
-            placeholder="Horas" 
-            class="input-premium" 
-            name="hours" 
-            [(ngModel)]="materi.hours" 
-            required
-          />
-        </div>
+      <div class="dialogo__pie">
+        <button type="button" class="btn btn--linea" (click)="changeVisibility()">Cancelar</button>
+        <button type="submit" class="btn btn--primario">{{ i < 0 ? 'Registrar materia' : 'Guardar cambios' }}</button>
       </div>
-    
-      <footer class="modal-footer-premium">
-        <button type="button" class="btn-outline" (click)="changeVisibility()">Cancelar</button>
-        <button type="button" class="btn-primary" (click)="clickButton()">
-          <i class="fa-solid fa-circle-check"></i>
-          {{ i < 0 ? 'Registrar Asignatura' : 'Guardar Cambios' }}
-        </button>
-      </footer>
     </form>
   </div>
 </div>

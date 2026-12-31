@@ -1,141 +1,15 @@
-/* ── MATERIA CARD — Estilo de Tarjetas Premium ── */
-
-.materia-card-premium {
-  background-color: var(--crehor-card-bg);
-  border-radius: var(--radius-md);
-  border: 1px solid var(--crehor-border);
-  padding: 24px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  min-height: 180px;
-  box-shadow: var(--shadow-sm);
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-  position: relative;
-  overflow: hidden;
-  box-sizing: border-box;
-}
-
-.materia-card-premium::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 4px;
-  height: 100%;
-  background: linear-gradient(to bottom, var(--crehor-primary) 0%, hsl(var(--primary-h), var(--primary-s), 60%) 100%);
-  border-radius: 4px 0 0 4px;
-}
-
-.materia-card-premium:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--shadow-md);
-  border-color: hsl(var(--primary-h), var(--primary-s), 80%);
-}
-
-/* Header */
-.materia-card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 14px;
-}
-
-.materia-badge-grado {
-  background-color: var(--crehor-primary-glow);
-  color: var(--crehor-primary);
-  font-size: 0.72rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  padding: 4px 10px;
-  border-radius: var(--radius-full);
-  letter-spacing: 0.05em;
-}
-
-.materia-badge-id {
-  font-size: 0.74rem;
-  color: #64748B;
-  font-weight: 600;
-}
-
-/* Body */
-.materia-card-body {
-  flex-grow: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  margin-bottom: 18px;
-}
-
-.materia-name {
-  font-size: 1.12rem;
-  font-weight: 700;
-  color: var(--crehor-dark);
-  margin: 0 0 8px 0;
-  line-height: 1.35;
-}
-
-.materia-details {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
-.materia-detail-item {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.8rem;
-  color: #64748B;
-  font-weight: 500;
-}
-
-.materia-detail-item i {
-  color: var(--crehor-primary);
-}
-
-/* Footer Actions */
-.materia-card-footer {
-  display: flex;
-  gap: 8px;
-  border-top: 1px dashed var(--crehor-border);
-  padding-top: 14px;
-  margin-top: auto;
-}
-
-.btn-action-premium {
-  height: 34px;
-  border-radius: var(--radius-sm);
-  font-size: 0.78rem;
-  font-weight: 600;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  cursor: pointer;
-  border: none;
-  transition: all 0.2s ease;
-}
-
-.btn-action-premium.edit {
-  background-color: var(--crehor-primary-light);
-  color: var(--crehor-primary);
-  flex-grow: 1;
-}
-
-.btn-action-premium.edit:hover {
-  background-color: var(--crehor-primary);
-  color: var(--crehor-white);
-}
-
-.btn-action-premium.delete {
-  background-color: var(--error-glow);
-  color: var(--error);
-  width: 34px;
-  flex-shrink: 0;
-}
-
-.btn-action-premium.delete:hover {
-  background-color: var(--error);
-  color: var(--crehor-white);
+:host { display: block; }
+.fila { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 6px 16px; align-items: center; min-height: 60px; padding: 8px 10px 8px 18px; font-variant-numeric: tabular-nums; }
+.fila:hover { background: var(--panel-2); }
+.muestra { width: 22px; height: 22px; border-radius: var(--r-ficha); }
+.fila__n strong { font-size: 1.05rem; }
+.fila__off { margin-left: 10px; padding: 1px 8px; border-radius: 99px; background: var(--hueco); color: var(--tinta-2); font-size: .85rem; font-weight: 600; }
+.fila__ds { display: grid; grid-template-columns: 130px 100px; }
+.fila__d { color: var(--tinta-2); }
+.fila__a { white-space: nowrap; }
+@media (max-width: 560px) {
+  .fila { grid-template-columns: auto minmax(0, 1fr) auto; padding: 12px 8px 12px 16px; row-gap: 2px; }
+  .fila__ds { grid-column: 2; grid-row: 2; display: flex; flex-wrap: wrap; gap: 0 16px; }
+  .fila__a { grid-column: 3; grid-row: 1 / 3; }
+  .fila__n { line-height: 1.25; }
 }

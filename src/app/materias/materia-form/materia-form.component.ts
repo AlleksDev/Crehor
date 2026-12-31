@@ -67,7 +67,7 @@ export class MateriaFormComponent implements OnInit {
       state: this.materi.state === true || String(this.materi.state) === 'true'
     }
 
-    if (!auxMat.name || auxMat.grade === null || auxMat.grade === undefined || auxMat.credits === null || auxMat.credits === undefined || auxMat.hours === null || auxMat.hours === undefined) {
+    if (!auxMat.name || !auxMat.grade || !auxMat.hours || auxMat.credits === null || auxMat.credits === undefined || auxMat.hours === null || auxMat.hours === undefined) {
       this.toastService.showWarning("Por favor, completa todos los campos obligatorios.");
       return 0;
     }

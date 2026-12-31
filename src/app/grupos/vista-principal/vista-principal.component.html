@@ -1,163 +1,74 @@
-<section class="grupos-view-container">
-
-  <!-- ================= BANNER HEADER PREMIUM ================= -->
-  <header class="grupos-hero-banner">
-    <div class="banner-overlay-glow"></div>
-    
-    <div class="banner-content-left">
-      <div class="banner-pretitle">ESTADÍSTICAS Y CONFIGURACIÓN</div>
-      <h1 class="banner-title">Grupos Académicos</h1>
-      <p class="banner-subtitle">Crea, edita y administra los diferentes grados y grupos de la institución. Planifica su inicio de ciclo y revisa qué grupos están listos con su horario programado.</p>
-      
-      <!-- Stats Pills Integrados -->
-      <div class="banner-stats">
-        <div class="stat-glass-badge">
-          <i class="fa-solid fa-layer-group"></i>
-          <span>Total: <strong>{{ getTotalGroups() }}</strong></span>
-        </div>
-        <div class="stat-glass-badge stat-glass-badge--success">
-          <i class="fa-solid fa-circle-check"></i>
-          <span>Con Horario: <strong>{{ getGroupsWithSchedule() }}</strong></span>
-        </div>
-        <div class="stat-glass-badge stat-glass-badge--warning">
-          <i class="fa-solid fa-clock"></i>
-          <span>Pendientes: <strong>{{ getGroupsWithoutSchedule() }}</strong></span>
-        </div>
-      </div>
+<div class="pagina">
+  <div class="cabecera">
+    <div>
+      <h1>Grupos</h1>
+      <p class="cabecera__nota" *ngIf="grupos.length">
+        {{ getTotalGroups() }} en total. {{ getGroupsWithSchedule() }} con horario y {{ getGroupsWithoutSchedule() }} {{ getGroupsWithoutSchedule() === 1 ? 'pendiente' : 'pendientes' }}.
+      </p>
     </div>
-
-    <div class="banner-content-right">
-      <!-- Barra de Acciones Translucidas -->
-      <div class="banner-actions-box">
-        <!-- Buscador -->
-        <div class="banner-search-box">
-          <i class="fa-solid fa-magnifying-glass search-box-icon"></i>
-          <input 
-            type="text" 
-            placeholder="Buscar grupo..." 
-            class="search-box-input"
-            [(ngModel)]="searchQuery"
-          />
-        </div>
-        
-        <!-- Botón Nuevo Grupo (Solo Admin) -->
-        <button 
-          *ngIf="teacherId === '16'" 
-          class="btn-banner-action btn-banner-action--primary" 
-          (click)="openAddForm()"
-        >
-          <i class="fa-solid fa-plus"></i>
-          <span>Nuevo Grupo</span>
-        </button>
-      </div>
+    <div class="cabecera__acciones">
+      <label class="buscador">
+        <span class="solo-lector">Buscar grupo</span>
+        <app-icono n="buscar"></app-icono>
+        <input type="search" class="entrada" placeholder="Buscar, por ejemplo 2A" [(ngModel)]="searchQuery">
+      </label>
+      <button *ngIf="teacherId === '16'" type="button" class="btn btn--primario" (click)="openAddForm()"><app-icono n="mas"></app-icono>Nuevo grupo</button>
     </div>
-  </header>
-
-  <!-- ================= TABLA DE GRUPOS PREMIUM ================= -->
-  <div class="grupos-grid-title-wrapper">
-    <h2 class="grid-section-title">Listado de Grupos</h2>
-    <span class="grid-section-desc">Consulte los detalles administrativos, estatus de horario y acciones disponibles</span>
   </div>
 
-  <!-- Empty State -->
-  <div class="empty-state-wrapper" *ngIf="filteredGrupos.length === 0">
-    <i class="fa-solid fa-users-slash empty-icon"></i>
-    <h3>No se encontraron grupos</h3>
-    <p>Pruebe con otra búsqueda o cree un nuevo grupo usando el botón de la barra superior.</p>
+  <div class="vacio" *ngIf="filteredGrupos.length === 0">
+    <h2>{{ searchQuery ? 'Ningún grupo coincide con "' + searchQuery + '"' : 'Todavía no hay grupos' }}</h2>
+    <p>{{ searchQuery ? 'Prueba solo con el grado o la letra del grupo.' : 'Un grupo es un grado y una letra, por ejemplo 1°A. Regístralo para poder armar su horario.' }}</p>
   </div>
 
-  <!-- Tabla -->
-  <div class="table-card-premium" *ngIf="filteredGrupos.length > 0">
-    <table class="table-premium">
+  <div class="tabla-marco" *ngIf="filteredGrupos.length > 0">
+    <table class="tabla tabla--fichas">
+      <caption class="solo-lector">Grupos registrados</caption>
       <thead>
         <tr>
-          <th>Grupo Escolar</th>
-          <th>Estado de Horario</th>
-          <th>Fecha de Inicio</th>
-          <th>Carga Semanal</th>
-          <th>Profesores Activos</th>
-          <th *ngIf="teacherId === '16'" style="text-align: center;">Acciones</th>
+          <th scope="col">Grupo</th>
+          <th scope="col">Horario</th>
+          <th scope="col">Inicio de clases</th>
+          <th scope="col" class="num">Horas a la semana</th>
+          <th scope="col" class="num">Docentes</th>
+          <th scope="col" *ngIf="teacherId === '16'"><span class="solo-lector">Acciones</span></th>
         </tr>
       </thead>
       <tbody>
         <tr *ngFor="let grupo of filteredGrupos">
-          <td class="col-grupo">
-            <div class="grupo-cell-name">
-              <span class="grupo-avatar">{{ grupo.grade }}°</span>
-              <div>
-                <p class="grupo-cell-title">Grado {{ grupo.grade }}° - Sección "{{ grupo.group }}"</p>
-                <p class="grupo-cell-subtitle">Ciclo Lectivo Ordinario</p>
-              </div>
-            </div>
+          <td class="principal"><strong class="grupo">{{ grupo.grade }}°{{ grupo.group }}</strong></td>
+          <td data-t="Horario">
+            <span class="estado estado--bien" *ngIf="grupo.hasSchedule"><app-icono n="ok"></app-icono>Listo</span>
+            <span class="estado estado--aviso" *ngIf="!grupo.hasSchedule"><app-icono n="alerta"></app-icono>Pendiente</span>
           </td>
-          <td>
-            <span 
-              class="badge-premium" 
-              [class.badge-premium--active]="grupo.hasSchedule"
-              [class.badge-premium--inactive]="!grupo.hasSchedule"
-            >
-              <i [class]="grupo.hasSchedule ? 'fa-solid fa-circle-check' : 'fa-solid fa-circle-exclamation'" style="margin-right: 6px;"></i>
-              {{ grupo.hasSchedule ? 'Programado' : 'Sin Horario' }}
-            </span>
-          </td>
-          <td class="cell-muted">{{ grupo.startDate || '12 de Enero, 2026' }}</td>
-          <td class="cell-bold">{{ grupo.hours ? grupo.hours + ' horas' : '--' }}</td>
-          <td class="cell-muted">{{ grupo.teachers ? grupo.teachers + ' docentes' : '--' }}</td>
-          <td *ngIf="teacherId === '16'" class="col-acciones-cell">
-            <div class="col-acciones">
-              <button 
-                class="action-btn action-edit" 
-                title="Editar detalles de grupo"
-                (click)="openEditForm(grupo)"
-              >
-                <i class="fa-solid fa-pen"></i>
-              </button>
-              <button 
-                class="action-btn action-delete" 
-                title="Eliminar grupo de la base de datos"
-                (click)="openDeleteConfirmation(grupo)"
-              >
-                <i class="fa-solid fa-trash-can"></i>
-              </button>
-            </div>
+          <td data-t="Inicio de clases">{{ grupo.startDate || 'Sin fecha' }}</td>
+          <td data-t="Horas a la semana" class="num">{{ grupo.hours || 0 }}</td>
+          <td data-t="Docentes" class="num">{{ grupo.teachers || 0 }}</td>
+          <td *ngIf="teacherId === '16'" class="acciones">
+            <button type="button" class="btn-icono" [attr.aria-label]="'Editar ' + grupo.grade + '°' + grupo.group" title="Editar" (click)="openEditForm(grupo)"><app-icono n="editar"></app-icono></button>
+            <button type="button" class="btn-icono btn-icono--peligro" [attr.aria-label]="'Eliminar ' + grupo.grade + '°' + grupo.group" title="Eliminar" (click)="openDeleteConfirmation(grupo)"><app-icono n="borrar"></app-icono></button>
           </td>
         </tr>
       </tbody>
     </table>
   </div>
+</div>
 
-  <app-grupo-form 
-    [(grupos)]="grupos" 
-    [(visible)]="formVisible" 
-    [editingGroup]="editingGroup"
-    (update)="handleUpdate($event)"
-    *ngIf="formVisible"
-  ></app-grupo-form>
+<app-grupo-form
+  [(grupos)]="grupos"
+  [(visible)]="formVisible"
+  [editingGroup]="editingGroup"
+  (update)="handleUpdate($event)"
+  *ngIf="formVisible"
+></app-grupo-form>
 
-  <!-- Modal de confirmación de eliminación -->
-  <div class="glass-overlay" *ngIf="deleteModalVisible" (click)="closeDeleteConfirmation()">
-    <div class="modal-content-premium modal-content-premium--danger" (click)="$event.stopPropagation()">
-      <button class="modal-close-x" (click)="closeDeleteConfirmation()">
-        <i class="fa-solid fa-xmark"></i>
-      </button>
-      
-      <header class="modal-header-premium">
-        <div class="danger-icon-wrapper">
-          <i class="fa-solid fa-triangle-exclamation"></i>
-        </div>
-        <h2 class="modal-title-premium">¿Eliminar Grupo?</h2>
-        <p class="modal-subtitle-premium" style="margin-top: 10px;">
-          Esta acción es permanente y no se puede deshacer. Se eliminará el grupo <strong>{{ selectedGroupForDelete?.grade }}º "{{ selectedGroupForDelete?.group }}"</strong> y todos sus horarios programados asociados.
-        </p>
-      </header>
-
-      <footer class="modal-footer-premium">
-        <button type="button" class="btn-outline" (click)="closeDeleteConfirmation()">Cancelar</button>
-        <button type="button" class="btn-danger" (click)="confirmDeleteGroup()">
-          <i class="fa-solid fa-trash-can"></i>
-          Confirmar Eliminación
-        </button>
-      </footer>
+<div class="velo" *ngIf="deleteModalVisible" (appDialogo)="closeDeleteConfirmation()">
+  <div class="dialogo">
+    <h2>¿Eliminar el grupo {{ selectedGroupForDelete?.grade }}°{{ selectedGroupForDelete?.group }}?</h2>
+    <p>También se borra su horario. No se puede deshacer.</p>
+    <div class="dialogo__pie">
+      <button type="button" class="btn btn--linea" data-foco (click)="closeDeleteConfirmation()">Cancelar</button>
+      <button type="button" class="btn btn--peligro" (click)="confirmDeleteGroup()">Eliminar grupo</button>
     </div>
   </div>
-</section>
+</div>

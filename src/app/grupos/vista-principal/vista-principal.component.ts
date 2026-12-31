@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { Igrupo } from '../interfaces/igrupo';
 import { GruposService } from '../services/grupos.service';
+import { HorarioService } from '../../horario/services/horario.service';
 import { ToastService } from '../../services/toast.service';
 
 @Component({
@@ -21,7 +22,8 @@ export class VistaPrincipalComponent implements OnInit {
 
   constructor(
     private grpSrv: GruposService,
-    private toastService: ToastService
+    private toastService: ToastService,
+    private horServ: HorarioService
   ){}
 
   ngOnInit(){
@@ -33,7 +35,7 @@ export class VistaPrincipalComponent implements OnInit {
     if (!this.searchQuery) return this.grupos;
     const query = this.searchQuery.toLowerCase();
     return this.grupos.filter(g => 
-      `${g.grade}o ${g.group}`.toLowerCase().includes(query) ||
+      `${g.grade}${g.group}`.toLowerCase().includes(query.replace(/[\s°ºo]/g, '')) ||
       (g.grade ? g.grade.toString() : '').includes(query) ||
       g.group.toLowerCase().includes(query)
     );
@@ -43,6 +45,13 @@ export class VistaPrincipalComponent implements OnInit {
     this.grpSrv.getAll().subscribe({
       next: (data) => {
         this.grupos = data;
+        // La API no envía horas ni docentes por grupo: se cuentan de su horario
+        this.grupos.filter(g => g.hasSchedule).forEach(g =>
+          this.horServ.getHorario(g.id.toString()).subscribe(h => {
+            g.hours = h.length;
+            g.teachers = new Set(h.map(b => b.teacher)).size;
+          })
+        );
       },
       error: (error) => {
         console.error('Error al obtener los grupos:', error);

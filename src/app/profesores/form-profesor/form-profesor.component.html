@@ -1,107 +1,45 @@
-<div class="glass-overlay" (click)="changeVisibility()">
-  <div class="modal-content-premium" (click)="$event.stopPropagation()">
-    <button class="modal-close-x" (click)="changeVisibility()">
-      <i class="fa-solid fa-xmark"></i>
-    </button>
-    
-    <header class="modal-header-premium">
-      <h2 class="modal-title-premium">{{ i < 0 ? 'Registrar Profesor' : 'Editar Profesor' }}</h2>
-      <p class="modal-subtitle-premium">Completa la información profesional del docente.</p>
-    </header>
-
-    <form class="modal-form-premium">
-      <div class="form-row-premium">
-        <div class="form-group-premium">
-          <label class="form-label-premium" for="nombre">Nombre</label>
-          <input
-            id="nombre"
-            class="input-premium"
-            type="text"
-            placeholder="Carlos"
-            name="name"
-            [(ngModel)]="prof.name"
-            required
-          />
+<div class="velo" (appDialogo)="changeVisibility()">
+  <div class="dialogo">
+    <button type="button" class="btn-icono dialogo__x" (click)="changeVisibility()" aria-label="Cerrar"><app-icono n="cerrar"></app-icono></button>
+    <h2>{{ i < 0 ? 'Nuevo docente' : 'Editar docente' }}</h2>
+    <form (ngSubmit)="clickButton()">
+      <div class="dialogo__fila">
+        <div class="campo">
+          <label for="nombre">Nombre</label>
+          <input id="nombre" class="entrada" type="text" name="name" autocomplete="off" [(ngModel)]="prof.name" required>
         </div>
-
-        <div class="form-group-premium">
-          <label class="form-label-premium" for="apellido">Apellido(s)</label>
-          <input
-            id="apellido"
-            class="input-premium"
-            type="text"
-            placeholder="Ramírez"
-            name="lastname"
-            [(ngModel)]="prof.lastname"
-            required
-          />
+        <div class="campo">
+          <label for="apellido">Apellidos</label>
+          <input id="apellido" class="entrada" type="text" name="lastname" autocomplete="off" [(ngModel)]="prof.lastname" required>
         </div>
       </div>
-
-      <div class="form-row-premium">
-        <div class="form-group-premium">
-          <label class="form-label-premium" for="phone">Teléfono</label>
-          <input
-            id="phone"
-            class="input-premium"
-            type="text"
-            placeholder="555-1234"
-            name="phone"
-            [(ngModel)]="prof.phone"
-            required
-          />
-        </div>
-
-        <div class="form-group-premium">
-          <label class="form-label-premium" for="password">Contraseña {{ i >= 0 ? '(Opcional)' : '' }}</label>
-          <input
-            id="password"
-            class="input-premium"
-            type="password"
-            placeholder="••••••••"
-            name="password"
-            [(ngModel)]="password"
-            [required]="i < 0"
-          />
-        </div>
-      </div>
-
-      <div class="form-row-premium">
-        <div class="form-group-premium">
-          <label class="form-label-premium" for="especialidad">Especialidad</label>
-          <select
-            id="especialidad"
-            class="input-premium"
-            name="specialism"
-            [(ngModel)]="prof.specialism"
-            required
-          >
-            <option value="0" disabled>Seleccionar...</option>
-            <option *ngFor="let espe of especialidades" [value]="espe.id">{{ espe.name }}</option>
+      <div class="dialogo__fila">
+        <div class="campo">
+          <label for="especialidad">Especialidad</label>
+          <select id="especialidad" class="entrada" name="specialism" [(ngModel)]="prof.specialism" required>
+            <option [ngValue]="0" disabled>Elige una</option>
+            <option *ngFor="let espe of especialidades" [ngValue]="espe.id">{{ espe.name }}</option>
           </select>
         </div>
-
-        <div class="form-group-premium">
-          <label class="form-label-premium" for="degree">Título / Grado Académico</label>
-          <input
-            id="degree"
-            class="input-premium"
-            type="text"
-            placeholder="Licenciatura / Maestría"
-            name="degree"
-            [(ngModel)]="prof.degree"
-            required
-          />
+        <div class="campo">
+          <label for="degree">Grado académico</label>
+          <input id="degree" class="entrada" type="text" name="degree" placeholder="Maestría" [(ngModel)]="prof.degree" required>
         </div>
       </div>
-
-      <footer class="modal-footer-premium">
-        <button type="button" class="btn-outline" (click)="changeVisibility()">Cancelar</button>
-        <button type="button" class="btn-primary" (click)="clickButton()">
-          <i class="fa-solid fa-floppy-disk"></i>
-          Guardar Cambios
-        </button>
-      </footer>
+      <div class="dialogo__fila">
+        <div class="campo">
+          <label for="phone">Teléfono</label>
+          <input id="phone" class="entrada" type="tel" name="phone" autocomplete="off" [(ngModel)]="prof.phone" required>
+        </div>
+        <div class="campo" *ngIf="i < 0">
+          <label for="password">Contraseña de acceso</label>
+          <input id="password" class="entrada" type="password" name="password" autocomplete="new-password" [(ngModel)]="password" required>
+        </div>
+      </div>
+      <div class="dialogo__pie">
+        <button type="button" class="btn btn--linea" (click)="changeVisibility()">Cancelar</button>
+        <button type="submit" class="btn btn--primario">{{ i < 0 ? 'Registrar docente' : 'Guardar cambios' }}</button>
+      </div>
     </form>
   </div>
 </div>

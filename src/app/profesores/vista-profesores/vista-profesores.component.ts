@@ -2,6 +2,9 @@ import { Component } from '@angular/core';
 import { Iprofesor } from '../interfaces/Iprofesor';
 import { ProfesorService } from '../services/profesor.service';
 import { EspecialidadService } from '../services/especialidad.service';
+import { HorarioService } from '../../horario/services/horario.service';
+import { MateriaService } from '../../materias/materia.service';
+import { ColorMateriaService } from '../../shared/color-materia.service';
 import { Iespecialidad } from '../interfaces/iespecialidad';
 
 @Component({
@@ -22,31 +25,24 @@ export class VistaProfesoresComponent {
   /* ── Estado de búsqueda y paginación (nuevo) ── */
   searchQuery: string = '';
   currentPage: number = 1;
-  readonly pageSize: number = 5;
+  readonly pageSize: number = 10;
 
-  /* ── Mock data para preview sin API ── */
-  readonly mockProfesores: Iprofesor[] = [
-    { id: 1,  name: 'Carlos',   lastname: 'Ramírez',   phone: '555-1234', specialism: 1, degree: 'Licenciatura' },
-    { id: 2,  name: 'María',    lastname: 'González',  phone: '555-2345', specialism: 2, degree: 'Maestría'     },
-    { id: 3,  name: 'Luis',     lastname: 'Herrera',   phone: '555-3456', specialism: 1, degree: 'Doctorado'    },
-    { id: 4,  name: 'Ana',      lastname: 'Torres',    phone: '555-4567', specialism: 3, degree: 'Licenciatura' },
-    { id: 5,  name: 'Roberto',  lastname: 'Díaz',      phone: '555-5678', specialism: 2, degree: 'Maestría'     },
-    { id: 6,  name: 'Sofía',    lastname: 'Morales',   phone: '555-6789', specialism: 3, degree: 'Licenciatura' },
-  ];
+  /** Horas y materias reales de cada docente, según los horarios guardados */
+  carga: Record<number, { horas: number; materias: string[] } | undefined> = {};
 
-  readonly mockEspecialidades: Iespecialidad[] = [
-    { id: 1, name: 'Matemáticas' },
-    { id: 2, name: 'Física'      },
-    { id: 3, name: 'Química'     },
-  ];
-
-  constructor(private profServ: ProfesorService, private speciServ: EspecialidadService) {
+  constructor(
+    private profServ: ProfesorService,
+    private speciServ: EspecialidadService,
+    private horServ: HorarioService,
+    private matServ: MateriaService,
+    public color: ColorMateriaService
+  ) {
     this.teacherId = localStorage.getItem('teacherId') || '';
     profServ.getAll().subscribe({
       next: (response) => {
         // Safe filtering of Coordinator ID 16 instead of unstable shift()
-        this.profesores = response.filter((p: any) => p.id !== 16);
-        console.log('Profesores cargados:', this.profesores);
+        this.recibir(response);
+        this.matServ.getAll().subscribe(() => this.cargarHoras());
       },
       error: (error) => {
         console.error('Error al cargar profesores:', error);
@@ -56,7 +52,6 @@ export class VistaProfesoresComponent {
     speciServ.getAll().subscribe({
       next: (response) => {
         this.especialidades = response;
-        console.log('Especialidades cargadas:', this.especialidades);
       },
       error: (error) => {
         console.error('Error al cargar especialidades:', error);
@@ -66,6 +61,7 @@ export class VistaProfesoresComponent {
 
   /* ── Método heredado (no modificar) ── */
   changeVisibilityForm(): void {
+    this.i = -1;
     this.visibleForm = !this.visibleForm;
   }
 
@@ -85,21 +81,27 @@ export class VistaProfesoresComponent {
 
   /** Resuelve el nombre de especialidad por id */
   getEspecialidadName(id: number): string {
-    const lista = this.especialidades.length > 0 ? this.especialidades : this.mockEspecialidades;
-    const esp = lista.find(e => e.id === id);
-    return esp ? esp.name : '—';
+    return this.especialidades.find(e => e.id === Number(id))?.name || 'Sin especialidad';
   }
 
-  /** Lista fuente: datos reales si existen, mock en caso contrario */
-  get displayProfesores(): Iprofesor[] {
-    return this.profesores.length > 0 ? this.profesores : this.mockProfesores;
+  /** Excluye la cuenta de coordinación (id 16) venga de donde venga la lista */
+  recibir(lista: Iprofesor[]): void {
+    this.profesores = lista.filter(p => p.id !== 16);
+    if (this.currentPage > this.totalPages) this.currentPage = this.totalPages;
+  }
+
+  private cargarHoras(): void {
+    this.profesores.forEach(p => this.horServ.getHorarioByTeacher(p.id.toString()).subscribe({
+      next: h => this.carga[p.id] = { horas: h.length, materias: [...new Set(h.map(b => b.subject))] },
+      error: err => console.error('Error al cargar horas del docente:', err)
+    }));
   }
 
   /** Profesores filtrados por búsqueda */
   get filteredProfesores(): Iprofesor[] {
     const q = this.searchQuery.trim().toLowerCase();
-    if (!q) return this.displayProfesores;
-    return this.displayProfesores.filter(p =>
+    if (!q) return this.profesores;
+    return this.profesores.filter(p =>
       `${p.name} ${p.lastname}`.toLowerCase().includes(q) ||
       p.degree.toLowerCase().includes(q)
     );
@@ -114,11 +116,6 @@ export class VistaProfesoresComponent {
   get paginatedProfesores(): Iprofesor[] {
     const start = (this.currentPage - 1) * this.pageSize;
     return this.filteredProfesores.slice(start, start + this.pageSize);
-  }
-
-  /** Array de números de página para el template */
-  get pageNumbers(): number[] {
-    return Array.from({ length: this.totalPages }, (_, i) => i + 1);
   }
 
   /** Navega a una página específica */

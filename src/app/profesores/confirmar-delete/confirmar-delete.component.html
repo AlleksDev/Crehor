@@ -1,26 +1,10 @@
-<div class="glass-overlay" (click)="cancel()">
-  <div class="modal-content-premium text-center-premium" (click)="$event.stopPropagation()">
-    <button class="modal-close-x" (click)="cancel()">
-      <i class="fa-solid fa-xmark"></i>
-    </button>
-    
-    <div class="modal-warning-icon-wrapper">
-      <i class="fa-solid fa-triangle-exclamation modal-warning-icon"></i>
+<div class="velo" (appDialogo)="cancel()">
+  <div class="dialogo">
+    <h2>¿Eliminar este docente?</h2>
+    <p>Los horarios que lo usan se quedarán con horas sin docente. No se puede deshacer.</p>
+    <div class="dialogo__pie">
+      <button type="button" class="btn btn--linea" data-foco (click)="cancel()">Cancelar</button>
+      <button type="button" class="btn btn--peligro" (click)="confirmDelete()">Eliminar docente</button>
     </div>
-
-    <header class="modal-header-premium">
-      <h2 class="modal-title-premium">Eliminar Profesor</h2>
-      <p class="modal-subtitle-premium">
-        ¿Estás completamente seguro de eliminar este docente? Esta acción desvinculará sus registros y no se puede deshacer.
-      </p>
-    </header>
-
-    <footer class="modal-footer-premium justify-center-premium">
-      <button type="button" class="btn-outline" (click)="cancel()">Cancelar</button>
-      <button type="button" class="btn-delete-premium" (click)="confirmDelete()">
-        <i class="fa-solid fa-trash-can"></i>
-        Confirmar Eliminación
-      </button>
-    </footer>
   </div>
 </div>

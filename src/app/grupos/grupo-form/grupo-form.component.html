@@ -1,46 +1,22 @@
-<div class="glass-overlay" (click)="changeVisibility()">
-  <div class="modal-content-premium" (click)="$event.stopPropagation()">
-    <button class="modal-close-x" (click)="changeVisibility()">
-      <i class="fa-solid fa-xmark"></i>
-    </button>
-    
-    <header class="modal-header-premium">
-      <h2 class="modal-title-premium">{{ editingGroup ? 'Editar Grupo' : 'Nuevo Grupo' }}</h2>
-      <p class="modal-subtitle-premium">{{ editingGroup ? 'Modifica los datos del grupo escolar actual.' : 'Completa los datos para registrar un nuevo grupo escolar.' }}</p>
-    </header>
-
-    <form class="modal-form-premium">
-      <div class="form-group-premium">
-        <label class="form-label-premium">Grado Académico</label>
-        <input 
-          class="input-premium" 
-          placeholder="Ej. 1, 2, 3" 
-          type="number" 
-          name="grade" 
-          [(ngModel)]="grupo.grade"
-          required
-        >
+<div class="velo" (appDialogo)="changeVisibility()">
+  <div class="dialogo">
+    <button type="button" class="btn-icono dialogo__x" (click)="changeVisibility()" aria-label="Cerrar"><app-icono n="cerrar"></app-icono></button>
+    <h2>{{ editingGroup ? 'Editar grupo' : 'Nuevo grupo' }}</h2>
+    <form (ngSubmit)="addGrupo()">
+      <div class="dialogo__fila">
+        <div class="campo">
+          <label for="g-grado">Grado</label>
+          <input id="g-grado" class="entrada" type="number" min="1" inputmode="numeric" name="grade" placeholder="1" [ngModel]="grupo.grade || null" (ngModelChange)="grupo.grade = $event" required>
+        </div>
+        <div class="campo">
+          <label for="g-letra">Letra</label>
+          <input id="g-letra" class="entrada" type="text" name="group" placeholder="A" autocomplete="off" [(ngModel)]="grupo.group" required>
+        </div>
       </div>
-
-      <div class="form-group-premium">
-        <label class="form-label-premium">Grupo / Letra</label>
-        <input 
-          class="input-premium" 
-          placeholder="Ej. A, B, C" 
-          type="text" 
-          name="group" 
-          [(ngModel)]="grupo.group"
-          required
-        >
+      <div class="dialogo__pie">
+        <button type="button" class="btn btn--linea" (click)="changeVisibility()">Cancelar</button>
+        <button type="submit" class="btn btn--primario">{{ editingGroup ? 'Guardar cambios' : 'Registrar grupo' }}</button>
       </div>
-
-      <footer class="modal-footer-premium">
-        <button type="button" class="btn-outline" (click)="changeVisibility()">Cancelar</button>
-        <button type="button" class="btn-primary" (click)="addGrupo()">
-          <i class="fa-solid" [ngClass]="editingGroup ? 'fa-floppy-disk' : 'fa-circle-check'"></i>
-          {{ editingGroup ? 'Guardar Cambios' : 'Registrar Grupo' }}
-        </button>
-      </footer>
     </form>
   </div>
 </div>
