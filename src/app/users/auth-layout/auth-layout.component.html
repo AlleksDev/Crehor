@@ -1,0 +1,19 @@
+<main class="acceso">
+  <section class="acceso__marca">
+    <a routerLink="/" class="acceso__logo"><img src="crehor.svg" alt="" width="40" height="40" class="claro"><img src="crehor-yellow.svg" alt="" width="27" height="30" class="oscuro">Crehor</a>
+    <p class="acceso__frase">La semana de cada grupo, en un solo tablero.</p>
+    <div class="acceso__semana" aria-hidden="true"><app-mini-semana [bloques]="muestra" [horas]="7"></app-mini-semana></div>
+  </section>
+
+  <section class="acceso__form">
+    <div class="acceso__barra">
+      <a routerLink="/" class="volver"><app-icono n="izq"></app-icono>Volver a la portada</a>
+      <app-boton-tema></app-boton-tema>
+    </div>
+    <div class="acceso__caja">
+      <app-login-form *ngIf="!showRegister" (goRegister)="onSwitchToRegister()"></app-login-form>
+      <app-register-form *ngIf="showRegister" (goLogin)="onSwitchToLogin()"></app-register-form>
+      <p class="acceso__demo">¿Solo quieres conocerlo? <button type="button" (click)="demo()">Entra a la demo</button></p>
+    </div>
+  </section>
+</main>

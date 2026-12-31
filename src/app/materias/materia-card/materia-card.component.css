@@ -1,63 +1,16 @@
-.card-materia {
-    position: relative;
-    display: flex;
-    justify-content: space-between;
-    width: 20vw;
-    height: 30vh;
-    border-radius: 20px;
-    border: solid 3px var(--azul);
-    box-sizing: border-box;
-    padding: 30px;
-    margin: 0%;
-}
-
-.left-side {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-}
-
-.left-side h3 {
-    font-size: 24px;
-    font-weight: 400;
-    margin: 0%;
-}
-
-.card-materia h4 {
-    font-size: 36px;
-    margin: 0% 0 0 20px;
-    font-weight: lighter;
-}
-
-.card-materia:hover {
-    background-color: var(--cielo);
-    color: var(--azul);
-    transition: 0.3s;
-}
-
-.btn-actions {
-    position: absolute;
-    bottom: 20px;
-    right: 20px;
-    display: flex;
-    width: auto;
-    gap: 10px;
-}
-
-.btn-actions button {
-    position: relative;
-    width: 50%;
-    min-height: 20px;
-    height: auto;
-    border: none;
-    transition: 0.2s;
-}
-
-.btn-actions button i {
-    font-size: 18px;
-}
-
-.btn-actions button:hover {
-    transform: scale(1.4);
-    transition: 0.2s;
+:host { display: block; container-type: inline-size; }
+.fila { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 6px 16px; align-items: center; min-height: 60px; padding: 8px 10px 8px 18px; font-variant-numeric: tabular-nums; }
+@media (hover: hover) { .fila:hover { background: var(--panel-2); } }
+.muestra { width: 22px; height: 22px; border-radius: var(--r-ficha); }
+.fila__n { min-width: 0; overflow-wrap: anywhere; hyphens: auto; }
+.fila__n strong { font-size: 1.05rem; }
+.fila__off { display: inline-block; margin-left: 10px; padding: 1px 8px; border-radius: 99px; background: var(--hueco); color: var(--tinta-2); font-size: .85rem; font-weight: 600; }
+.fila__ds { display: grid; grid-template-columns: 130px 100px; }
+.fila__d { color: var(--tinta-2); }
+.fila__a { white-space: nowrap; }
+@container (max-width: 600px) {
+  .fila { grid-template-columns: auto minmax(0, 1fr) auto; padding: 12px 8px 12px 16px; row-gap: 2px; }
+  .fila__ds { grid-column: 2; grid-row: 2; display: flex; flex-wrap: wrap; gap: 0 16px; }
+  .fila__a { grid-column: 3; grid-row: 1 / 3; }
+  .fila__n { line-height: 1.25; }
 }

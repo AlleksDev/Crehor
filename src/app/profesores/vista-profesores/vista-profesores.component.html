@@ -1,8 +1,78 @@
-<section>
-    <button *ngIf="teacherId==='16'" class="btn-add-profesor" (click)="changeVisibilityForm()">+</button>
-    <app-confirmar-delete *ngIf="visibleDelete" [(i)]="i" [(visible)]="visibleDelete"></app-confirmar-delete>
-    <app-form-profesor [(profesores)]="profesores" [(i)]="i" [(visible)]="visibleForm" *ngIf="visibleForm"></app-form-profesor>
-    <app-profesor-line 
-        *ngFor=" let prof of profesores" [(i)]="i" [(visible)]="visibleForm" [(visibleDelete)]="visibleDelete" [prof]="prof">
-    </app-profesor-line> 
-</section>
+<div class="pagina">
+  <div class="cabecera">
+    <div>
+      <h1>Profesores</h1>
+      <p class="cabecera__nota" *ngIf="isLoading">Cargando…</p>
+      <p class="cabecera__nota" *ngIf="profesores.length">{{ profesores.length }} {{ profesores.length === 1 ? 'docente registrado' : 'docentes registrados' }}.</p>
+    </div>
+    <div class="cabecera__acciones">
+      <label class="buscador">
+        <span class="solo-lector">Buscar docente</span>
+        <app-icono n="buscar"></app-icono>
+        <input type="search" class="entrada" placeholder="Buscar por nombre" [(ngModel)]="searchQuery" (ngModelChange)="onSearchChange()">
+      </label>
+      <button *ngIf="teacherId === '16'" type="button" class="btn btn--primario btn--agregar" (click)="changeVisibilityForm()"><app-icono n="mas"></app-icono><span class="btn__txt">Nuevo docente</span></button>
+    </div>
+  </div>
+
+  <app-esqueleto *ngIf="isLoading" tipo="tabla" mensaje="Cargando docentes"></app-esqueleto>
+
+  <div class="vacio" *ngIf="!isLoading && !paginatedProfesores.length">
+    <h2>{{ searchQuery ? 'Nadie coincide con "' + searchQuery + '"' : 'Todavía no hay docentes' }}</h2>
+    <p>{{ searchQuery ? 'Prueba con el nombre, el apellido o el grado académico.' : 'Registra a tus docentes para poder asignarles clases.' }}</p>
+  </div>
+
+  <div class="tabla-marco" *ngIf="paginatedProfesores.length">
+    <table class="tabla tabla--fichas">
+      <caption class="solo-lector">Docentes registrados</caption>
+      <thead>
+        <tr>
+          <th scope="col">Nombre</th>
+          <th scope="col">Especialidad</th>
+          <th scope="col">Materias que da</th>
+          <th scope="col" class="num">Horas a la semana</th>
+          <th scope="col" *ngIf="teacherId === '16'"><span class="solo-lector">Acciones</span></th>
+        </tr>
+      </thead>
+      <tbody appEntrada>
+        <tr *ngFor="let prof of paginatedProfesores">
+          <td class="principal"><span><strong>{{ prof.name }} {{ prof.lastname }}</strong><span class="tabla__sub">{{ prof.degree }}</span></span></td>
+          <td data-t="Especialidad">{{ getEspecialidadName(prof.specialism) }}</td>
+          <td data-t="Materias que da">
+            <span class="materias" *ngIf="carga[prof.id]?.materias?.length; else ninguna">
+              <span *ngFor="let m of carga[prof.id]?.materias"><i [class]="'muestra ' + color.clase(m)"></i>{{ m }}</span>
+            </span>
+            <ng-template #ninguna><span class="sin">Ninguna todavía</span></ng-template>
+          </td>
+          <td data-t="Horas a la semana" class="num">{{ carga[prof.id]?.horas || 0 }}</td>
+          <td class="acciones" *ngIf="teacherId === '16'">
+            <button type="button" class="btn-icono" title="Editar" [attr.aria-label]="'Editar a ' + prof.name + ' ' + prof.lastname" (click)="openEditFromTable(prof)"><app-icono n="editar"></app-icono></button>
+            <button type="button" class="btn-icono btn-icono--peligro" title="Eliminar" [attr.aria-label]="'Eliminar a ' + prof.name + ' ' + prof.lastname" (click)="openDeleteFromTable(prof)"><app-icono n="borrar"></app-icono></button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <nav class="paginas" *ngIf="totalPages > 1" aria-label="Páginas">
+    <button type="button" class="btn btn--linea" (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1">Anterior</button>
+    <span>Página {{ currentPage }} de {{ totalPages }}</span>
+    <button type="button" class="btn btn--linea" (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages">Siguiente</button>
+  </nav>
+</div>
+
+<app-confirmar-delete
+  *ngIf="visibleDelete"
+  [(i)]="i"
+  [(visible)]="visibleDelete"
+  [profesores]="profesores"
+  (profesoresChange)="recibir($event)"
+></app-confirmar-delete>
+
+<app-form-profesor
+  *ngIf="visibleForm"
+  [profesores]="profesores"
+  (profesoresChange)="recibir($event)"
+  [(i)]="i"
+  [(visible)]="visibleForm"
+></app-form-profesor>

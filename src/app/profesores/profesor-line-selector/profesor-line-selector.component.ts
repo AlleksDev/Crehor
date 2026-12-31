@@ -34,6 +34,7 @@ export class ProfesorLineSelectorComponent {
   }
   @Output() cursoSelectedChange = new EventEmitter<Icurso>()
   @Input() isSelected: boolean = false; 
+  @Input() especialidad: string = ''
   @Input() prof: Iprofesor={
     id: 0,
     name: '',
@@ -44,7 +45,6 @@ export class ProfesorLineSelectorComponent {
   }
 
   seleccionar():void {
-    this.cursoSelected.profr = this.prof
-    this.cursoSelectedChange.emit(this.cursoSelected)
+    this.cursoSelectedChange.emit({ ...this.cursoSelected, profr: this.prof })
   }
 }

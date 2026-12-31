@@ -1,2 +1,9 @@
-<app-header *ngIf="showHeader"></app-header>
-<router-outlet></router-outlet>
+<app-toast-container></app-toast-container>
+
+<!-- La portada y el acceso ocupan toda la pantalla; el resto lleva navegación -->
+<div [class.app-shell]="showSidebar">
+  <app-sidebar *ngIf="showSidebar"></app-sidebar>
+  <div class="app-content" [attr.role]="showSidebar ? 'main' : null">
+    <router-outlet></router-outlet>
+  </div>
+</div>

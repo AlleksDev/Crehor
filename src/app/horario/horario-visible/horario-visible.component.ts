@@ -1,48 +1,83 @@
-import { Component, Input } from '@angular/core';
-import { IHorarioShow } from '../interfaces/i-horario-show';
-import { HorarioService } from '../services/horario.service';
+import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
+import { IHorarioShow } from '../interfaces/i-horario-show';
+import { Iprofesor } from '../../profesores/interfaces/Iprofesor';
+import { HorarioService } from '../services/horario.service';
+import { ProfesorService } from '../../profesores/services/profesor.service';
+import { CargaService } from '../../services/carga.service';
+import { MateriaService } from '../../materias/materia.service';
+import { Ficha } from '../../shared/tablero.component';
+import { ToastService } from '../../services/toast.service';
 
 @Component({
   selector: 'app-horario-visible',
   templateUrl: './horario-visible.component.html',
   styleUrl: './horario-visible.component.css'
 })
-export class HorarioVisibleComponent {
+export class HorarioVisibleComponent implements OnInit {
   horarioGroup: IHorarioShow[] = []
-  horario: IHorarioShow[][] = Array.from({ length: 10 }, () => Array(5).fill(null));
-  dias: string[] = [
-    "Lunes",
-    "Martes",
-    "Miércoles",
-    "Jueves",
-    "Viernes"
-  ]
+  horario: (Ficha | null)[][] = Array.from({ length: 10 }, () => Array(5).fill(null));
+  profSelected: Iprofesor = {
+    id: 0,
+    name: '',
+    lastname: '',
+    phone: '',
+    specialism: 0,
+    degree: ''
+  }
+  isLoading: boolean = true
 
-  constructor(private horServ: HorarioService,
-              private route: ActivatedRoute){}
+  constructor(
+    private horServ: HorarioService,
+    private prfServ: ProfesorService,
+    private toastService: ToastService,
+    private route: ActivatedRoute,
+    private esperas: CargaService,
+    private matServ: MateriaService
+  ){}
 
   ngOnInit(): void {
     const id: string = this.route.snapshot.paramMap.get('id') || ''
-    this.horServ.getHorarioByTeacher(id).subscribe(
-      response => {
-        this.horarioGroup = response
-        alert('Exito')
-        console.log('Exito al oobtener', this.horarioGroup);
-      },
-      error => {
-        alert('Algo salio mal')
-        console.log('Error', error);
-      }
-    )
+    
+    if (id) {
+      this.matServ.getAll().subscribe(); // fija los colores del catálogo
+      // 1. Fetch teacher details
+      this.prfServ.getAll().subscribe({
+        next: (profesores) => {
+          const found = profesores.find((p: any) => p.id.toString() === id);
+          if (found) {
+            this.profSelected = found;
+          }
+        },
+        error: (err) => {
+          console.error('Error al cargar profesor en visor de horario:', err);
+        }
+      });
+
+      // 2. Fetch the teacher's schedule
+      this.esperas.primera('tablero', this.horServ.getHorarioByTeacher(id)).subscribe({
+        next: (response) => {
+          this.horarioGroup = response;
+          this.isLoading = false;
+          
+          // Re-populate the 2D grid once
+          this.horario = Array.from({ length: 10 }, () => Array(5).fill(null));
+          this.horarioGroup.forEach(sch => {
+            if (sch.hour >= 1 && sch.hour <= 10 && sch.day >= 1 && sch.day <= 5) {
+              this.horario[sch.hour - 1][sch.day - 1] = { materia: sch.subject, detalle: sch.group };
+            }
+          });
+        },
+        error: (error) => {
+          this.isLoading = false;
+          this.toastService.showError('No se pudo obtener el horario del docente.');
+          console.error('Error al obtener el horario:', error);
+        }
+      });
+    }
   }
 
-  ngDoCheck(): void {
-    this.horarioGroup.forEach(sch => {
-      console.log('hora', sch.hour, ' dia', sch.day);
-      
-      this.horario[sch.hour-1][sch.day-1] = sch
-    })
-    console.log('Horario ola', this.horario);
+  printSchedule(): void {
+    window.print();
   }
 }

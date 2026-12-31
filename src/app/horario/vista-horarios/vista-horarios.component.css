@@ -1,61 +1,14 @@
-.vista-horarios {
-    position: relative;
-    width: 100vw;
-    display: flex;
-    flex-direction: column;
-    justify-content: start;
-    align-items: center;
-    gap: 20px;
-}
-
-.add-btn {
-    width: 80%;
-    height: 75px;
-    background-color: var(--celeste);
-    color: var(--blanco);
-    font-size: 48px;
-    font-weight: 400;
-    border-radius: 20px;
-    border: solid 3px var(--azul);
-    transition: .2s;
-    text-align: center;
-}
-.add-btn:hover {
-    filter: brightness(0.8);
-    transition: .2s;
-}
-
-.horario-grupo {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    width: 80%;
-    height: 75px;
-    border-radius: 20px;
-    border: solid 3px var(--azul);
-    padding: 0px 40px;
-    box-sizing: border-box;
-    transition: 0.2s;
-}
-
-.horario-grupo:hover {
-    background-color: var(--cielo);
-    transition: 0.2s;
-}
-
-.horario-grupo p {
-    font-size: 18px;
-}
-
-.icons-actions {
-    display: flex;
-    gap: 20px;
-}
-
-.icons-actions i {
-    font-size: 18px;
-}
-
-.delete {
-    color: var(--rojo);
-}
+.hojas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 20px; }
+.hoja { display: flex; flex-direction: column; gap: 14px; padding: 18px 20px 20px; background: var(--panel); border: 1px solid var(--linea); border-radius: var(--r-panel); }
+.hoja { min-width: 0; }
+.hoja__cab { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; }
+.hoja__cab h2 { min-width: 0; overflow-wrap: anywhere; font-size: 1.9rem; font-weight: 800; }
+.hoja__semana { height: 128px; }
+.hoja__dato { color: var(--tinta-2); }
+.hoja__acc { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
+.hoja__acc .btn { flex: 1 1 auto; padding: 0 12px; }
+/* La miniatura se asoma cuando apuntas a la hoja */
+.hoja { transition: border-color .15s ease; }
+.hoja__semana { transition: transform .25s var(--ease-out); }
+@media (hover: hover) { .hoja:hover { border-color: var(--linea-fuerte); } }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { .hoja:hover .hoja__semana { transform: translateY(-3px); } }

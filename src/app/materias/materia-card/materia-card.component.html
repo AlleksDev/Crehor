@@ -1,16 +1,10 @@
-<div class="card-materia">
-    <div class="left-side">   
-        <h3> {{nombre}} </h3>
-        <span> {{id}} </span>
-        <p> {{creditos}} </p>
-    </div>
-    <h4> {{grado}}ᵒ </h4>
-    <div class="btn-actions">
-        <button (click)="openEdit()">
-            <i class="fa-solid fa-pen"></i> 
-        </button>
-        <button (click)="openDelete()">
-            <i class="fa-solid fa-trash" style="color: rgb(195, 23, 34);"></i>
-        </button>
-    </div>
+<div class="fila">
+  <i [class]="'muestra ' + color.clase(nombre)"></i>
+  <span class="fila__n"><strong>{{ nombre }}</strong><span class="fila__off" *ngIf="!estaActiva">Inactiva</span></span>
+  <span class="fila__ds"><span class="fila__d">{{ horas }} h a la semana</span>
+  <span class="fila__d">{{ creditos }} créditos</span></span>
+  <span class="fila__a" *ngIf="teacherId === '16'">
+    <button type="button" class="btn-icono" (click)="openEdit()" title="Editar" [attr.aria-label]="'Editar ' + nombre"><app-icono n="editar"></app-icono></button>
+    <button type="button" class="btn-icono btn-icono--peligro" (click)="openDelete()" title="Eliminar" [attr.aria-label]="'Eliminar ' + nombre"><app-icono n="borrar"></app-icono></button>
+  </span>
 </div>

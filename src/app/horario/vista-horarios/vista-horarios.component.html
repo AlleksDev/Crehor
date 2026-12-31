@@ -1,5 +1,50 @@
-<div class="vista-horarios">
-    <div (click)="goToPage(grupo)" class="horario-grupo" *ngFor="let grupo of grupos">
-        <p>Horario {{grupo.grade}}o {{grupo.group}}</p>
+<div class="pagina">
+  <div class="cabecera">
+    <div>
+      <h1>Horarios</h1>
+      <p class="cabecera__nota">
+        {{ isLoading ? 'Cargando…' : getGroupsWithSchedule() + ' de ' + grupos.length + ' grupos ya tienen horario.' }}
+      </p>
     </div>
+    <div class="cabecera__acciones">
+      <label class="buscador">
+        <span class="solo-lector">Buscar grupo</span>
+        <app-icono n="buscar"></app-icono>
+        <input type="search" class="entrada" placeholder="Buscar, por ejemplo 2A" [(ngModel)]="searchQuery">
+      </label>
+    </div>
+  </div>
+
+  <app-esqueleto *ngIf="isLoading" tipo="hojas" mensaje="Cargando horarios"></app-esqueleto>
+
+  <div class="vacio" *ngIf="!isLoading && filteredGrupos.length === 0">
+    <h2>{{ searchQuery ? 'Ningún grupo coincide con "' + searchQuery + '"' : 'Todavía no hay grupos' }}</h2>
+    <p>{{ searchQuery ? 'Prueba solo con el grado o la letra del grupo.' : 'Registra un grupo y vuelve aquí para armar su semana.' }}</p>
+    <a class="btn btn--primario" routerLink="/grupos" *ngIf="!searchQuery">Ir a Grupos</a>
+  </div>
+
+  <ul class="hojas" appEntrada *ngIf="!isLoading && filteredGrupos.length > 0">
+    <li class="hoja" *ngFor="let grupo of filteredGrupos">
+      <div class="hoja__cab">
+        <h2>{{ grupo.grade }}°{{ grupo.group }}</h2>
+        <span class="estado estado--bien" *ngIf="grupo.hasSchedule"><app-icono n="ok"></app-icono>Listo</span>
+        <span class="estado estado--aviso" *ngIf="!grupo.hasSchedule"><app-icono n="alerta"></app-icono>Pendiente</span>
+      </div>
+
+      <div class="hoja__semana"><app-mini-semana [bloques]="semanas[grupo.id] || []"></app-mini-semana></div>
+
+      <p class="hoja__dato">
+        <ng-container *ngIf="grupo.hasSchedule">{{ (semanas[grupo.id] || []).length }} h a la semana con {{ docentes(grupo) }} {{ docentes(grupo) === 1 ? 'docente' : 'docentes' }}</ng-container>
+        <ng-container *ngIf="!grupo.hasSchedule">Sin clases asignadas</ng-container>
+      </p>
+
+      <div class="hoja__acc">
+        <ng-container *ngIf="grupo.hasSchedule">
+          <button type="button" class="btn btn--primario" (click)="goToPage(grupo)" [attr.aria-label]="'Ver horario de ' + grupo.grade + '°' + grupo.group">Ver horario</button>
+          <button type="button" class="btn btn--linea" (click)="designNewSchedule(grupo)" [attr.aria-label]="'Modificar horario de ' + grupo.grade + '°' + grupo.group">Modificar</button>
+        </ng-container>
+        <button *ngIf="!grupo.hasSchedule" type="button" class="btn btn--primario" (click)="goToPage(grupo)"><app-icono n="mas"></app-icono>Armar horario</button>
+      </div>
+    </li>
+  </ul>
 </div>

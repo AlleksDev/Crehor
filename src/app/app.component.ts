@@ -1,9 +1,5 @@
 import { Component } from '@angular/core';
-import { Imateria } from './materias/interfaces/imateria';
-import { Iprofesor } from './profesores/interfaces/Iprofesor';
-import { GruposService } from './grupos/services/grupos.service';
-import { MateriaService } from './materias/materia.service';
-import { ProfesorService } from './profesores/services/profesor.service';
+import { ViewportScroller } from '@angular/common';
 import { Router, NavigationEnd } from '@angular/router';
 
 @Component({
@@ -13,15 +9,18 @@ import { Router, NavigationEnd } from '@angular/router';
 })
 export class AppComponent {
   title = 'App-web';
-  showHeader: boolean = false
+  /** Muestra la navegación en todas las rutas excepto portada, login y registro */
+  showSidebar: boolean = false;
 
-  constructor(private router: Router){
+  private readonly RUTAS_SIN_MENU = ['/', '/login', '/register'];
+
+  constructor(private router: Router, scroller: ViewportScroller) {
+    scroller.setOffset([0, 76]);
     this.router.events.subscribe((event) => {
       if (event instanceof NavigationEnd) {
-        this.showHeader = !(
-          event.url==='/login'
-        )
+        const ruta = event.urlAfterRedirects.split(/[?#]/)[0] || '/';
+        this.showSidebar = !this.RUTAS_SIN_MENU.includes(ruta);
       }
-    })
+    });
   }
 }

@@ -1,23 +1,26 @@
 import { Iprofesor } from './../interfaces/Iprofesor';
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
 import { ProfesorService } from '../services/profesor.service';
 import { Iespecialidad } from '../interfaces/iespecialidad';
 import { EspecialidadService } from '../services/especialidad.service';
+import { mensajeDeError } from '../../services/api';
+import { ToastService } from '../../services/toast.service';
+
 @Component({
   selector: 'app-form-profesor',
   templateUrl: './form-profesor.component.html',
   styleUrl: './form-profesor.component.css'
 })
-export class FormProfesorComponent  {
-  @Input() i:number = -1
+export class FormProfesorComponent implements OnInit {
+  @Input() i: number = -1
   @Output() iChange = new EventEmitter<number>()
   @Input() visible: boolean = true
-  @Output() visibleChange = new EventEmitter<boolean>
+  @Output() visibleChange = new EventEmitter<boolean>()
   especialidades!: Iespecialidad[]
   @Input() profesores: Iprofesor[] = []
-  @Output() profesoresChange = new EventEmitter<Iprofesor[]>
+  @Output() profesoresChange = new EventEmitter<Iprofesor[]>()
   password: string = ''
-  @Input() prof : Iprofesor = {
+  @Input() prof: Iprofesor = {
     id: 0,
     name: '',
     lastname: '',
@@ -26,23 +29,43 @@ export class FormProfesorComponent  {
     degree: ''
   }
 
-  constructor(private profServ: ProfesorService, espServ: EspecialidadService) {
-    profServ.getAll().subscribe(
-      response => {
-        this.profesores = response
+  /** El formulario espera la respuesta: si hay un error, conserva lo escrito */
+  guardando = false
+
+  constructor(
+    private profServ: ProfesorService, 
+    private espServ: EspecialidadService,
+    private toastService: ToastService
+  ) {}
+
+  ngOnInit(): void {
+    this.espServ.getAll().subscribe({
+      next: (response) => {
+        this.especialidades = response;
       },
-      error => {
-        console.log('Errorsito en form',error);
+      error: (error) => {
+        console.error('Error al cargar especialidades en formulario:', error);
       }
-    )
-    espServ.getAll().subscribe(
-      response => {
-        this.especialidades = response
+    });
+
+    this.profServ.getAll().subscribe({
+      next: (response) => {
+        this.profesores = response;
+        this.loadProfessorToEdit();
       },
-      error => {
-        console.log('errorsito en epsecialidades', error);
+      error: (error) => {
+        console.error('Error al cargar profesores en formulario:', error);
       }
-    )
+    });
+  }
+
+  private loadProfessorToEdit() {
+    if (this.i >= 0) {
+      const match = this.profesores.find(p => p.id === this.i);
+      if (match) {
+        this.prof = { ...match };
+      }
+    }
   }
   
   changeVisibility(): void {
@@ -50,52 +73,68 @@ export class FormProfesorComponent  {
   }
 
   clickButton(): number {
-    console.log('Indice ' ,this.i);
-    let auxProf : Iprofesor = {
+    let auxProf: Iprofesor = {
       id: this.prof.id,
       name: this.prof.name,
       lastname: this.prof.lastname,
       phone: this.prof.phone,
-      specialism: this.prof.specialism,
+      specialism: Number(this.prof.specialism),
       degree: this.prof.degree
     }
-    if(!(this.password && auxProf.name && auxProf.lastname && auxProf.phone && auxProf.specialism && auxProf.degree)){
-      alert("Completa los campos plis uwu")
-      return 0
-    }
-    if(this.i<0){
-      this.profServ.add(auxProf, this.password).subscribe(
-        (respuesta) => {
-          console.log('Profesor agregado con éxito:', respuesta);
-          console.log('Antes:', this.profesores);
-          
-          this.profesores = [...this.profesores, respuesta]
-          console.log('Despues: ',this.profesores);
+
+    // Validation
+    const hasRequiredFields = auxProf.name && auxProf.lastname && auxProf.phone && auxProf.specialism && auxProf.degree;
+    
+    if (this.i < 0) {
+      if (!this.password || !hasRequiredFields) {
+        this.toastService.showWarning("Por favor, completa todos los campos del docente (incluyendo contraseña).");
+        return 0;
+      }
+
+      this.guardando = true;
+      this.profServ.add(auxProf, this.password).subscribe({
+        next: (respuesta) => {
+          this.toastService.showSuccess(respuesta.username
+            ? `${respuesta.name} ya puede entrar con ${respuesta.username}`
+            : 'Profesor registrado con éxito.');
+          this.profesores = [...this.profesores, respuesta];
           this.profesoresChange.emit(this.profesores);
+          this.iChange.emit(-1);
+          this.visibleChange.emit(false);
         },
-        (error) => {
-          console.error('Error al agregar el grupo:', error);
+        error: (error) => {
+          this.guardando = false;
+          this.toastService.showError(mensajeDeError(error, 'Error al registrar el profesor.'));
+          console.error('Error al agregar:', error);
         }
-      )
-      this.visibleChange.emit(!this.visible);
-    }
-    else{
-      console.log(auxProf);
-      
-      this.profServ.edit(this.i, auxProf).subscribe(
-        response => {
-          console.log('Usuario actualizado correctamente', response);
-          this.profesores[this.i]= response
-          this.profesoresChange.emit(this.profesores);
+      });
+    } else {
+      if (!hasRequiredFields) {
+        this.toastService.showWarning("Por favor, completa todos los campos requeridos del docente.");
+        return 0;
+      }
+
+      this.guardando = true;
+      this.profServ.edit(this.i, auxProf).subscribe({
+        next: (response) => {
+          this.toastService.showSuccess('Profesor actualizado con éxito.');
+          const idx = this.profesores.findIndex(p => p.id === auxProf.id);
+          if (idx !== -1) {
+            this.profesores[idx] = response;
+          } else {
+            this.profesores[this.i] = response;
+          }
+          this.profesoresChange.emit([...this.profesores]);
+          this.iChange.emit(-1);
+          this.visibleChange.emit(false);
         },
-        error => {
-          console.log('Errorsito al editar en ', this.i);
-          console.log(error);    
+        error: (error) => {
+          this.guardando = false;
+          this.toastService.showError(mensajeDeError(error, 'Error al actualizar el profesor.'));
+          console.error(error);    
         }
-      )
-      this.visibleChange.emit(!this.visible);
+      });
     }
-    this.iChange.emit(-1);
-    return 0
+    return 0;
   }
 }

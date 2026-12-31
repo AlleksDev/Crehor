@@ -1,6 +1,76 @@
-<section class="vista-grupos">
-    <button class="btn-add-grupo" (click)="changeVisibilityForm()" *ngIf="teacherId==='16'"
-        >+</button>
-    <app-grupo-form [(grupos)]="grupos" [(visible)]="formVisible" *ngIf="formVisible"></app-grupo-form>
-    <app-grupo-card *ngFor="let grupo of grupos" [id]="grupo.id" [grado] = "grupo.grade" [grupo]="grupo.group" [horario]="grupo.hasSchedule"></app-grupo-card>
-</section>
+<div class="pagina">
+  <div class="cabecera">
+    <div>
+      <h1>Grupos</h1>
+      <p class="cabecera__nota" *ngIf="isLoading || grupos.length">
+        {{ isLoading ? 'Cargando…' : '' }}<ng-container *ngIf="!isLoading">{{ getTotalGroups() }} en total. {{ getGroupsWithSchedule() }} con horario y {{ getGroupsWithoutSchedule() }} {{ getGroupsWithoutSchedule() === 1 ? 'pendiente' : 'pendientes' }}.</ng-container>
+      </p>
+    </div>
+    <div class="cabecera__acciones">
+      <label class="buscador">
+        <span class="solo-lector">Buscar grupo</span>
+        <app-icono n="buscar"></app-icono>
+        <input type="search" class="entrada" placeholder="Buscar, por ejemplo 2A" [(ngModel)]="searchQuery">
+      </label>
+      <button *ngIf="teacherId === '16'" type="button" class="btn btn--primario btn--agregar" (click)="openAddForm()"><app-icono n="mas"></app-icono><span class="btn__txt">Nuevo grupo</span></button>
+    </div>
+  </div>
+
+  <app-esqueleto *ngIf="isLoading" tipo="tabla" mensaje="Cargando grupos"></app-esqueleto>
+
+  <div class="vacio" *ngIf="!isLoading && filteredGrupos.length === 0">
+    <h2>{{ searchQuery ? 'Ningún grupo coincide con "' + searchQuery + '"' : 'Todavía no hay grupos' }}</h2>
+    <p>{{ searchQuery ? 'Prueba solo con el grado o la letra del grupo.' : 'Un grupo es un grado y una letra, por ejemplo 1°A. Regístralo para poder armar su horario.' }}</p>
+  </div>
+
+  <div class="tabla-marco" *ngIf="filteredGrupos.length > 0">
+    <table class="tabla tabla--fichas">
+      <caption class="solo-lector">Grupos registrados</caption>
+      <thead>
+        <tr>
+          <th scope="col">Grupo</th>
+          <th scope="col">Horario</th>
+          <th scope="col" *ngIf="conFecha">Inicio de clases</th>
+          <th scope="col" class="num">Horas a la semana</th>
+          <th scope="col" class="num">Docentes</th>
+          <th scope="col" *ngIf="teacherId === '16'"><span class="solo-lector">Acciones</span></th>
+        </tr>
+      </thead>
+      <tbody appEntrada>
+        <tr *ngFor="let grupo of filteredGrupos">
+          <td class="principal"><strong class="grupo">{{ grupo.grade }}°{{ grupo.group }}</strong></td>
+          <td data-t="Horario">
+            <span class="estado estado--bien" *ngIf="grupo.hasSchedule"><app-icono n="ok"></app-icono>Listo</span>
+            <span class="estado estado--aviso" *ngIf="!grupo.hasSchedule"><app-icono n="alerta"></app-icono>Pendiente</span>
+          </td>
+          <td data-t="Inicio de clases" *ngIf="conFecha">{{ grupo.startDate || 'Sin fecha' }}</td>
+          <td data-t="Horas a la semana" class="num">{{ grupo.hours || 0 }}</td>
+          <td data-t="Docentes" class="num">{{ grupo.teachers || 0 }}</td>
+          <td *ngIf="teacherId === '16'" class="acciones">
+            <button type="button" class="btn-icono" [attr.aria-label]="'Editar ' + grupo.grade + '°' + grupo.group" title="Editar" (click)="openEditForm(grupo)"><app-icono n="editar"></app-icono></button>
+            <button type="button" class="btn-icono btn-icono--peligro" [attr.aria-label]="'Eliminar ' + grupo.grade + '°' + grupo.group" title="Eliminar" (click)="openDeleteConfirmation(grupo)"><app-icono n="borrar"></app-icono></button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<app-grupo-form
+  [(grupos)]="grupos"
+  [(visible)]="formVisible"
+  [editingGroup]="editingGroup"
+  (update)="handleUpdate($event)"
+  *ngIf="formVisible"
+></app-grupo-form>
+
+<div class="velo" *ngIf="deleteModalVisible" (appDialogo)="closeDeleteConfirmation()">
+  <div class="dialogo">
+    <h2>¿Eliminar el grupo {{ selectedGroupForDelete?.grade }}°{{ selectedGroupForDelete?.group }}?</h2>
+    <p>También se borra su horario. No se puede deshacer.</p>
+    <div class="dialogo__pie">
+      <button type="button" class="btn btn--linea" data-foco (click)="closeDeleteConfirmation()">Cancelar</button>
+      <button type="button" class="btn btn--peligro" (click)="confirmDeleteGroup()">Eliminar grupo</button>
+    </div>
+  </div>
+</div>

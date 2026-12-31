@@ -1,5 +1,6 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { MateriaService } from '../materia.service';
+import { ColorMateriaService } from '../../shared/color-materia.service';
 @Component({
   selector: 'app-materia-card',
   templateUrl: './materia-card.component.html',
@@ -16,8 +17,18 @@ export class MateriaCardComponent {
   @Input() id: number = 0
   @Input() creditos: number = 0
   @Input() grado: number = 0
+  @Input() horas: number = 0
+  @Input() activa: boolean | string = true
 
-  constructor(private matServ: MateriaService) {}
+  teacherId: string = ''
+
+  constructor(private matServ: MateriaService, public color: ColorMateriaService) {
+    this.teacherId = localStorage.getItem('teacherId') || '';
+  }
+
+  get estaActiva(): boolean {
+    return String(this.activa) === 'true' || String(this.activa) === '1';
+  }
 
   openDelete(): void {
     this.i = this.id

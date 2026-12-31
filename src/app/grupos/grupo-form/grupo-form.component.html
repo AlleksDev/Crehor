@@ -1,14 +1,22 @@
-<div class="container-form">
-    <form action="" class="form">
-        <div class="header-form">
-            <h1>Agregar grupo</h1>
-            <button class="close-btn" (click)="changeVisibility()">x</button>
+<div class="velo" (appDialogo)="changeVisibility()">
+  <div class="dialogo">
+    <button type="button" class="btn-icono dialogo__x" (click)="changeVisibility()" aria-label="Cerrar"><app-icono n="cerrar"></app-icono></button>
+    <h2>{{ editingGroup ? 'Editar grupo' : 'Nuevo grupo' }}</h2>
+    <form (ngSubmit)="addGrupo()">
+      <div class="dialogo__fila">
+        <div class="campo">
+          <label for="g-grado">Grado</label>
+          <input id="g-grado" class="entrada" type="number" min="1" inputmode="numeric" name="grade" placeholder="1" [ngModel]="grupo.grade || null" (ngModelChange)="grupo.grade = $event" required>
         </div>
-        <label for="">Grado:</label>
-        <input placeholder="Grado" type="number" name="grade" [(ngModel)]="grupo.grade">
-    
-        <label for="">Grupo: </label>
-        <input placeholder="Grupo" type="text" name="group" [(ngModel)]="grupo.group">
-        <button type="button" (click)="addGrupo()">Agregar</button>
+        <div class="campo">
+          <label for="g-letra">Letra</label>
+          <input id="g-letra" class="entrada" type="text" name="group" placeholder="A" autocomplete="off" [(ngModel)]="grupo.group" required>
+        </div>
+      </div>
+      <div class="dialogo__pie">
+        <button type="button" class="btn btn--linea" (click)="changeVisibility()">Cancelar</button>
+        <button type="submit" class="btn btn--primario" [disabled]="guardando">{{ guardando ? 'Guardando…' : editingGroup ? 'Guardar cambios' : 'Registrar grupo' }}</button>
+      </div>
     </form>
+  </div>
 </div>

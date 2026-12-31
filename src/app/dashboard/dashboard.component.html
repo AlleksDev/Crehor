@@ -1,0 +1,126 @@
+<div class="pagina" *ngIf="loading" aria-busy="true">
+  <header class="cabecera"><div><h1>Panel</h1><p class="cabecera__nota">Cargando…</p></div></header>
+  <app-esqueleto tipo="panel" mensaje="Cargando el panel"></app-esqueleto>
+</div>
+
+<div class="pagina" *ngIf="!loading && fallo">
+  <div class="vacio">
+    <h1>No se pudo cargar el panel</h1>
+    <p>Revisa tu conexión y vuelve a intentarlo. Tus horarios guardados no se modificaron.</p>
+    <button type="button" class="btn btn--primario" (click)="cargar()">Reintentar</button>
+  </div>
+</div>
+
+<div class="pagina" *ngIf="!loading && !fallo">
+  <div class="cabecera">
+    <div>
+      <h1>{{ titular }}</h1>
+      <p class="cabecera__nota">
+        Hoy es {{ todayDate | date: "EEEE d 'de' MMMM" }}.
+        Tienes <a routerLink="/grupos">{{ grupos.length }} {{ grupos.length === 1 ? 'grupo' : 'grupos' }}</a>,
+        <a routerLink="/profs">{{ profesores.length }} {{ profesores.length === 1 ? 'docente' : 'docentes' }}</a> y
+        <a routerLink="/materias">{{ materias.length }} {{ materias.length === 1 ? 'materia' : 'materias' }}</a>.
+      </p>
+    </div>
+    <div class="cabecera__acciones">
+      <button *ngIf="pendientes.length" type="button" class="btn btn--primario" (click)="abrir(pendientes[0])">
+        <app-icono n="mas"></app-icono> Armar horario de {{ pendientes[0].grade }}°{{ pendientes[0].group }}
+      </button>
+      <a *ngIf="!pendientes.length" class="btn btn--primario" [routerLink]="grupos.length ? '/horarios' : '/grupos'">
+        {{ grupos.length ? 'Ver horarios' : 'Registrar grupo' }}
+      </a>
+    </div>
+  </div>
+
+  <div class="rejilla" appEntrada [class.primera]="primera">
+    <!-- Ocupación: cuántos grupos están en clase en cada hora -->
+    <section class="panel semana" aria-labelledby="t-semana">
+      <h2 id="t-semana">Grupos en clase a cada hora</h2>
+      <p class="panel__nota">{{ pico || 'Más intenso significa más grupos en clase al mismo tiempo.' }}</p>
+      <table class="calor">
+        <caption class="solo-lector">Número de grupos en clase por día y hora</caption>
+        <thead>
+          <tr>
+            <td></td>
+            <th scope="col" *ngFor="let d of dias"><span class="largo">{{ d }}</span><span class="corto" aria-hidden="true">{{ d.slice(0, 3) }}</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let fila of ocupacion; let f = index">
+            <th scope="row">{{ f + 7 }}:00</th>
+            <td *ngFor="let c of fila; let d = index">
+              <span tabindex="0" [appPista]="c.detalle" [class]="'calor__c k' + nivel(c.total)" [style.--o]="f + d">{{ c.total || '' }}<span class="solo-lector" *ngIf="!c.total">0</span></span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="calor__escala" *ngIf="maxOcupacion > 0" aria-hidden="true">
+        <span>0</span>
+        <i *ngFor="let n of [0, 1, 2, 3, 4]" [class]="'k' + n"></i>
+        <span>{{ maxOcupacion }} {{ maxOcupacion === 1 ? 'grupo' : 'grupos' }}</span>
+      </div>
+    </section>
+
+    <!-- Avance: un recuadro por grupo -->
+    <section class="panel avance" aria-labelledby="t-avance">
+      <h2 id="t-avance">Avance por grado</h2>
+      <p class="panel__nota">Cada recuadro es un grupo. Toca uno para abrirlo.</p>
+      <ul class="grados" *ngIf="grados.length; else sinGrupos">
+        <li *ngFor="let g of grados">
+          <span class="grados__n">{{ g.grado }}° grado</span>
+          <span class="grados__g">
+            <button type="button" *ngFor="let x of g.grupos" class="recuadro" [class.recuadro--listo]="x.hasSchedule"
+              [appPista]="x.hasSchedule ? 'Con horario: ' + (x.hours || 0) + ' h a la semana' : 'Sin horario'"
+              [attr.aria-label]="'Grupo ' + x.grade + '°' + x.group + (x.hasSchedule ? ', con horario. Abrir' : ', sin horario. Armar')"
+              (click)="abrir(x)">{{ x.group }}</button>
+          </span>
+          <span class="grados__c">{{ g.listos }} de {{ g.grupos.length }}</span>
+        </li>
+      </ul>
+      <ng-template #sinGrupos><p class="sin-datos">Todavía no hay grupos registrados.</p></ng-template>
+      <p class="clave"><span><i class="recuadro recuadro--listo"></i> Con horario</span><span><i class="recuadro"></i> Pendiente</span></p>
+    </section>
+
+    <!-- Carga: barras apiladas por materia -->
+    <section class="panel carga" aria-labelledby="t-carga">
+      <h2 id="t-carga">Horas de clase por docente</h2>
+      <p class="panel__nota">Horas a la semana, separadas por materia.</p>
+      <ng-container *ngIf="cargas.length; else sinDocentes">
+        <ul class="leyenda" *ngIf="leyenda.length">
+          <li *ngFor="let m of leyenda"><i class="muestra" [class]="'muestra ' + color.clase(m)"></i>{{ m }}</li>
+        </ul>
+        <div class="barras">
+          <ul>
+            <li *ngFor="let c of cargas">
+              <span class="barras__n">{{ c.nombre }}</span>
+              <span class="barras__p">
+                <span class="barras__b" [style.width.%]="(c.total / maxCarga) * 100">
+                  <i *ngFor="let t of c.tramos" tabindex="0" role="img" [class]="color.clase(t.materia)" [style.flex-grow]="t.horas"
+                    [appPista]="t.materia + ': ' + t.horas + ' h'" [attr.aria-label]="t.materia + ', ' + t.horas + ' horas'"></i>
+                </span>
+                <span class="barras__v">{{ c.total }}<span class="solo-lector"> horas</span></span>
+              </span>
+            </li>
+          </ul>
+          <div class="eje" aria-hidden="true"><span *ngFor="let n of escalaCarga" [style.left.%]="(n / maxCarga) * 100">{{ n }}</span></div>
+        </div>
+      </ng-container>
+      <ng-template #sinDocentes><p class="sin-datos">Registra docentes para ver su carga semanal.</p></ng-template>
+    </section>
+
+    <!-- Especialidades: un punto por docente -->
+    <section class="panel" aria-labelledby="t-esp">
+      <h2 id="t-esp">Docentes por especialidad</h2>
+      <p class="panel__nota">Sirve para detectar áreas con poca cobertura.</p>
+      <ul class="barras barras--simple" *ngIf="especialidades.length">
+        <li *ngFor="let e of especialidades">
+          <span class="barras__n">{{ e.nombre }}</span>
+          <span class="barras__p">
+            <span class="barras__b" *ngIf="e.total" [style.width.%]="(e.total / maxEspecialidad) * 100"><i></i></span>
+            <span class="barras__v">{{ e.total }}</span>
+          </span>
+        </li>
+      </ul>
+    </section>
+  </div>
+</div>

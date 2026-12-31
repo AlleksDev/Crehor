@@ -1,31 +1,38 @@
-<div class="container-form">
-    <form class="form" action="">
-        <div class="header-form">
-            <h1>Agregar materia</h1>
-            <button class="close-btn" (click)="changeVisibility()">x</button>
+<div class="velo" (appDialogo)="changeVisibility()">
+  <div class="dialogo">
+    <button type="button" class="btn-icono dialogo__x" (click)="changeVisibility()" aria-label="Cerrar"><app-icono n="cerrar"></app-icono></button>
+    <h2>{{ i < 0 ? 'Nueva materia' : 'Editar materia' }}</h2>
+    <form (ngSubmit)="clickButton()">
+      <div class="campo">
+        <label for="name">Nombre</label>
+        <input id="name" type="text" class="entrada" name="name" placeholder="Matemáticas I" autocomplete="off" [(ngModel)]="materi.name" required>
+      </div>
+      <div class="dialogo__fila">
+        <div class="campo">
+          <label for="grade">Grado</label>
+          <input id="grade" type="number" min="1" inputmode="numeric" class="entrada" name="grade" [ngModel]="materi.grade || null" (ngModelChange)="materi.grade = $event" required>
         </div>
-        <label for="">Nombre</label>
-        <input id="name" type="text" placeholder="Nombre" name="name" [(ngModel)]="materi.name" /> 
-        <select [value]="" name="state" id="state" [(ngModel)]="materi.state">
-            <option value="" disabled selected>Selecciona una opcion</option>
-            <option [value]="true">Activa</option>
-            <option [value]="false">Inactiva</option>
+        <div class="campo">
+          <label for="credits">Créditos</label>
+          <input id="credits" type="number" min="0" inputmode="numeric" class="entrada" name="credits" [ngModel]="materi.credits || null" (ngModelChange)="materi.credits = $event" required>
+        </div>
+        <div class="campo">
+          <label for="hours">Horas por semana</label>
+          <input id="hours" type="number" min="0" inputmode="numeric" class="entrada" name="hours" [ngModel]="materi.hours || null" (ngModelChange)="materi.hours = $event" required>
+        </div>
+      </div>
+      <div class="campo">
+        <label for="state">Estado</label>
+        <select class="entrada" name="state" id="state" [(ngModel)]="materi.state" required>
+          <option [ngValue]="true">Activa</option>
+          <option [ngValue]="false">Inactiva</option>
         </select>
-        <div>
-            <div class="numeros-input">
-                <label for="">Grado</label>
-                <input id="grade" type="text" placeholder="Grado" class="numero" name="grade" [(ngModel)]="materi.grade" />
-            </div>
-            <div class="numeros-input">
-                <label for="">Creditos</label>
-                <input id="credits" type="text" placeholder="Numero de creditos"  class="numero" name="credits" [(ngModel)]="materi.credits" />
-            </div>
-            <div class="numeros-input">
-                <label for="">Horas a la semana</label>
-                <input id="Horas" type="text"  placeholder="Horas por semana" class="numero" name="hours" [(ngModel)]="materi.hours" />
-            </div>
-        </div>
-    
-        <button type="button" (click)="clickButton()">Agregar</button>
+        <span class="campo__ayuda">Solo las materias activas aparecen al armar un horario.</span>
+      </div>
+      <div class="dialogo__pie">
+        <button type="button" class="btn btn--linea" (click)="changeVisibility()">Cancelar</button>
+        <button type="submit" class="btn btn--primario" [disabled]="guardando">{{ guardando ? 'Guardando…' : i < 0 ? 'Registrar materia' : 'Guardar cambios' }}</button>
+      </div>
     </form>
+  </div>
 </div>

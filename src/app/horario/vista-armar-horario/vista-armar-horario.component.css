@@ -1,33 +1,12 @@
-.armar-horario-container {
-    width: 90vw;
-    display: flex;
-    align-items: start;
-    justify-content: space-between;
-    box-sizing: border-box;
-}
-
-.materias-seleccionador {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-
-.generar-horario-btn {
-    position: fixed;
-    bottom: 5vh;
-    right: 5vw;
-    background-color: var(--celeste);
-    color: var(--blanco);
-    font-size: 22px;
-    font-weight: 600;
-    height: 8vh;
-    width: 15vw;
-    border-radius: 20px;
-    border: 3px solid var(--azul);
-    transition: 0.2s;
-}
-
-.generar-horario-btn:hover {
-    filter: brightness(0.8);
-    transition: 0.2s;
+.mesa { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 20px; align-items: start; }
+.clases { position: sticky; top: 20px; display: grid; gap: 8px; }
+.avance { font-weight: 700; font-variant-numeric: tabular-nums; }
+.clave { display: flex; gap: 10px; margin-top: 8px; font-size: .9rem; line-height: 1.35; color: var(--tinta-2); }
+.clave i { flex: none; width: 22px; height: 22px; border: 1px solid var(--linea-fuerte); border-radius: 4px; background: repeating-linear-gradient(135deg, var(--trama) 0 5px, transparent 5px 10px); }
+@media (max-width: 1080px) {
+  .mesa { grid-template-columns: minmax(0, 1fr); }
+  /* Las clases quedan a la vista mientras se recorre la semana */
+  .clases { top: 0; z-index: 20; display: flex; gap: 8px; margin: 0 -16px; padding: 10px 16px; overflow-x: auto; background: var(--fondo); scroll-snap-type: x proximity; }
+  .clases app-card-complete { flex: 0 0 min(250px, 74vw); scroll-snap-align: center; display: grid; }
+  .clave { display: none; }
 }

@@ -1,4 +1,5 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { ColorMateriaService } from '../../shared/color-materia.service';
 import { Imateria } from '../interfaces/imateria';
 import { Iprofesor } from '../../profesores/interfaces/Iprofesor';
 import { Icurso } from '../interfaces/icurso';
@@ -37,12 +38,22 @@ export class CardCompleteComponent {
   @Output() cursoSelectedChange = new EventEmitter<Icurso>()
   @Input() isSelected: boolean = false
   @Input() curso!: Icurso
+  /** Horas ya colocadas en el tablero; null oculta el avance */
+  @Input() colocadas: number | null = null
 
+  @Input() agregada: boolean = false
+
+  constructor(public color: ColorMateriaService) {}
+
+
+  /** Una casilla por hora requerida */
+  get casillas(): number[] {
+    return Array.from({ length: Math.min(Number(this.curso.materia.hours) || 0, 20) }, (_, i) => i)
+  }
 
   seleccionar(): void {
     this.unselected.emit(false)
     this.curso.materia.state = true
     this.cursoSelectedChange.emit(this.curso)
-    console.log('curso: ', this.curso)
   }
 }

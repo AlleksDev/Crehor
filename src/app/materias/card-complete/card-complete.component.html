@@ -1,11 +1,19 @@
-<button [class.selected]= "isSelected" class="card-complete" (click)="seleccionar()">
-    <div class="left-side-card">   
-        <h3> {{curso.materia.name}} </h3>
-        <span> {{curso.materia.id}} </span>
-        <p> {{curso.materia.credits}} </p>
-        <p> {{curso.profr.name + " " +curso.profr.lastname}} </p> 
-
-        <p> {{curso.materia.hours}} </p>
-    </div>
-    <h4> {{curso.materia.grade}} </h4>
+<button type="button" class="opcion" [class.con-avance]="colocadas !== null" [class.elegida]="isSelected" [attr.aria-pressed]="isSelected" (click)="seleccionar()">
+  <i [class]="'muestra ' + color.clase(curso.materia.name)"></i>
+  <span class="opcion__t">
+    <strong>{{ curso.materia.name }}</strong>
+    <span *ngIf="colocadas === null">{{ curso.materia.grade }}° grado, {{ curso.materia.hours }} h a la semana</span>
+    <span *ngIf="colocadas !== null">{{ curso.profr.name }} {{ curso.profr.lastname }}</span>
+  </span>
+  <span class="opcion__e" *ngIf="agregada && colocadas === null">Agregada</span>
+  <ng-container *ngIf="colocadas !== null">
+    <span class="opcion__h" [class.completa]="colocadas === +curso.materia.hours" [class.excedida]="colocadas > +curso.materia.hours">
+      <app-icono *ngIf="colocadas === +curso.materia.hours" n="ok"></app-icono>
+      <app-icono *ngIf="colocadas > +curso.materia.hours" n="alerta"></app-icono>
+      {{ colocadas }} de {{ curso.materia.hours }} h
+    </span>
+    <span class="tramos" [class]="'tramos ' + color.clase(curso.materia.name)" aria-hidden="true">
+      <i *ngFor="let x of casillas; let k = index" [class.lleno]="k < colocadas"></i>
+    </span>
+  </ng-container>
 </button>

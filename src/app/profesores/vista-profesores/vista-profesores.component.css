@@ -1,12 +1,6 @@
-.btn-add-profesor {
-    width: 100%;
-    height: 70px;
-    background-color: var(--celeste);
-    color: var(--blanco);
-    font-size: 48px;
-    font-weight: 400;
-    border-radius: 20px;
-    border: solid 3px var(--azul);
-    transition: .2s;
-    margin-bottom: 10px;
-}
+.materias { display: grid; gap: 3px; }
+.materias { min-width: 0; }
+.materias > span { display: inline-flex; align-items: center; gap: 8px; line-height: 1.3; }
+.sin { color: var(--tinta-2); }
+.paginas { display: flex; align-items: center; justify-content: center; gap: 16px; font-variant-numeric: tabular-nums; }
+@container (max-width: 720px) { .materias { justify-items: end; text-align: right; } }

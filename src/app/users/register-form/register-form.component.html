@@ -1,0 +1,24 @@
+<h1>Crea tu cuenta</h1>
+<form class="formulario" (ngSubmit)="register()" novalidate>
+  <div class="campo">
+    <label for="reg-fullname">Nombre completo</label>
+    <input class="entrada" id="reg-fullname" type="text" name="fullName" autocomplete="name" [(ngModel)]="registerData.fullName" required>
+  </div>
+  <div class="campo">
+    <label for="reg-email">Correo electrónico</label>
+    <input class="entrada" id="reg-email" type="email" name="email" autocomplete="email" placeholder="nombre@escuela.mx" [(ngModel)]="registerData.email" required>
+  </div>
+  <div class="campo">
+    <label for="reg-password">Contraseña</label>
+    <input class="entrada" id="reg-password" type="password" name="password" autocomplete="new-password" [(ngModel)]="registerData.password" (ngModelChange)="checkPasswordMatch()" required aria-describedby="reg-password-ayuda">
+    <span class="campo__ayuda" id="reg-password-ayuda">Mínimo 6 caracteres</span>
+  </div>
+  <div class="campo">
+    <label for="reg-confirm">Repite la contraseña</label>
+    <input class="entrada" id="reg-confirm" type="password" name="confirmPassword" autocomplete="new-password" [(ngModel)]="registerData.confirmPassword" (ngModelChange)="checkPasswordMatch()" required
+      [attr.aria-invalid]="passwordMismatch ? 'true' : null" [attr.aria-describedby]="passwordMismatch ? 'reg-confirm-error' : null">
+    <span class="campo__error" id="reg-confirm-error" *ngIf="passwordMismatch" role="alert"><app-icono n="alerta"></app-icono>Las contraseñas no coinciden</span>
+  </div>
+  <button class="btn btn--primario" type="submit" [disabled]="isSubmitting || passwordMismatch">{{ isSubmitting ? 'Creando cuenta…' : 'Crear cuenta' }}</button>
+</form>
+<p class="cambio">¿Ya tienes cuenta? <button type="button" (click)="goToLogin()">Iniciar sesión</button></p>

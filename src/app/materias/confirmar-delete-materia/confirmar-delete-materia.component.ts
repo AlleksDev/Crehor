@@ -1,8 +1,7 @@
-import { ConfirmarDeleteComponent } from './../../profesores/confirmar-delete/confirmar-delete.component';
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { MateriaService } from '../materia.service';
-import { Iprofesor } from '../../profesores/interfaces/Iprofesor';
-import { Imateria } from '../interfaces/imateria';
+import { mensajeDeError } from '../../services/api';
+import { ToastService } from '../../services/toast.service';
 
 @Component({
   selector: 'app-confirmar-delete-materia',
@@ -13,32 +12,42 @@ import { Imateria } from '../interfaces/imateria';
 export class ConfirmarDeleteMateriaComponent {
   @Input() visible: boolean = true
   @Output() visibleChange = new EventEmitter<boolean>()
-  @Input() i:number = -1
+  @Input() i: number = -1
   @Output() iChange = new EventEmitter<number>()
   @Input() update: boolean = true
   @Output() updateChange = new EventEmitter<boolean>()
 
-  constructor(private matServ: MateriaService) {}
+  constructor(
+    private matServ: MateriaService,
+    private toastService: ToastService
+  ) {}
 
-  cancel():void {
+  cancel(): void {
     this.visibleChange.emit(!this.visible)
     this.iChange.emit(-1)
   }
 
+  borrando = false
+
+  /** Se cierra al tener respuesta; antes, la lista no se enteraría del cambio */
+  private cerrar(): void {
+    this.iChange.emit(-1);
+    this.visibleChange.emit(false);
+  }
+
   confirmDelete(): void {
-    this.matServ.delete(this.i).subscribe(
-      response => {
-        alert('Exito wiiii')
-        console.log(response);
+    this.borrando = true;
+    this.matServ.delete(this.i).subscribe({
+      next: (response) => {
+        this.toastService.showSuccess('Materia eliminada con éxito.');
+        this.updateChange.emit(true);
+        this.cerrar();
       },
-      error => {
-        alert('algo salió mal')
-        console.log('mal', error);
-        
+      error: (error) => {
+        this.toastService.showError(mensajeDeError(error, 'Ocurrió un error al intentar eliminar la materia.'));
+        this.cerrar();
+        console.error('Error al eliminar materia:', error);
       }
-    )
-    this.updateChange.emit(true)
-    this.iChange.emit(-1)
-    this.visibleChange.emit(!this.visible)
+    });
   }
 } 

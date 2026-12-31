@@ -1,9 +1,11 @@
+import { RouterModule } from '@angular/router';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { GrupoFormComponent } from './grupo-form/grupo-form.component';
 import { GrupoCardComponent } from './grupo-card/grupo-card.component';
 import { VistaPrincipalComponent } from './vista-principal/vista-principal.component';
+import { CompartidoModule } from '../shared/compartido.module';
 
 @NgModule({
   declarations: [
@@ -12,6 +14,8 @@ import { VistaPrincipalComponent } from './vista-principal/vista-principal.compo
     VistaPrincipalComponent
   ],
   imports: [
+    CompartidoModule,
+    RouterModule,
     CommonModule,
     FormsModule
   ],

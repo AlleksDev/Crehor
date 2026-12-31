@@ -1,0 +1,198 @@
+<a class="saltar" href="/#contenido">Saltar al contenido</a>
+
+<header class="barra">
+  <div class="ancho barra__in">
+    <a class="logo" routerLink="/" aria-label="Crehor, portada"><img src="crehor.svg" alt="" width="46" height="46" class="logo__claro"><img src="crehor-yellow.svg" alt="" width="26" height="29" class="logo__oscuro">Crehor</a>
+    <nav class="barra__nav" [class.abierto]="menuAbierto" id="menu" aria-label="Secciones">
+      @for (s of secciones; track s.ancla) { <a routerLink="/" [fragment]="s.ancla" (click)="menuAbierto = false">{{ s.texto }}</a> }
+      <a routerLink="/login" class="solo-movil">Iniciar sesión</a>
+    </nav>
+    <div class="barra__acc">
+      <app-boton-tema></app-boton-tema>
+      <a routerLink="/login" class="barra__sesion">Iniciar sesión</a>
+      <button type="button" class="boton" (click)="probar()">Prueba ahora</button>
+      <button type="button" class="barra__menu" (click)="menuAbierto = !menuAbierto" [attr.aria-expanded]="menuAbierto" aria-controls="menu" [attr.aria-label]="menuAbierto ? 'Cerrar menú' : 'Abrir menú'"><app-icono [n]="menuAbierto ? 'cerrar' : 'menu'"></app-icono></button>
+    </div>
+  </div>
+</header>
+
+<main id="contenido">
+  <section class="portada">
+    <div class="ancho portada__in" appRevela>
+      <div class="portada__txt">
+        <h1>@for (p of titulo; track $index; let i = $index) {<span class="palabra a-sube" [style.--d]="i * 55 + 'ms'">{{ p }}</span>{{ ' ' }}}</h1>
+        <p class="a-sube" style="--d: 380ms">Crehor reúne grupos, materias y docentes en un tablero semanal. Tú colocas las clases y él te avisa cuando alguien ya está ocupado a esa hora.</p>
+        <div class="portada__acc a-sube" style="--d: 460ms">
+          <button type="button" class="boton boton--grande" (click)="probar()">Prueba ahora <app-icono n="der"></app-icono></button>
+          <a routerLink="/" fragment="como-funciona" class="portada__enlace">Ver cómo funciona</a>
+        </div>
+        <p class="portada__nota a-sube" style="--d: 540ms">Sin registro. Abre con datos de ejemplo.</p>
+      </div>
+      <app-demo-tablero class="a-der" style="--d: 120ms"></app-demo-tablero>
+    </div>
+  </section>
+
+  <section class="problema" id="problema">
+    <div class="ancho">
+      <div class="problema__cab" appRevela>
+        <h2 class="a-sube">La misma maestra, a la misma hora, en dos salones</h2>
+        <p class="a-sube" style="--d: 90ms">Cuando cada grupo vive en su propia hoja de cálculo, nadie ve el choque hasta el primer día de clases.</p>
+      </div>
+      <div class="hojas" appRevela>
+        @for (h of hojas; track h.archivo) {
+          <figure class="excel" [class]="$first ? 'excel a-izq' : 'excel a-der'">
+            <figcaption>{{ h.archivo }}</figcaption>
+            <table>
+              <thead><tr><th scope="col"><span class="solo-lector">Hora</span></th><th scope="col">Lunes</th><th scope="col">Martes</th><th scope="col">Miércoles</th></tr></thead>
+              <tbody>
+                @for (f of h.filas; track $index; let i = $index) {
+                  <tr>@for (c of f; track $index; let j = $index) {
+                    @if (j === 0) { <th scope="row">{{ c }}</th> } @else { <td [class.choque]="esChoque(i, j)">{{ c }}</td> }
+                  }</tr>
+                }
+              </tbody>
+            </table>
+          </figure>
+        }
+        <p class="hojas__aviso a-sube" style="--d: 1050ms"><app-icono n="alerta"></app-icono><span>Lunes, 8:00. La maestra González aparece en 1°A y en 2°B. Ninguno de los dos archivos lo dice.</span></p>
+      </div>
+      <dl class="dolores" appRevela>
+        <div class="a-sube" style="--d: 0ms"><dt>Revisar es a ojo</dt><dd>Hay que comparar archivo contra archivo, hora por hora, cada vez que algo se mueve.</dd></div>
+        <div class="a-sube" style="--d: 90ms"><dt>Un cambio arrastra a los demás</dt><dd>Mover una sola clase obliga a revisar otra vez al docente en todos sus grupos.</dd></div>
+        <div class="a-sube" style="--d: 180ms"><dt>Nadie sabe cuál es la buena</dt><dd>Circulan varias versiones y cada quien llega con una distinta.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="pasos" id="como-funciona">
+    <div class="ancho">
+      <h2 class="a-sube" appRevela>De la lista de materias a la semana completa</h2>
+      <ol>
+        <li appRevela>
+          <div class="pasos__fig a-sube" aria-hidden="true">
+            <div class="union"><span><i class="muestra c0"></i>Matemáticas</span><app-icono n="vincular"></app-icono><span>María González</span></div>
+            <div class="union"><span><i class="muestra c1"></i>Historia</span><app-icono n="vincular"></app-icono><span>Carlos Ramírez</span></div>
+            <div class="union"><span><i class="muestra c2"></i>Biología</span><app-icono n="vincular"></app-icono><span>Ana Torres</span></div>
+          </div>
+          <h3>1. Une materia y docente</h3>
+          <p>Eliges el grupo y defines quién da cada clase. Crehor suma las horas que hay que colocar.</p>
+        </li>
+        <li appRevela>
+          <div class="pasos__fig a-sube" aria-hidden="true">
+            <div class="cuadro">
+              <i class="c0 alta"></i><i class="ray"></i><i class="c2"></i><i></i>
+              <i class="ray"></i><i class="c1"></i><i class="poner"></i>
+              <i class="c1"></i><i class="c0"></i><i></i><i class="c2"></i>
+            </div>
+          </div>
+          <h3>2. Colócalas en la semana</h3>
+          <p>Tocas una hora y la clase cae ahí. Las horas en que el docente está ocupado ya salen rayadas.</p>
+        </li>
+        <li appRevela>
+          <div class="pasos__fig a-sube" aria-hidden="true">
+            <div class="papel"><strong>Horario de 2°B</strong><app-mini-semana [bloques]="semanaGrupo" [horas]="6"></app-mini-semana></div>
+          </div>
+          <h3>3. Guárdalo e imprímelo</h3>
+          <p>El horario queda listo para consultarse en pantalla o salir en una hoja horizontal para el salón.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="ventajas" id="ventajas">
+    <div class="ancho ventajas__in">
+      <div class="ventajas__cab" appRevela>
+        <h2 class="a-sube">Lo que ganas al dejar las hojas sueltas</h2>
+        <button type="button" class="boton a-sube" style="--d: 90ms" (click)="probar()">Prueba ahora</button>
+      </div>
+      <ul>
+        <li appRevela>
+          <div class="a-sube"><h3>Ves el choque antes de cometerlo</h3><p>Al elegir una clase, el tablero marca las horas en que ese docente ya está con otro grupo.</p></div>
+          <div class="fig" aria-hidden="true"><span class="hueco-ray">Ocupado</span></div>
+        </li>
+        <li appRevela>
+          <div class="a-sube"><h3>Sabes cuántas horas faltan</h3><p>Cada materia lleva su propia cuenta, así ninguna se queda corta ni se pasa.</p></div>
+          <div class="fig" aria-hidden="true"><span class="cuenta"><b>4 de 6 h</b><span class="c1"><i class="l"></i><i class="l"></i><i class="l"></i><i class="l"></i><i></i><i></i></span></span></div>
+        </li>
+        <li appRevela>
+          <div class="a-sube"><h3>Una materia, un color</h3><p>Matemáticas se ve igual en el horario de 1°A, en el de 3°B y en las gráficas del panel.</p></div>
+          <div class="fig" aria-hidden="true"><span class="fichas"><i class="c0">Matemáticas</i><i class="c1">Historia</i><i class="c2">Biología</i></span></div>
+        </li>
+        <li appRevela>
+          <div class="a-sube"><h3>La carga de cada docente, a la vista</h3><p>El panel compara cuántas horas da cada quien y en qué momentos se concentra la escuela.</p></div>
+          <div class="fig" aria-hidden="true"><span class="cargas"><i class="c0" style="width: 92%"></i><i class="c1" style="width: 64%"></i><i class="c2" style="width: 41%"></i></span></div>
+        </li>
+        <li appRevela>
+          <div class="a-sube"><h3>Si el servidor falla, sigues trabajando</h3><p>Los cambios se guardan en tu navegador y la app te dice claramente que estás sin conexión.</p></div>
+          <div class="fig" aria-hidden="true"><span class="sinred"><app-icono n="sin-red"></app-icono>Guardado en este navegador</span></div>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="roles" id="para-quien">
+    <div class="ancho">
+      <h2 class="a-sube" appRevela>El mismo horario, visto por quien lo arma y por quien lo da</h2>
+      <div class="roles__in">
+        <article appRevela>
+          <div class="roles__sem a-sube"><app-mini-semana [bloques]="semanaGrupo" [horas]="6"></app-mini-semana></div>
+          <h3>Coordinación</h3>
+          <p>Administra grupos, materias y docentes. Arma la semana de cada grupo y ve en el panel cuáles siguen pendientes.</p>
+        </article>
+        <article appRevela>
+          <div class="roles__sem a-sube"><app-mini-semana [bloques]="semanaDocente" [horas]="6"></app-mini-semana></div>
+          <h3>Docentes</h3>
+          <p>Entran con su cuenta y encuentran su propia semana, con las clases de todos sus grupos juntas y lista para imprimir.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="preguntas" id="preguntas">
+    <div class="ancho preguntas__in" appRevela>
+      <h2 class="a-sube">Preguntas frecuentes</h2>
+      <div>
+        @for (q of preguntas; track q.p) {
+          <details class="a-sube" [style.--d]="$index * 70 + 'ms'" [open]="$first"><summary>{{ q.p }}<app-icono n="abajo"></app-icono></summary><p>{{ q.r }}</p></details>
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="cierre">
+    <div class="ancho cierre__in" appRevela>
+      <h2 class="a-izq">Arma tu primer horario hoy</h2>
+      <p class="a-izq" style="--d: 80ms">La demo ya trae grupos listos y otros pendientes para que los armes tú.</p>
+      <button type="button" class="boton boton--grande a-der" style="--d: 160ms" (click)="probar()">Prueba ahora <app-icono n="der"></app-icono></button>
+    </div>
+  </section>
+</main>
+
+<footer class="pie">
+  <div class="ancho">
+    <div class="pie__in" appRevela>
+      <div class="pie__marca a-sube">
+        <p class="logo"><img src="crehor-yellow.svg" alt="" width="36" height="40">Crehor</p>
+        <p>Tablero para armar horarios escolares sin choques de docentes.</p>
+      </div>
+      <nav aria-label="Conoce Crehor" class="a-sube" style="--d: 70ms">
+        <h2>Conoce</h2>
+        @for (s of secciones; track s.ancla) { <a routerLink="/" [fragment]="s.ancla">{{ s.texto }}</a> }
+      </nav>
+      <nav aria-label="Acceso" class="a-sube" style="--d: 140ms">
+        <h2>Entra</h2>
+        <button type="button" (click)="probar()">Prueba ahora</button>
+        <a routerLink="/login">Iniciar sesión</a>
+        <a routerLink="/register">Crear cuenta</a>
+      </nav>
+      <div class="pie__tema a-sube" style="--d: 210ms">
+        <h2>Apariencia</h2>
+        <app-boton-tema [conTexto]="true"></app-boton-tema>
+      </div>
+    </div>
+    <div class="pie__fin">
+      <p>© {{ anio }} Crehor</p>
+      <p>Lo que cambias en la demo se queda en tu navegador.</p>
+    </div>
+  </div>
+</footer>

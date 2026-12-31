@@ -1,3 +1,4 @@
+import { RouterModule } from '@angular/router';
 import { NgModule } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
@@ -7,6 +8,7 @@ import { MateriaFormComponent } from './materia-form/materia-form.component';
 import { VistaVisualizarMateriasComponent } from './vista-visualizar-materias/vista-visualizar-materias.component';
 import { ConfirmarDeleteMateriaComponent } from './confirmar-delete-materia/confirmar-delete-materia.component';
 import { VistaMateriasComponent } from './vista-materias/vista-materias.component';
+import { CompartidoModule } from '../shared/compartido.module';
 
 @NgModule({
   declarations: [
@@ -18,6 +20,8 @@ import { VistaMateriasComponent } from './vista-materias/vista-materias.componen
     VistaMateriasComponent
   ],
   imports: [
+    CompartidoModule,
+    RouterModule,
     CommonModule,
     FormsModule
   ],

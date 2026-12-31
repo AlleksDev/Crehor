@@ -25,7 +25,7 @@ export class HeaderComponent {
     console.log('movirndo', this.teacherId==='16');
     
     if(this.teacherId === '16'){
-      this.router.navigate(['/'])
+      this.router.navigate(['/panel'])
     }else{
       this.router.navigate(['/home-teacher', this.teacherId])
     }

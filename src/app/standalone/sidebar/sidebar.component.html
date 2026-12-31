@@ -1,0 +1,31 @@
+<header class="riel">
+  <a class="riel__marca" [routerLink]="navItems[0].route" aria-label="Crehor, ir al inicio">
+    <img src="crehor-yellow.svg" alt="" width="27" height="30">
+    <span>Crehor</span>
+  </a>
+
+  <nav class="riel__nav" aria-label="Principal">
+    <a *ngFor="let item of navItems" [routerLink]="item.route" routerLinkActive="activo" ariaCurrentWhenActive="page">
+      <app-icono [n]="item.icon"></app-icono>
+      <span>{{ item.label }}</span>
+    </a>
+  </nav>
+
+  <div class="riel__pie">
+    <p class="riel__estado" *ngIf="offline.isOffline$ | async; else conectado">
+      <app-icono n="sin-red"></app-icono>
+      <span><strong>{{ userService.esDemo ? 'Demo' : 'Sin servidor' }}</strong> Los cambios se guardan en este navegador.</span>
+    </p>
+    <ng-template #conectado>
+      <p class="riel__estado"><app-icono n="red"></app-icono><span>Conectado al servidor</span></p>
+    </ng-template>
+
+    <div class="riel__botones">
+      <app-boton-tema></app-boton-tema>
+      <button type="button" class="riel__salir" (click)="logout()">
+        <app-icono n="salir"></app-icono>
+        <span>{{ userService.esDemo ? 'Salir' : 'Cerrar' }}<span class="riel__mas"> {{ userService.esDemo ? 'de la demo' : 'sesión' }}</span></span>
+      </button>
+    </div>
+  </div>
+</header>

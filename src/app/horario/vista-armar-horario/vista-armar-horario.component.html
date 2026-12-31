@@ -1,14 +1,30 @@
-<section class="armar-horario-container">
-    <div class="materias-seleccionador">
-        <app-card-complete *ngFor="let curso of cursos"
-            [curso]="curso"
-            [(cursoSelected)]="cursSelected"
-            [isSelected] = "curso === cursSelected"
-        ></app-card-complete>
+<div class="pagina">
+  <div class="cabecera">
+    <div>
+      <a class="volver" routerLink="/addmat"><app-icono n="izq"></app-icono>Cambiar clases</a>
+      <h1>{{ grupoSelected.id ? 'Semana de ' + grupoSelected.grade + '°' + grupoSelected.group : 'Armar horario' }}</h1>
+      <p class="cabecera__nota">Paso 2 de 2. Elige una clase y toca las horas donde va. Toca una ficha para quitarla.</p>
     </div>
-    <app-pantilla-dias-horario [cursoCandidato]="cursSelected" (updateSchedule)="onScheduleUpdate($event)"
-    ></app-pantilla-dias-horario>
-    <button class="generar-horario-btn" (click)="generate()"  >
-        Generar
-    </button>
-</section>
+    <div class="cabecera__acciones" *ngIf="cursos.length">
+      <span class="avance" role="status">{{ schedule.length }} de {{ horasNecesarias }} h colocadas</span>
+      <button type="button" class="btn btn--primario" (click)="generate()" [disabled]="schedule.length === 0"><app-icono n="guardar"></app-icono>Guardar horario</button>
+    </div>
+  </div>
+
+  <div class="vacio" *ngIf="!cursos.length">
+    <h2>Primero elige las clases</h2>
+    <p>Este tablero necesita al menos una materia con su docente.</p>
+    <a class="btn btn--primario" routerLink="/addmat">Elegir clases</a>
+  </div>
+
+  <div class="mesa" *ngIf="cursos.length">
+    <section class="clases" aria-label="Clases por colocar">
+      <app-card-complete *ngFor="let curso of cursos"
+        [curso]="curso" [(cursoSelected)]="cursSelected"
+        [colocadas]="horasColocadas(curso)"
+        [isSelected]="curso.materia.id === cursSelected.materia.id"></app-card-complete>
+      <p class="clave"><i></i> El docente elegido ya da clase en otro grupo a esa hora.</p>
+    </section>
+    <app-pantilla-dias-horario [cursoCandidato]="cursSelected" (updateSchedule)="onScheduleUpdate($event)"></app-pantilla-dias-horario>
+  </div>
+</div>

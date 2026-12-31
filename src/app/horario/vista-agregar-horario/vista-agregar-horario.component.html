@@ -1,32 +1,62 @@
-<section class="agregar-horario">
-    <div *ngIf="gruposVisibles" class="container-opciones-grupos">
-        <app-grupo-card *ngFor="let grupo of grupos"
-            [grado] = "grupo.grade" [grupo]="grupo.group" >
-        </app-grupo-card>
+<div class="pagina">
+  <div class="cabecera">
+    <div>
+      <a class="volver" routerLink="/horarios"><app-icono n="izq"></app-icono>Horarios</a>
+      <h1>{{ grupoSelected.id ? 'Clases de ' + grupoSelected.grade + '°' + grupoSelected.group : 'Clases del grupo' }}</h1>
+      <p class="cabecera__nota">Paso 1 de 2. Une cada materia con quien la va a dar. Después las colocas en la semana.</p>
     </div>
-    <div class="materias-seleccionador">
-        <app-card-complete *ngFor="let mat of materias" 
-            [curso]="{
-                materia: mat,
-                profr: profSelected,
-                grupo: grupoSelected
-            }"
-            [(cursoSelected)]="cursoSelected"
-            [isSelected] = "mat === cursoSelected.materia"
-        ></app-card-complete>
-    </div>
-    <div class="container-right-elements">
-        <div class="profesores-seleccionador">
-            <app-profesor-line-selector 
-                *ngFor="let prof of profesores"
-                [prof]="prof"
-                [(cursoSelected)]="cursoSelected"
-                [isSelected]="prof===cursoSelected.profr"> 
-            </app-profesor-line-selector>
-            <div class="botones-cursos">
-                <button class="btn-add-curso" (click)="addCurso()"> Agregar curso</button>
-                <button class="btn-next" (click)="goNext()"> Siguiente</button>
-            </div>
-        </div>
-    </div>
-</section>
+  </div>
+
+  <div class="mesa">
+    <section class="panel lista" aria-labelledby="t-mat">
+      <h2 id="t-mat">Materia</h2>
+      <app-esqueleto class="lista__espera" *ngIf="isLoading" tipo="lista" mensaje="Cargando materias"></app-esqueleto>
+      <div class="lista__scroll" appEntrada *ngIf="!isLoading">
+        <app-card-complete *ngFor="let mat of materias"
+          [curso]="{ materia: mat, profr: cursoSelected.profr, grupo: grupoSelected }"
+          [(cursoSelected)]="cursoSelected"
+          [agregada]="yaAgregada(mat.id)"
+          [isSelected]="mat.id === cursoSelected.materia.id"></app-card-complete>
+        <p class="nota" *ngIf="!materias.length">No hay materias activas. <a routerLink="/materias">Registra una</a>.</p>
+      </div>
+    </section>
+
+    <section class="panel lista" aria-labelledby="t-prof">
+      <h2 id="t-prof">Docente</h2>
+      <app-esqueleto class="lista__espera" *ngIf="isLoading" tipo="lista" mensaje="Cargando docentes"></app-esqueleto>
+      <div class="lista__scroll" appEntrada *ngIf="!isLoading">
+        <app-profesor-line-selector *ngFor="let prof of profesores"
+          [prof]="prof" [especialidad]="nombreEspecialidad(prof.specialism)"
+          [(cursoSelected)]="cursoSelected"
+          [isSelected]="prof.id === cursoSelected.profr.id"></app-profesor-line-selector>
+        <p class="nota" *ngIf="!profesores.length">No hay docentes. <a routerLink="/profs">Registra uno</a>.</p>
+      </div>
+    </section>
+
+    <section class="panel resumen" aria-labelledby="t-res">
+      <h2 id="t-res">Clases de este grupo</h2>
+
+      <div class="nueva">
+        <p [class.falta]="!cursoSelected.materia.id">{{ cursoSelected.materia.id ? cursoSelected.materia.name : 'Elige una materia' }}</p>
+        <p [class.falta]="!cursoSelected.profr.id">{{ cursoSelected.profr.id ? cursoSelected.profr.name + ' ' + cursoSelected.profr.lastname : 'Elige un docente' }}</p>
+        <button type="button" class="btn btn--linea" (click)="addCurso()" [disabled]="!cursoSelected.materia.id || !cursoSelected.profr.id">
+          <app-icono n="mas"></app-icono>Agregar clase
+        </button>
+      </div>
+
+      <ul class="clases" *ngIf="cursos.length">
+        <li *ngFor="let curso of cursos; let i = index">
+          <i [class]="'muestra ' + color.clase(curso.materia.name)"></i>
+          <span><strong>{{ curso.materia.name }}</strong>{{ curso.profr.name }} {{ curso.profr.lastname }}, {{ curso.materia.hours }} h</span>
+          <button type="button" class="btn-icono btn-icono--peligro" (click)="deleteCurso(i)" [attr.aria-label]="'Quitar ' + curso.materia.name"><app-icono n="borrar"></app-icono></button>
+        </li>
+      </ul>
+      <p class="nota" *ngIf="!cursos.length">Aún no agregas clases.</p>
+
+      <div class="resumen__pie">
+        <p *ngIf="cursos.length"><strong>{{ totalCursosHours }} h</strong> a la semana por colocar</p>
+        <button type="button" class="btn btn--primario" (click)="goNext()" [disabled]="cursos.length === 0">Colocar en la semana <app-icono n="der"></app-icono></button>
+      </div>
+    </section>
+  </div>
+</div>

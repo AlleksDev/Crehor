@@ -1,17 +1,24 @@
-<table class="plantilla-dias">
-    <tr>
-        <th class="celda-hora" ></th>
-        <th class="dia" *ngFor="let dia of dias">
-            {{dia}}
-        </th>
-    </tr>
-    <tr>
-        <tr *ngFor="let row of horario; let hour = index">
-            <td class="celda-hora"> 
-                {{hour+7}}:00 - {{hour+8}}:00
-            </td>
-            <td *ngFor="let cell of row; let day = index">
-              {{ cell ? cell.subject : '' }}
-            </td>
-          </tr>
-</table>
+<div class="pagina">
+  <div class="cabecera">
+    <div>
+      <a class="volver" routerLink="/horarios"><app-icono n="izq"></app-icono>Horarios</a>
+      <h1>{{ grupoSelected.id ? 'Horario de ' + grupoSelected.grade + '°' + grupoSelected.group : 'Horario del grupo' }}</h1>
+      <p class="cabecera__nota" *ngIf="horarioGroup.length">{{ horarioGroup.length }} horas de clase a la semana.</p>
+    </div>
+    <div class="cabecera__acciones" *ngIf="!isLoading && horarioGroup.length > 0">
+      <button type="button" class="btn btn--linea" (click)="modificar()"><app-icono n="editar"></app-icono>Modificar</button>
+      <button type="button" class="btn btn--primario" (click)="printSchedule()"><app-icono n="imprimir"></app-icono>Imprimir</button>
+    </div>
+  </div>
+
+  <app-esqueleto *ngIf="isLoading" tipo="tablero" mensaje="Cargando horario"></app-esqueleto>
+
+  <div class="vacio" *ngIf="!isLoading && horarioGroup.length === 0">
+    <h2>Este grupo todavía no tiene horario</h2>
+    <p>Elige sus materias y docentes, y después colócalos en la semana.</p>
+    <button type="button" class="btn btn--primario" *ngIf="grupoSelected.id" (click)="modificar()"><app-icono n="mas"></app-icono>Armar horario</button>
+  </div>
+
+  <app-tablero *ngIf="!isLoading && horarioGroup.length > 0" [celdas]="horario" [recortar]="true" [entrada]="true"
+    [descripcion]="'Horario semanal de ' + grupoSelected.grade + '°' + grupoSelected.group"></app-tablero>
+</div>

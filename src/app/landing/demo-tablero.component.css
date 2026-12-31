@@ -1,0 +1,28 @@
+:host { display: block; min-width: 0; }
+.demo { padding: 18px; border-radius: 16px; background: var(--panel); color: var(--tinta); box-shadow: var(--sombra); --alto-hora: 60px; --espera: .5s; }
+.demo__cab { display: flex; align-items: baseline; gap: 14px; }
+.demo__grupo { font: 800 1.9rem/1 var(--titulos); }
+.demo__ej { color: var(--tinta-2); font-size: .95rem; }
+.demo__clases { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 14px 0; }
+.demo__clases button { display: flex; align-items: center; gap: 9px; min-height: 52px; padding: 6px 10px; border: 1.5px solid var(--linea); border-radius: var(--r-control); background: var(--panel); text-align: left; line-height: 1.2; cursor: pointer; transition: border-color .15s ease, background-color .15s ease, scale .16s var(--ease-out); }
+.demo__clases button:active { scale: .98; }
+@media (hover: hover) { .demo__clases button:hover { border-color: var(--linea-fuerte); } }
+.demo__clases button[aria-pressed='true'] { border-color: var(--sol); outline: 1.5px solid var(--sol); background: var(--aviso-suave); }
+.demo__clases button:focus-visible { outline: 3px solid var(--foco); }
+.demo__clases small { display: block; font-size: .85rem; color: var(--tinta-2); font-variant-numeric: tabular-nums; }
+.demo__msj { display: flex; gap: 10px; align-items: flex-start; min-height: 46px; margin-top: 12px; padding: 10px 12px; border-radius: var(--r-control); background: var(--hueco); font-size: .95rem; line-height: 1.4; transition: background-color .2s ease, color .2s ease; }
+.demo__msj app-icono { margin-top: 1px; }
+.demo__msj.choque { background: var(--mal-suave); color: var(--mal); font-weight: 600; }
+
+@media (max-width: 560px) {
+  .demo { padding: 14px; --alto-hora: 54px; }
+  .demo__cab { flex-wrap: wrap; gap: 4px 12px; }
+  .demo__clases { gap: 6px; }
+  .demo__clases button { flex-direction: column; align-items: flex-start; gap: 5px; padding: 8px; }
+  .demo__clases strong { font-size: .92rem; }
+}
+@media (max-width: 380px) {
+  .demo__clases { grid-template-columns: minmax(0, 1fr); }
+  .demo__clases button { flex-direction: row; align-items: center; min-height: 44px; }
+  .demo__clases span { display: flex; flex: 1; justify-content: space-between; align-items: baseline; gap: 8px; }
+}
