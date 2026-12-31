@@ -4,6 +4,8 @@ import { IHorarioShow } from '../interfaces/i-horario-show';
 import { Iprofesor } from '../../profesores/interfaces/Iprofesor';
 import { HorarioService } from '../services/horario.service';
 import { ProfesorService } from '../../profesores/services/profesor.service';
+import { MateriaService } from '../../materias/materia.service';
+import { Ficha } from '../../shared/tablero.component';
 import { ToastService } from '../../services/toast.service';
 
 @Component({
@@ -13,14 +15,7 @@ import { ToastService } from '../../services/toast.service';
 })
 export class HorarioVisibleComponent implements OnInit {
   horarioGroup: IHorarioShow[] = []
-  horario: IHorarioShow[][] = Array.from({ length: 10 }, () => Array(5).fill(null));
-  dias: string[] = [
-    "Lunes",
-    "Martes",
-    "Miércoles",
-    "Jueves",
-    "Viernes"
-  ]
+  horario: (Ficha | null)[][] = Array.from({ length: 10 }, () => Array(5).fill(null));
   profSelected: Iprofesor = {
     id: 0,
     name: '',
@@ -35,13 +30,15 @@ export class HorarioVisibleComponent implements OnInit {
     private horServ: HorarioService,
     private prfServ: ProfesorService,
     private toastService: ToastService,
-    private route: ActivatedRoute
+    private route: ActivatedRoute,
+    private matServ: MateriaService
   ){}
 
   ngOnInit(): void {
     const id: string = this.route.snapshot.paramMap.get('id') || ''
     
     if (id) {
+      this.matServ.getAll().subscribe(); // fija los colores del catálogo
       // 1. Fetch teacher details
       this.prfServ.getAll().subscribe({
         next: (profesores) => {
@@ -65,11 +62,9 @@ export class HorarioVisibleComponent implements OnInit {
           this.horario = Array.from({ length: 10 }, () => Array(5).fill(null));
           this.horarioGroup.forEach(sch => {
             if (sch.hour >= 1 && sch.hour <= 10 && sch.day >= 1 && sch.day <= 5) {
-              this.horario[sch.hour - 1][sch.day - 1] = sch;
+              this.horario[sch.hour - 1][sch.day - 1] = { materia: sch.subject };
             }
           });
-          
-          this.toastService.showSuccess('Horario del docente cargado correctamente.');
         },
         error: (error) => {
           this.isLoading = false;
@@ -82,36 +77,5 @@ export class HorarioVisibleComponent implements OnInit {
 
   printSchedule(): void {
     window.print();
-  }
-
-  // Dynamic Pastel HSL Generators
-  getSubjectColor(subjectName: string): string {
-    if (!subjectName) return 'transparent';
-    let hash = 0;
-    for (let i = 0; i < subjectName.length; i++) {
-      hash = subjectName.charCodeAt(i) + ((hash << 5) - hash);
-    }
-    const hue = Math.abs(hash % 360);
-    return `hsl(${hue}, 80%, 93%)`;
-  }
-
-  getSubjectBorderColor(subjectName: string): string {
-    if (!subjectName) return 'transparent';
-    let hash = 0;
-    for (let i = 0; i < subjectName.length; i++) {
-      hash = subjectName.charCodeAt(i) + ((hash << 5) - hash);
-    }
-    const hue = Math.abs(hash % 360);
-    return `hsl(${hue}, 60%, 55%)`;
-  }
-
-  getSubjectTextColor(subjectName: string): string {
-    if (!subjectName) return 'inherit';
-    let hash = 0;
-    for (let i = 0; i < subjectName.length; i++) {
-      hash = subjectName.charCodeAt(i) + ((hash << 5) - hash);
-    }
-    const hue = Math.abs(hash % 360);
-    return `hsl(${hue}, 75%, 26%)`;
   }
 }

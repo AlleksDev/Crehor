@@ -1,63 +1,30 @@
-<div class="armar-horario-wrapper">
-  <!-- Cabecera Premium -->
-  <div class="designer-header">
-    <div class="header-info">
-      <div class="group-badge" *ngIf="grupoSelected.id">
-        <i class="fa-solid fa-users"></i> Grupo {{ grupoSelected.grade }}°{{ grupoSelected.group }}
-      </div>
-      <h2>Distribución del Calendario Escolar</h2>
-      <p>Selecciona un curso de la columna izquierda y haz clic en las celdas correspondientes de la cuadrícula para programar sus horas.</p>
+<div class="pagina">
+  <div class="cabecera">
+    <div>
+      <a class="volver" routerLink="/addmat"><app-icono n="izq"></app-icono>Cambiar clases</a>
+      <h1>{{ grupoSelected.id ? 'Semana de ' + grupoSelected.grade + '°' + grupoSelected.group : 'Armar horario' }}</h1>
+      <p class="cabecera__nota">Paso 2 de 2. Elige una clase y toca las horas donde va. Toca una ficha para quitarla.</p>
     </div>
-    <div class="header-actions">
-      <button class="btn-back btn-outline" routerLink="/addmat">
-        <i class="fa-solid fa-arrow-left"></i> Cambiar Vinculaciones
-      </button>
-      <button class="btn-primary btn-save-schedule" (click)="generate()" [disabled]="schedule.length === 0">
-        <i class="fa-solid fa-circle-check"></i> Guardar Horario
-      </button>
+    <div class="cabecera__acciones" *ngIf="cursos.length">
+      <span class="avance" role="status">{{ schedule.length }} de {{ horasNecesarias }} h colocadas</span>
+      <button type="button" class="btn btn--primario" (click)="generate()" [disabled]="schedule.length === 0"><app-icono n="guardar"></app-icono>Guardar horario</button>
     </div>
   </div>
 
-  <div class="designer-layout">
-    <!-- Panel Izquierdo: Cursos a Asignar -->
-    <div class="designer-sidebar">
-      <div class="sidebar-title">
-        <i class="fa-solid fa-list-check"></i>
-        <span>1. Selecciona el Curso</span>
-      </div>
-      <p class="sidebar-help">Selecciona un curso activo para pintar celdas en la cuadrícula de horas.</p>
-      
-      <div class="courses-selector-list">
-        <app-card-complete 
-          *ngFor="let curso of cursos"
-          [curso]="curso"
-          [(cursoSelected)]="cursSelected"
-          [isSelected]="curso.materia.id === cursSelected.materia.id"
-        ></app-card-complete>
-      </div>
+  <div class="vacio" *ngIf="!cursos.length">
+    <h2>Primero elige las clases</h2>
+    <p>Este tablero necesita al menos una materia con su docente.</p>
+    <a class="btn btn--primario" routerLink="/addmat">Elegir clases</a>
+  </div>
 
-      <div class="designer-tips-card">
-        <h5>💡 Consejos de Generación:</h5>
-        <ul>
-          <li>Haz clic sobre una celda asignada en la cuadrícula para <strong>eliminarla</strong> o liberarla.</li>
-          <li>Cada bloque representa 1 hora de clase.</li>
-          <li>Asegúrate de cubrir todas las horas semanales requeridas por materia.</li>
-        </ul>
-      </div>
-    </div>
-
-    <!-- Panel Central/Derecho: La Cuadrícula Interactiva -->
-    <div class="designer-main-panel">
-      <div class="calendar-title">
-        <i class="fa-solid fa-calendar-days"></i>
-        <span>2. Grilla de Planificación Escolar</span>
-      </div>
-      <div class="calendar-container">
-        <app-pantilla-dias-horario 
-          [cursoCandidato]="cursSelected" 
-          (updateSchedule)="onScheduleUpdate($event)">
-        </app-pantilla-dias-horario>
-      </div>
-    </div>
+  <div class="mesa" *ngIf="cursos.length">
+    <section class="clases" aria-label="Clases por colocar">
+      <app-card-complete *ngFor="let curso of cursos"
+        [curso]="curso" [(cursoSelected)]="cursSelected"
+        [colocadas]="horasColocadas(curso)"
+        [isSelected]="curso.materia.id === cursSelected.materia.id"></app-card-complete>
+      <p class="clave"><i></i> El docente elegido ya da clase en otro grupo a esa hora.</p>
+    </section>
+    <app-pantilla-dias-horario [cursoCandidato]="cursSelected" (updateSchedule)="onScheduleUpdate($event)"></app-pantilla-dias-horario>
   </div>
 </div>

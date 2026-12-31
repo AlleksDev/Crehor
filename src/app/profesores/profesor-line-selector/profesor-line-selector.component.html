@@ -1,12 +1,7 @@
-<button [class.selected]="isSelected" class="prof-selector-line" (click)="seleccionar()">
-  <div class="prof-selector-info">
-    <div class="prof-selector-avatar">{{ prof.name[0] }}{{ prof.lastname[0] }}</div>
-    <div class="prof-selector-details">
-      <h4 class="prof-selector-name">{{ prof.name }} {{ prof.lastname }}</h4>
-      <span class="prof-selector-subtitle">{{ prof.degree || 'Docente' }} • Especialidad ID: {{ prof.specialism }}</span>
-    </div>
-  </div>
-  <div class="prof-selector-checkbox">
-    <i class="fa-solid fa-check"></i>
-  </div>
+<button type="button" class="opcion" [class.elegida]="isSelected" [attr.aria-pressed]="isSelected" (click)="seleccionar()">
+  <span class="opcion__t">
+    <strong>{{ prof.name }} {{ prof.lastname }}</strong>
+    {{ especialidad || prof.degree }}
+  </span>
+  <app-icono n="ok" *ngIf="isSelected"></app-icono>
 </button>

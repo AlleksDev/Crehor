@@ -1,143 +1,60 @@
-<div class="horario-container-premium">
-  <!-- Cabecera Premium -->
-  <div class="horario-header">
-    <div class="header-info">
-      <div class="group-badge">
-        <i class="fa-solid fa-users"></i> Grupo {{ grupoSelected.grade }}°{{ grupoSelected.group }}
-      </div>
-      <h2>Configurar Cursos del Grupo</h2>
-      <p>Asocia las asignaturas correspondientes con los profesores autorizados antes de diseñar el horario.</p>
-    </div>
-    <div class="header-actions">
-      <button class="btn-back btn-outline" routerLink="/grupos">
-        <i class="fa-solid fa-arrow-left"></i> Volver a Grupos
-      </button>
+<div class="pagina">
+  <div class="cabecera">
+    <div>
+      <a class="volver" routerLink="/horarios"><app-icono n="izq"></app-icono>Horarios</a>
+      <h1>{{ grupoSelected.id ? 'Clases de ' + grupoSelected.grade + '°' + grupoSelected.group : 'Clases del grupo' }}</h1>
+      <p class="cabecera__nota">Paso 1 de 2. Une cada materia con quien la va a dar. Después las colocas en la semana.</p>
     </div>
   </div>
 
-  <div class="workspace-grid">
-    <!-- Columna 1: Selección de Materias -->
-    <div class="workspace-col panel-materias">
-      <div class="col-header">
-        <div class="step-badge">1</div>
-        <h3>Materias Disponibles</h3>
+  <div class="mesa">
+    <section class="panel lista" aria-labelledby="t-mat">
+      <h2 id="t-mat">Materia</h2>
+      <div class="lista__scroll">
+        <app-card-complete *ngFor="let mat of materias"
+          [curso]="{ materia: mat, profr: cursoSelected.profr, grupo: grupoSelected }"
+          [(cursoSelected)]="cursoSelected"
+          [agregada]="yaAgregada(mat.id)"
+          [isSelected]="mat.id === cursoSelected.materia.id"></app-card-complete>
+        <p class="nota" *ngIf="!materias.length">No hay materias activas. <a routerLink="/materias">Registra una</a>.</p>
       </div>
-      <div class="col-scroll">
-        <div class="list-container">
-          <app-card-complete 
-            *ngFor="let mat of materias" 
-            [curso]="{
-              materia: mat,
-              profr: profSelected,
-              grupo: grupoSelected
-            }"
-            [(cursoSelected)]="cursoSelected"
-            [isSelected]="mat.id === cursoSelected.materia.id"
-          ></app-card-complete>
-        </div>
+    </section>
+
+    <section class="panel lista" aria-labelledby="t-prof">
+      <h2 id="t-prof">Docente</h2>
+      <div class="lista__scroll">
+        <app-profesor-line-selector *ngFor="let prof of profesores"
+          [prof]="prof" [especialidad]="nombreEspecialidad(prof.specialism)"
+          [(cursoSelected)]="cursoSelected"
+          [isSelected]="prof.id === cursoSelected.profr.id"></app-profesor-line-selector>
+        <p class="nota" *ngIf="!profesores.length">No hay docentes. <a routerLink="/profs">Registra uno</a>.</p>
       </div>
-    </div>
+    </section>
 
-    <!-- Columna 2: Selección de Profesores -->
-    <div class="workspace-col panel-profesores">
-      <div class="col-header">
-        <div class="step-badge">2</div>
-        <h3>Docentes Disponibles</h3>
+    <section class="panel resumen" aria-labelledby="t-res">
+      <h2 id="t-res">Clases de este grupo</h2>
+
+      <div class="nueva">
+        <p [class.falta]="!cursoSelected.materia.id">{{ cursoSelected.materia.id ? cursoSelected.materia.name : 'Elige una materia' }}</p>
+        <p [class.falta]="!cursoSelected.profr.id">{{ cursoSelected.profr.id ? cursoSelected.profr.name + ' ' + cursoSelected.profr.lastname : 'Elige un docente' }}</p>
+        <button type="button" class="btn btn--linea" (click)="addCurso()" [disabled]="!cursoSelected.materia.id || !cursoSelected.profr.id">
+          <app-icono n="mas"></app-icono>Agregar clase
+        </button>
       </div>
-      <div class="col-scroll">
-        <div class="list-container">
-          <app-profesor-line-selector 
-            *ngFor="let prof of profesores"
-            [prof]="prof"
-            [(cursoSelected)]="cursoSelected"
-            [isSelected]="prof.id === cursoSelected.profr.id"
-          ></app-profesor-line-selector>
-        </div>
+
+      <ul class="clases" *ngIf="cursos.length">
+        <li *ngFor="let curso of cursos; let i = index">
+          <i [class]="'muestra ' + color.clase(curso.materia.name)"></i>
+          <span><strong>{{ curso.materia.name }}</strong>{{ curso.profr.name }} {{ curso.profr.lastname }}, {{ curso.materia.hours }} h</span>
+          <button type="button" class="btn-icono btn-icono--peligro" (click)="deleteCurso(i)" [attr.aria-label]="'Quitar ' + curso.materia.name"><app-icono n="borrar"></app-icono></button>
+        </li>
+      </ul>
+      <p class="nota" *ngIf="!cursos.length">Aún no agregas clases.</p>
+
+      <div class="resumen__pie">
+        <p *ngIf="cursos.length"><strong>{{ totalCursosHours }} h</strong> a la semana por colocar</p>
+        <button type="button" class="btn btn--primario" (click)="goNext()" [disabled]="cursos.length === 0">Colocar en la semana <app-icono n="der"></app-icono></button>
       </div>
-    </div>
-
-    <!-- Columna 3: Asignaciones y Control -->
-    <div class="workspace-col panel-resumen">
-      <div class="col-header">
-        <div class="step-badge">3</div>
-        <h3>Resumen y Acciones</h3>
-      </div>
-      
-      <div class="resumen-content">
-        <!-- Tarjeta de Selección Actual / Creador de Vinculo -->
-        <div class="builder-preview-card" [class.ready]="cursoSelected.materia.id && cursoSelected.profr.id">
-          <h4 class="preview-title">Nueva Vinculación</h4>
-          
-          <div class="preview-items">
-            <!-- Materia Seleccionada -->
-            <div class="preview-item">
-              <span class="preview-label">Materia:</span>
-              <div class="preview-value" *ngIf="cursoSelected.materia.id">
-                <i class="fa-solid fa-book"></i>
-                <div class="val-text">
-                  <strong>{{ cursoSelected.materia.name }}</strong>
-                  <span>{{ cursoSelected.materia.hours }} hrs • {{ cursoSelected.materia.credits }} créditos</span>
-                </div>
-              </div>
-              <div class="preview-placeholder" *ngIf="!cursoSelected.materia.id">
-                <i class="fa-solid fa-minus"></i> Ninguna materia seleccionada
-              </div>
-            </div>
-
-            <!-- Docente Seleccionado -->
-            <div class="preview-item">
-              <span class="preview-label">Docente:</span>
-              <div class="preview-value" *ngIf="cursoSelected.profr.id">
-                <i class="fa-solid fa-user-tie"></i>
-                <div class="val-text">
-                  <strong>{{ cursoSelected.profr.name }} {{ cursoSelected.profr.lastname }}</strong>
-                  <span>{{ cursoSelected.profr.degree }}</span>
-                </div>
-              </div>
-              <div class="preview-placeholder" *ngIf="!cursoSelected.profr.id">
-                <i class="fa-solid fa-minus"></i> Ningún docente seleccionado
-              </div>
-            </div>
-          </div>
-
-          <button class="btn-primary btn-add-full" (click)="addCurso()" [disabled]="!cursoSelected.materia.id || !cursoSelected.profr.id">
-            <i class="fa-solid fa-plus-circle"></i> Vincular Curso
-          </button>
-        </div>
-
-        <!-- Listado de Cursos Ya Asignados -->
-        <div class="assigned-courses-block">
-          <div class="assigned-header">
-            <h4>Cursos Asignados ({{ cursos.length }})</h4>
-            <span class="hours-badge">{{ totalCursosHours }} hrs</span>
-          </div>
-
-          <div class="assigned-list">
-            <div class="empty-assigned" *ngIf="cursos.length === 0">
-              <i class="fa-solid fa-calendar-minus"></i>
-              <p>No hay cursos vinculados todavía. Agrega materias y docentes arriba.</p>
-            </div>
-
-            <div class="assigned-item-card" *ngFor="let curso of cursos; let i = index">
-              <div class="assigned-card-info">
-                <span class="assigned-mat">{{ curso.materia.name }}</span>
-                <span class="assigned-prof">Prof. {{ curso.profr.name }} {{ curso.profr.lastname }}</span>
-                <span class="assigned-meta">{{ curso.materia.hours }} hrs • {{ curso.materia.credits }} créditos</span>
-              </div>
-              <button class="btn-delete-assigned" (click)="deleteCurso(i)" title="Remover vinculación">
-                <i class="fa-solid fa-trash-can"></i>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Botones de Acción Global -->
-        <div class="global-actions">
-          <button class="btn-primary btn-next-step" (click)="goNext()" [disabled]="cursos.length === 0">
-            Siguiente: Generar Horario <i class="fa-solid fa-chevron-right"></i>
-          </button>
-        </div>
-      </div>
-    </div>
+    </section>
   </div>
 </div>

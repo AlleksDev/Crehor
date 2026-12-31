@@ -9,6 +9,9 @@ import { MateriaService } from '../../materias/materia.service';
 import { GruposService } from '../../grupos/services/grupos.service';
 import { ToastService } from '../../services/toast.service';
 import { HorarioService } from '../services/horario.service';
+import { EspecialidadService } from '../../profesores/services/especialidad.service';
+import { Iespecialidad } from '../../profesores/interfaces/iespecialidad';
+import { ColorMateriaService } from '../../shared/color-materia.service';
 import { forkJoin } from 'rxjs';
 
 @Component({
@@ -24,6 +27,7 @@ export class VistaAgregarHorarioComponent implements OnInit {
   grupos: Igrupo[] = []
   materias: Imateria[] = []
   profesores: Iprofesor[] = []
+  especialidades: Iespecialidad[] = []
   
   grupoSelected: Igrupo = {
     id: 0,
@@ -64,7 +68,9 @@ export class VistaAgregarHorarioComponent implements OnInit {
     private prfServ: ProfesorService, 
     private matServ: MateriaService,
     private toastService: ToastService,
-    private horServ: HorarioService
+    private horServ: HorarioService,
+    private espServ: EspecialidadService,
+    public color: ColorMateriaService
   ) {}
 
   ngOnInit() {
@@ -73,6 +79,10 @@ export class VistaAgregarHorarioComponent implements OnInit {
     const teachers$ = this.prfServ.getAll();
     const subjects$ = this.matServ.getAll();
     const groups$ = this.grpServ.getAll();
+    this.espServ.getAll().subscribe({
+      next: (lista: Iespecialidad[]) => this.especialidades = lista,
+      error: (err) => console.error('Error al cargar especialidades:', err)
+    });
 
     forkJoin([teachers$, subjects$, groups$]).subscribe({
       next: ([teachers, materias, grupos]) => {
@@ -109,9 +119,6 @@ export class VistaAgregarHorarioComponent implements OnInit {
                     }
                   });
                   this.cursos = loadedCursos;
-                  if (loadedCursos.length > 0) {
-                    this.toastService.showInfo('Se cargaron las materias y docentes previamente asignados a este grupo.');
-                  }
                 },
                 error: (err) => {
                   console.error('Error al precargar cursos existentes:', err);
@@ -152,7 +159,6 @@ export class VistaAgregarHorarioComponent implements OnInit {
     };
 
     this.cursos.push(cursoAux);
-    this.toastService.showSuccess(`Curso asignado: ${cursoAux.materia.name} con Prof. ${cursoAux.profr.name}`);
 
     // Reset selections but keep the current group
     this.cursoSelected = {
@@ -179,7 +185,15 @@ export class VistaAgregarHorarioComponent implements OnInit {
   deleteCurso(index: number): void {
     const deleted = this.cursos[index];
     this.cursos.splice(index, 1);
-    this.toastService.showInfo(`Curso removido: ${deleted.materia.name}`);
+    this.toastService.showInfo(`Quitaste ${deleted.materia.name} de este grupo.`);
+  }
+
+  nombreEspecialidad(id: number): string {
+    return this.especialidades.find(e => e.id === Number(id))?.name || '';
+  }
+
+  yaAgregada(id: number): boolean {
+    return this.cursos.some(c => c.materia.id === id);
   }
 
   get totalCursosHours(): number {
@@ -191,7 +205,7 @@ export class VistaAgregarHorarioComponent implements OnInit {
       localStorage.setItem('listaCursosPorAnotar', JSON.stringify(this.cursos));
       this._router.navigate(['/armar-horario']);
     } else {
-      this.toastService.showWarning('Debes agregar al menos un curso (vinculación Materia-Docente) para continuar.');
+      this.toastService.showWarning('Agrega al menos una clase para continuar.');
     }
   }
 } 

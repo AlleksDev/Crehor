@@ -1,153 +1,53 @@
-<section class="horarios-page-container">
-
-  <!-- ================= BANNER HEADER PREMIUM ================= -->
-  <header class="horarios-hero-banner">
-    <div class="banner-overlay-glow"></div>
-    
-    <div class="banner-content-left">
-      <div class="banner-pretitle">ADMINISTRACIÓN ESCOLAR</div>
-      <h1 class="banner-title">Gestión de Horarios</h1>
-      <p class="banner-subtitle">Organiza, diseña y exporta la cuadrícula de clases semanales para cada uno de los grupos escolares de la institución de forma dinámica y sin solapamientos.</p>
-      
-      <!-- Stats Pills Integrados -->
-      <div class="banner-stats">
-        <div class="stat-glass-badge">
-          <i class="fa-solid fa-layer-group"></i>
-          <span>Total: <strong>{{ grupos.length }}</strong></span>
-        </div>
-        <div class="stat-glass-badge stat-glass-badge--success">
-          <i class="fa-solid fa-circle-check"></i>
-          <span>Con Horario: <strong>{{ getGroupsWithSchedule() }}</strong></span>
-        </div>
-        <div class="stat-glass-badge stat-glass-badge--warning">
-          <i class="fa-solid fa-clock"></i>
-          <span>Pendientes: <strong>{{ getGroupsWithoutSchedule() }}</strong></span>
-        </div>
-      </div>
+<div class="pagina">
+  <div class="cabecera">
+    <div>
+      <h1>Horarios</h1>
+      <p class="cabecera__nota" *ngIf="!isLoading">
+        {{ getGroupsWithSchedule() }} de {{ grupos.length }} grupos ya tienen horario.
+      </p>
     </div>
-
-    <div class="banner-content-right">
-      <!-- Búsqueda Premium Translucida -->
-      <div class="banner-search-box">
-        <i class="fa-solid fa-magnifying-glass search-box-icon"></i>
-        <input 
-          type="text" 
-          placeholder="Buscar por grado o grupo..." 
-          class="search-box-input"
-          [(ngModel)]="searchQuery"
-        />
-      </div>
+    <div class="cabecera__acciones">
+      <label class="buscador">
+        <span class="solo-lector">Buscar grupo</span>
+        <app-icono n="buscar"></app-icono>
+        <input type="search" class="entrada" placeholder="Buscar, por ejemplo 2A" [(ngModel)]="searchQuery">
+      </label>
     </div>
-  </header>
-
-  <!-- ================= CUADRÍCULA DE HORARIOS / GRUPOS ================= -->
-  <div class="horarios-grid-title-wrapper">
-    <h2 class="grid-section-title">Grupos Académicos</h2>
-    <span class="grid-section-desc">Selecciona un grupo para estructurar o visualizar su cuadrícula de clases</span>
   </div>
 
-  <!-- Loading State -->
-  <div class="loading-state-wrapper" *ngIf="isLoading">
-    <span class="loading-spinner"></span>
-    <p>Cargando información escolar...</p>
+  <div class="hojas" *ngIf="isLoading" aria-busy="true">
+    <span class="solo-lector" role="status">Cargando horarios</span>
+    <div class="esqueleto" style="height: 290px" *ngFor="let x of [1, 2, 3]"></div>
   </div>
 
-  <!-- Empty State -->
-  <div class="empty-state-wrapper" *ngIf="!isLoading && filteredGrupos.length === 0">
-    <i class="fa-solid fa-folder-open empty-icon"></i>
-    <h3>No se encontraron grupos</h3>
-    <p>Intenta cambiar los términos de búsqueda o agrega un nuevo grupo en la sección de Grupos.</p>
+  <div class="vacio" *ngIf="!isLoading && filteredGrupos.length === 0">
+    <h2>{{ searchQuery ? 'Ningún grupo coincide con "' + searchQuery + '"' : 'Todavía no hay grupos' }}</h2>
+    <p>{{ searchQuery ? 'Prueba solo con el grado o la letra del grupo.' : 'Registra un grupo y vuelve aquí para armar su semana.' }}</p>
+    <a class="btn btn--primario" routerLink="/grupos" *ngIf="!searchQuery">Ir a Grupos</a>
   </div>
 
-  <!-- Grid Layout -->
-  <div class="horarios-grid" *ngIf="!isLoading && filteredGrupos.length > 0">
-    <div 
-      class="horario-card" 
-      *ngFor="let grupo of filteredGrupos"
-      [class.horario-card--active]="grupo.hasSchedule"
-    >
-      <div class="card-glow-border"></div>
-      
-      <!-- Card Header -->
-      <div class="card-header">
-        <div class="card-avatar">
-          <span>{{ grupo.grade }}°</span>
-        </div>
-        
-        <div class="card-title-group">
-          <h3 class="group-name">Grupo {{ grupo.grade }}°{{ grupo.group }}</h3>
-          <span class="group-period">Ciclo Escolar Activo</span>
-        </div>
-        
-        <!-- Status Pill -->
-        <span 
-          class="status-pill" 
-          [class.status-pill--ready]="grupo.hasSchedule"
-          [class.status-pill--pending]="!grupo.hasSchedule"
-        >
-          <i [class]="grupo.hasSchedule ? 'fa-solid fa-check' : 'fa-solid fa-triangle-exclamation'"></i>
-          {{ grupo.hasSchedule ? 'Listo' : 'Pendiente' }}
-        </span>
+  <ul class="hojas" *ngIf="!isLoading && filteredGrupos.length > 0">
+    <li class="hoja" *ngFor="let grupo of filteredGrupos">
+      <div class="hoja__cab">
+        <h2>{{ grupo.grade }}°{{ grupo.group }}</h2>
+        <span class="estado estado--bien" *ngIf="grupo.hasSchedule"><app-icono n="ok"></app-icono>Listo</span>
+        <span class="estado estado--aviso" *ngIf="!grupo.hasSchedule"><app-icono n="alerta"></app-icono>Pendiente</span>
       </div>
 
-      <!-- Card Body / Stats -->
-      <div class="card-body">
-        <div class="metrics-row" *ngIf="grupo.hasSchedule">
-          <div class="metric-col">
-            <span class="metric-label">Carga Semanal</span>
-            <span class="metric-value">{{ grupo.hours || 0 }} hrs</span>
-          </div>
-          <div class="divider"></div>
-          <div class="metric-col">
-            <span class="metric-label">Docentes</span>
-            <span class="metric-value">{{ grupo.teachers || 0 }} asignados</span>
-          </div>
-        </div>
-        
-        <div class="metrics-row metrics-row--empty" *ngIf="!grupo.hasSchedule">
-          <p class="empty-metrics-text">
-            Este grupo aún no tiene asignada una cuadrícula de materias ni horarios semanales.
-          </p>
-        </div>
-      </div>
+      <div class="hoja__semana"><app-mini-semana [bloques]="semanas[grupo.id] || []"></app-mini-semana></div>
 
-      <!-- Card Footer Actions -->
-      <div class="card-footer">
-        <!-- If has schedule: show buttons to View and Edit -->
+      <p class="hoja__dato">
+        <ng-container *ngIf="grupo.hasSchedule">{{ (semanas[grupo.id] || []).length }} h a la semana con {{ docentes(grupo) }} {{ docentes(grupo) === 1 ? 'docente' : 'docentes' }}</ng-container>
+        <ng-container *ngIf="!grupo.hasSchedule">Sin clases asignadas</ng-container>
+      </p>
+
+      <div class="hoja__acc">
         <ng-container *ngIf="grupo.hasSchedule">
-          <button 
-            class="btn-card-action btn-card-action--primary" 
-            (click)="goToPage(grupo)"
-            title="Ver y Exportar Horario"
-          >
-            <i class="fa-solid fa-calendar-days"></i>
-            <span>Ver Horario</span>
-          </button>
-          
-          <button 
-            class="btn-card-action btn-card-action--secondary" 
-            (click)="designNewSchedule(grupo)"
-            title="Configurar Materias / Rediseñar Horario"
-          >
-            <i class="fa-solid fa-sliders"></i>
-            <span>Reconfigurar</span>
-          </button>
+          <button type="button" class="btn btn--primario" (click)="goToPage(grupo)" [attr.aria-label]="'Ver horario de ' + grupo.grade + '°' + grupo.group">Ver horario</button>
+          <button type="button" class="btn btn--linea" (click)="designNewSchedule(grupo)" [attr.aria-label]="'Modificar horario de ' + grupo.grade + '°' + grupo.group">Modificar</button>
         </ng-container>
-
-        <!-- If no schedule: show button to Create -->
-        <ng-container *ngIf="!grupo.hasSchedule">
-          <button 
-            class="btn-card-action btn-card-action--create" 
-            (click)="goToPage(grupo)"
-            title="Iniciar Diseño de Horario"
-          >
-            <i class="fa-solid fa-plus"></i>
-            <span>Crear Horario</span>
-            <i class="fa-solid fa-arrow-right arrow-icon"></i>
-          </button>
-        </ng-container>
+        <button *ngIf="!grupo.hasSchedule" type="button" class="btn btn--primario" (click)="goToPage(grupo)"><app-icono n="mas"></app-icono>Armar horario</button>
       </div>
-    </div>
-  </div>
-
-</section>
+    </li>
+  </ul>
+</div>

@@ -1,10 +1,11 @@
-import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnChanges, OnInit, SimpleChanges } from '@angular/core';
 import { Horario } from '../interfaces/horario';
 import { Icurso } from '../../materias/interfaces/icurso';
 import { HorarioService } from '../services/horario.service';
 import { ToastService } from '../../services/toast.service';
 import { ProfesorService } from '../../profesores/services/profesor.service';
 import { MateriaService } from '../../materias/materia.service';
+import { Ficha } from '../../shared/tablero.component';
 import { forkJoin } from 'rxjs';
 
 @Component({
@@ -12,7 +13,7 @@ import { forkJoin } from 'rxjs';
   templateUrl: './pantilla-dias-horario.component.html',
   styleUrl: './pantilla-dias-horario.component.css'
 })
-export class PantillaDiasHorarioComponent implements OnInit {
+export class PantillaDiasHorarioComponent implements OnInit, OnChanges {
   horarios: Horario[] = []
   dias: string[] = [
     "Lunes",
@@ -49,6 +50,12 @@ export class PantillaDiasHorarioComponent implements OnInit {
   @Input() schedule: any[][] = Array.from({ length: 10 }, () => Array(5).fill(null));
   @Output() updateSchedule = new EventEmitter<Horario[]>();
 
+  /** Horas en que el docente elegido ya da clase en otro grupo ("fila-columna") */
+  ocupadas = new Map<string, string>();
+  /** Horario guardado de este mismo grupo: no cuenta como choque */
+  private propias = new Set<string>();
+  private docenteConsultado = 0;
+
   allTeachers: any[] = [];
   allSubjects: any[] = [];
 
@@ -74,7 +81,8 @@ export class PantillaDiasHorarioComponent implements OnInit {
             next: (existing) => {
               this.schedule = Array.from({ length: 10 }, () => Array(5).fill(null));
               this.horarios = [];
-              
+              this.propias.clear();
+
               existing.forEach((sch: any) => {
                 const cursosGuardados = localStorage.getItem('listaCursosPorAnotar');
                 const courses: Icurso[] = cursosGuardados ? JSON.parse(cursosGuardados) : [];
@@ -109,6 +117,7 @@ export class PantillaDiasHorarioComponent implements OnInit {
                     locked: true
                   };
 
+                  this.propias.add(`${teacherId}-${sch.day}-${sch.hour}`);
                   this.horarios.push({
                     day: sch.day,
                     hour: sch.hour,
@@ -117,6 +126,7 @@ export class PantillaDiasHorarioComponent implements OnInit {
                   });
                 }
               });
+              this.consultarOcupadas();
               this.updateSchedule.emit(this.horarios);
             },
             error: (err) => {
@@ -131,20 +141,47 @@ export class PantillaDiasHorarioComponent implements OnInit {
     }
   }
 
+  ngOnChanges(cambios: SimpleChanges): void {
+    if (cambios['cursoCandidato']) this.consultarOcupadas();
+  }
+
+  get fichas(): (Ficha | null)[][] {
+    return this.schedule.map(f => f.map(c => c ? { materia: c.name, detalle: c.teacherName } : null));
+  }
+
+  private esPropia(teacherId: number, day: number, hour: number): boolean {
+    return this.propias.has(`${teacherId}-${day}-${hour}`);
+  }
+
+  /** Marca en el tablero las horas ocupadas del docente antes de que alguien haga clic */
+  private consultarOcupadas(): void {
+    const id = this.cursoCandidato?.profr?.id;
+    this.docenteConsultado = id;
+    if (!id) { this.ocupadas = new Map(); return; }
+    this.horServ.getHorarioByTeacher(id.toString()).subscribe({
+      next: (clases) => {
+        if (this.docenteConsultado !== id) return;
+        const nombre = this.cursoCandidato.profr.name;
+        this.ocupadas = new Map(clases
+          .filter(b => !this.esPropia(id, b.day, b.hour))
+          .map(b => [`${b.hour - 1}-${b.day - 1}`, `${nombre} ya da clase en otro grupo`]));
+      },
+      error: (err) => console.error('Error al consultar horas ocupadas:', err)
+    });
+  }
+
   onCellClick(hour: number, day: number) {
     // If the cell is already occupied, allow removing it
     if (this.schedule[hour][day]) {
-      const removedCell = this.schedule[hour][day];
       this.schedule[hour][day] = null;
       this.horarios = this.horarios.filter(h => !(h.day === day + 1 && h.hour === hour + 1));
-      this.toastService.showInfo(`Bloque de "${removedCell.name}" liberado.`);
       this.updateSchedule.emit(this.horarios);
       return;
     }
   
     // Check if there is a selected subject
     if (!this.cursoCandidato?.materia?.name || !this.cursoCandidato?.materia?.id) {
-      this.toastService.showWarning('Por favor, selecciona primero una materia vinculada en el panel izquierdo.');
+      this.toastService.showWarning('Primero elige una clase de la lista.');
       return;
     }
   
@@ -157,12 +194,13 @@ export class PantillaDiasHorarioComponent implements OnInit {
       next: (teacherSchedule) => {
         const isBusyElsewhere = teacherSchedule.some(ts => 
           ts.day === dayIndex && 
-          ts.hour === hourIndex
+          ts.hour === hourIndex &&
+          !this.esPropia(teacherId, ts.day, ts.hour)
         );
 
         if (isBusyElsewhere) {
           this.toastService.showError(
-            `¡Conflicto de Docente! El Prof. ${this.cursoCandidato.profr.name} ya tiene clase programada el día ${this.dias[day]} a las ${hour + 7}:00 en otro grupo.`
+            `${this.cursoCandidato.profr.name} ${this.cursoCandidato.profr.lastname} ya da clase en otro grupo el ${this.dias[day].toLowerCase()} a las ${hour + 7}:00. Elige otra hora.`
           );
           return;
         }
@@ -185,43 +223,11 @@ export class PantillaDiasHorarioComponent implements OnInit {
           subjectId: this.cursoCandidato.materia.id
         });
 
-        this.toastService.showSuccess(`Bloque asignado: ${this.cursoCandidato.materia.name} (${this.dias[day]} ${hour + 7}:00)`);
         this.updateSchedule.emit(this.horarios);
       },
       error: (err) => {
         console.error('Error al validar disponibilidad del profesor:', err);
       }
     });
-  }
-
-  // HSL Dynamic Harmonized Color Generators
-  getSubjectColor(subjectName: string): string {
-    if (!subjectName) return 'transparent';
-    let hash = 0;
-    for (let i = 0; i < subjectName.length; i++) {
-      hash = subjectName.charCodeAt(i) + ((hash << 5) - hash);
-    }
-    const hue = Math.abs(hash % 360);
-    return `hsl(${hue}, 80%, 93%)`;
-  }
-
-  getSubjectBorderColor(subjectName: string): string {
-    if (!subjectName) return 'transparent';
-    let hash = 0;
-    for (let i = 0; i < subjectName.length; i++) {
-      hash = subjectName.charCodeAt(i) + ((hash << 5) - hash);
-    }
-    const hue = Math.abs(hash % 360);
-    return `hsl(${hue}, 60%, 55%)`;
-  }
-
-  getSubjectTextColor(subjectName: string): string {
-    if (!subjectName) return 'inherit';
-    let hash = 0;
-    for (let i = 0; i < subjectName.length; i++) {
-      hash = subjectName.charCodeAt(i) + ((hash << 5) - hash);
-    }
-    const hue = Math.abs(hash % 360);
-    return `hsl(${hue}, 75%, 26%)`;
   }
 }

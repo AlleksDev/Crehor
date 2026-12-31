@@ -55,6 +55,8 @@ export class VistaArmarHorarioComponent implements OnInit {
   ) {
     const cursosGuardados = localStorage.getItem('listaCursosPorAnotar');
     this.cursos = cursosGuardados ? (JSON.parse(cursosGuardados) as Icurso[]) : [];
+    // Con una clase ya elegida se puede colocar desde el primer clic
+    if (this.cursos.length) this.cursSelected = this.cursos[0];
   }
 
   ngOnInit() {
@@ -82,7 +84,7 @@ export class VistaArmarHorarioComponent implements OnInit {
     }
 
     if (this.schedule.length === 0) {
-      this.toastService.showWarning('Debes asignar al menos una hora en el calendario antes de generar.');
+      this.toastService.showWarning('Debes asignar al menos una hora en el calendario antes de guardar.');
       return;
     }
 
@@ -99,7 +101,15 @@ export class VistaArmarHorarioComponent implements OnInit {
     });
   }
 
+  horasColocadas(curso: Icurso): number {
+    return this.schedule.filter(h => h.subjectId === curso.materia.id).length;
+  }
+
+  get horasNecesarias(): number {
+    return this.cursos.reduce((s, c) => s + (Number(c.materia.hours) || 0), 0);
+  }
+
   onScheduleUpdate(newSchedule: Horario[]) {
-    this.schedule = newSchedule;
+    this.schedule = [...newSchedule];
   }
 }

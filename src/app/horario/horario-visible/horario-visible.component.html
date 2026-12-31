@@ -1,17 +1,20 @@
-<table class="plantilla-dias">
-    <tr>
-        <th class="celda-hora" ></th>
-        <th class="dia" *ngFor="let dia of dias">
-            {{dia}}
-        </th>
-    </tr>
-    <tr>
-        <tr *ngFor="let row of horario; let hour = index">
-            <td class="celda-hora"> 
-                {{hour+7}}:00 - {{hour+8}}:00
-            </td>
-            <td *ngFor="let cell of row; let day = index">
-              {{ cell ? cell.subject : '' }}
-            </td>
-          </tr>
-</table>
+<div class="pagina">
+  <div class="cabecera">
+    <div>
+      <h1>{{ profSelected.id ? 'Semana de ' + profSelected.name + ' ' + profSelected.lastname : 'Mi semana' }}</h1>
+      <p class="cabecera__nota" *ngIf="horarioGroup.length">{{ horarioGroup.length }} horas de clase, sumando todos los grupos.</p>
+    </div>
+    <div class="cabecera__acciones" *ngIf="horarioGroup.length">
+      <button type="button" class="btn btn--primario" (click)="printSchedule()"><app-icono n="imprimir"></app-icono>Imprimir</button>
+    </div>
+  </div>
+
+  <div class="esqueleto" style="height: 460px" *ngIf="isLoading"><span class="solo-lector" role="status">Cargando horario</span></div>
+
+  <div class="vacio" *ngIf="!isLoading && !horarioGroup.length">
+    <h2>Todavía no hay clases asignadas</h2>
+    <p>Cuando coordinación coloque una clase en el horario de un grupo, aparecerá aquí.</p>
+  </div>
+
+  <app-tablero *ngIf="!isLoading && horarioGroup.length" [celdas]="horario" [recortar]="true" descripcion="Horario semanal del docente"></app-tablero>
+</div>

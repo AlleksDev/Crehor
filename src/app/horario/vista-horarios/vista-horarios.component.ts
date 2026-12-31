@@ -3,6 +3,9 @@ import { Igrupo } from '../../grupos/interfaces/igrupo';
 import { Router } from '@angular/router';
 import { GruposService } from '../../grupos/services/grupos.service';
 import { ToastService } from '../../services/toast.service';
+import { HorarioService } from '../services/horario.service';
+import { MateriaService } from '../../materias/materia.service';
+import { IHorarioShow } from '../interfaces/i-horario-show';
 
 @Component({
   selector: 'app-vista-horarios',
@@ -14,11 +17,15 @@ export class VistaHorariosComponent implements OnInit {
   grupos: Igrupo[] = [];
   searchQuery: string = '';
   isLoading: boolean = true;
+  /** Bloques de cada grupo para dibujar su miniatura */
+  semanas: Record<number, IHorarioShow[]> = {};
 
   constructor(
     private router: Router, 
     private grpServ: GruposService,
-    private toastService: ToastService
+    private toastService: ToastService,
+    private horServ: HorarioService,
+    private matServ: MateriaService
   ) {}
 
   ngOnInit(): void {
@@ -29,8 +36,15 @@ export class VistaHorariosComponent implements OnInit {
     this.isLoading = true;
     this.grpServ.getAll().subscribe({
       next: (data) => {
-        this.grupos = data;
+        // Primero lo que falta por hacer
+        this.grupos = [...data].sort((a: Igrupo, b: Igrupo) => Number(a.hasSchedule) - Number(b.hasSchedule));
         this.isLoading = false;
+        // El catálogo fija el color de cada materia antes de pintar las miniaturas
+        this.matServ.getAll().subscribe(() => {
+          this.grupos.filter(g => g.hasSchedule).forEach(g =>
+            this.horServ.getHorario(g.id.toString()).subscribe(h => this.semanas[g.id] = h)
+          );
+        });
       },
       error: (error) => {
         console.error('Error al obtener los grupos:', error);
@@ -38,6 +52,10 @@ export class VistaHorariosComponent implements OnInit {
         this.isLoading = false;
       }
     });
+  }
+
+  docentes(g: Igrupo): number {
+    return new Set((this.semanas[g.id] || []).map(b => b.teacher)).size;
   }
 
   getGroupsWithSchedule(): number {
@@ -52,7 +70,7 @@ export class VistaHorariosComponent implements OnInit {
     if (!this.searchQuery) return this.grupos;
     const query = this.searchQuery.toLowerCase();
     return this.grupos.filter(g => 
-      `${g.grade}o ${g.group}`.toLowerCase().includes(query) ||
+      `${g.grade}${g.group}`.toLowerCase().includes(query.replace(/[\s°ºo]/g, '')) ||
       (g.grade ? g.grade.toString() : '').includes(query) ||
       g.group.toLowerCase().includes(query)
     );
@@ -61,17 +79,14 @@ export class VistaHorariosComponent implements OnInit {
   goToPage(grupo: Igrupo): void {
     localStorage.setItem('group', grupo.id.toString());
     if (!grupo.hasSchedule) {
-      this.toastService.showInfo(`Iniciando creación de horario para ${grupo.grade}°${grupo.group}`);
       this.router.navigate(['/addmat']);
     } else {
-      this.toastService.showInfo(`Cargando visor de horario para ${grupo.grade}°${grupo.group}`);
       this.router.navigate(['/horario', grupo.id]);
     }
   }
 
   designNewSchedule(grupo: Igrupo): void {
     localStorage.setItem('group', grupo.id.toString());
-    this.toastService.showInfo(`Rediseñando horario para ${grupo.grade}°${grupo.group}`);
     this.router.navigate(['/addmat']);
   }
 }

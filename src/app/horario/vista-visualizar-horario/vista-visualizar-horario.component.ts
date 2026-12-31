@@ -1,9 +1,11 @@
 import { Component, OnInit } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { IHorarioShow } from '../interfaces/i-horario-show';
 import { Igrupo } from '../../grupos/interfaces/igrupo';
 import { HorarioService } from '../services/horario.service';
 import { GruposService } from '../../grupos/services/grupos.service';
+import { MateriaService } from '../../materias/materia.service';
+import { Ficha } from '../../shared/tablero.component';
 import { ToastService } from '../../services/toast.service';
 
 @Component({
@@ -13,14 +15,7 @@ import { ToastService } from '../../services/toast.service';
 })
 export class VistaVisualizarHorarioComponent implements OnInit {
   horarioGroup: IHorarioShow[] = []
-  horario: IHorarioShow[][] = Array.from({ length: 10 }, () => Array(5).fill(null));
-  dias: string[] = [
-    "Lunes",
-    "Martes",
-    "Miércoles",
-    "Jueves",
-    "Viernes"
-  ]
+  horario: (Ficha | null)[][] = Array.from({ length: 10 }, () => Array(5).fill(null));
   grupoSelected: Igrupo = {
     id: 0,
     grade: 0,
@@ -33,13 +28,16 @@ export class VistaVisualizarHorarioComponent implements OnInit {
     private horServ: HorarioService,
     private grpServ: GruposService,
     private toastService: ToastService,
-    private route: ActivatedRoute
+    private route: ActivatedRoute,
+    private matServ: MateriaService,
+    private router: Router
   ){}
 
   ngOnInit(): void {
     const id: string = this.route.snapshot.paramMap.get('id') || ''
     
     if (id) {
+      this.matServ.getAll().subscribe(); // fija los colores del catálogo
       // 1. Fetch group details
       this.grpServ.getAll().subscribe({
         next: (grupos) => {
@@ -63,11 +61,9 @@ export class VistaVisualizarHorarioComponent implements OnInit {
           this.horario = Array.from({ length: 10 }, () => Array(5).fill(null));
           this.horarioGroup.forEach(sch => {
             if (sch.hour >= 1 && sch.hour <= 10 && sch.day >= 1 && sch.day <= 5) {
-              this.horario[sch.hour - 1][sch.day - 1] = sch;
+              this.horario[sch.hour - 1][sch.day - 1] = { materia: sch.subject, detalle: sch.teacher };
             }
           });
-          
-          this.toastService.showSuccess('Horario escolar cargado correctamente.');
         },
         error: (error) => {
           this.isLoading = false;
@@ -78,38 +74,13 @@ export class VistaVisualizarHorarioComponent implements OnInit {
     }
   }
 
+  /** Deja elegido este grupo antes de ir a armar su horario */
+  modificar(): void {
+    localStorage.setItem('group', this.grupoSelected.id.toString());
+    this.router.navigate(['/addmat']);
+  }
+
   printSchedule(): void {
     window.print();
-  }
-
-  // Dynamic Pastel HSL Generators
-  getSubjectColor(subjectName: string): string {
-    if (!subjectName) return 'transparent';
-    let hash = 0;
-    for (let i = 0; i < subjectName.length; i++) {
-      hash = subjectName.charCodeAt(i) + ((hash << 5) - hash);
-    }
-    const hue = Math.abs(hash % 360);
-    return `hsl(${hue}, 80%, 93%)`;
-  }
-
-  getSubjectBorderColor(subjectName: string): string {
-    if (!subjectName) return 'transparent';
-    let hash = 0;
-    for (let i = 0; i < subjectName.length; i++) {
-      hash = subjectName.charCodeAt(i) + ((hash << 5) - hash);
-    }
-    const hue = Math.abs(hash % 360);
-    return `hsl(${hue}, 60%, 55%)`;
-  }
-
-  getSubjectTextColor(subjectName: string): string {
-    if (!subjectName) return 'inherit';
-    let hash = 0;
-    for (let i = 0; i < subjectName.length; i++) {
-      hash = subjectName.charCodeAt(i) + ((hash << 5) - hash);
-    }
-    const hue = Math.abs(hash % 360);
-    return `hsl(${hue}, 75%, 26%)`;
   }
 }
