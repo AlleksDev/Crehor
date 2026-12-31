@@ -12,6 +12,7 @@ import { HorarioService } from '../services/horario.service';
 import { EspecialidadService } from '../../profesores/services/especialidad.service';
 import { Iespecialidad } from '../../profesores/interfaces/iespecialidad';
 import { ColorMateriaService } from '../../shared/color-materia.service';
+import { CargaService } from '../../services/carga.service';
 import { forkJoin } from 'rxjs';
 
 @Component({
@@ -28,6 +29,7 @@ export class VistaAgregarHorarioComponent implements OnInit {
   materias: Imateria[] = []
   profesores: Iprofesor[] = []
   especialidades: Iespecialidad[] = []
+  isLoading = true
   
   grupoSelected: Igrupo = {
     id: 0,
@@ -70,7 +72,8 @@ export class VistaAgregarHorarioComponent implements OnInit {
     private toastService: ToastService,
     private horServ: HorarioService,
     private espServ: EspecialidadService,
-    public color: ColorMateriaService
+    public color: ColorMateriaService,
+    private esperas: CargaService
   ) {}
 
   ngOnInit() {
@@ -84,8 +87,9 @@ export class VistaAgregarHorarioComponent implements OnInit {
       error: (err) => console.error('Error al cargar especialidades:', err)
     });
 
-    forkJoin([teachers$, subjects$, groups$]).subscribe({
+    this.esperas.primera('clases', forkJoin([teachers$, subjects$, groups$])).subscribe({
       next: ([teachers, materias, grupos]) => {
+        this.isLoading = false;
         // Filter out coordinator accounts from selectable teachers list
         this.profesores = teachers.filter((p: any) => p.id !== 16);
         // Only list active subjects
@@ -129,6 +133,7 @@ export class VistaAgregarHorarioComponent implements OnInit {
         }
       },
       error: (err) => {
+        this.isLoading = false;
         console.error('Error al inicializar datos:', err);
         this.toastService.showError('No se pudieron cargar los catálogos escolares.');
       }

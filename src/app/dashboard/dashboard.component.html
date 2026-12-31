@@ -1,7 +1,6 @@
 <div class="pagina" *ngIf="loading" aria-busy="true">
-  <span class="solo-lector" role="status">Cargando el panel</span>
-  <div class="esqueleto" style="height: 150px"></div>
-  <div class="rejilla"><div class="esqueleto" style="height: 380px"></div><div class="esqueleto" style="height: 380px"></div></div>
+  <header class="cabecera"><div><h1>Panel</h1><p class="cabecera__nota">Cargando…</p></div></header>
+  <app-esqueleto tipo="panel" mensaje="Cargando el panel"></app-esqueleto>
 </div>
 
 <div class="pagina" *ngIf="!loading && fallo">
@@ -33,7 +32,7 @@
     </div>
   </div>
 
-  <div class="rejilla" [class.primera]="primera">
+  <div class="rejilla" appEntrada [class.primera]="primera">
     <!-- Ocupación: cuántos grupos están en clase en cada hora -->
     <section class="panel semana" aria-labelledby="t-semana">
       <h2 id="t-semana">Grupos en clase a cada hora</h2>
@@ -49,8 +48,8 @@
         <tbody>
           <tr *ngFor="let fila of ocupacion; let f = index">
             <th scope="row">{{ f + 7 }}:00</th>
-            <td *ngFor="let c of fila">
-              <span tabindex="0" [appPista]="c.detalle" [class]="'calor__c k' + nivel(c.total)">{{ c.total || '' }}<span class="solo-lector" *ngIf="!c.total">0</span></span>
+            <td *ngFor="let c of fila; let d = index">
+              <span tabindex="0" [appPista]="c.detalle" [class]="'calor__c k' + nivel(c.total)" [style.--o]="f + d">{{ c.total || '' }}<span class="solo-lector" *ngIf="!c.total">0</span></span>
             </td>
           </tr>
         </tbody>

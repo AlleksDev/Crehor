@@ -2,8 +2,8 @@
   <div class="cabecera">
     <div>
       <h1>Grupos</h1>
-      <p class="cabecera__nota" *ngIf="grupos.length">
-        {{ getTotalGroups() }} en total. {{ getGroupsWithSchedule() }} con horario y {{ getGroupsWithoutSchedule() }} {{ getGroupsWithoutSchedule() === 1 ? 'pendiente' : 'pendientes' }}.
+      <p class="cabecera__nota" *ngIf="isLoading || grupos.length">
+        {{ isLoading ? 'Cargando…' : '' }}<ng-container *ngIf="!isLoading">{{ getTotalGroups() }} en total. {{ getGroupsWithSchedule() }} con horario y {{ getGroupsWithoutSchedule() }} {{ getGroupsWithoutSchedule() === 1 ? 'pendiente' : 'pendientes' }}.</ng-container>
       </p>
     </div>
     <div class="cabecera__acciones">
@@ -16,7 +16,9 @@
     </div>
   </div>
 
-  <div class="vacio" *ngIf="filteredGrupos.length === 0">
+  <app-esqueleto *ngIf="isLoading" tipo="tabla" mensaje="Cargando grupos"></app-esqueleto>
+
+  <div class="vacio" *ngIf="!isLoading && filteredGrupos.length === 0">
     <h2>{{ searchQuery ? 'Ningún grupo coincide con "' + searchQuery + '"' : 'Todavía no hay grupos' }}</h2>
     <p>{{ searchQuery ? 'Prueba solo con el grado o la letra del grupo.' : 'Un grupo es un grado y una letra, por ejemplo 1°A. Regístralo para poder armar su horario.' }}</p>
   </div>
@@ -34,7 +36,7 @@
           <th scope="col" *ngIf="teacherId === '16'"><span class="solo-lector">Acciones</span></th>
         </tr>
       </thead>
-      <tbody>
+      <tbody appEntrada>
         <tr *ngFor="let grupo of filteredGrupos">
           <td class="principal"><strong class="grupo">{{ grupo.grade }}°{{ grupo.group }}</strong></td>
           <td data-t="Horario">

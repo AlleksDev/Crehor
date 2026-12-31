@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { GruposService } from '../../grupos/services/grupos.service';
 import { ToastService } from '../../services/toast.service';
 import { HorarioService } from '../services/horario.service';
+import { CargaService } from '../../services/carga.service';
 import { MateriaService } from '../../materias/materia.service';
 import { IHorarioShow } from '../interfaces/i-horario-show';
 
@@ -25,7 +26,8 @@ export class VistaHorariosComponent implements OnInit {
     private grpServ: GruposService,
     private toastService: ToastService,
     private horServ: HorarioService,
-    private matServ: MateriaService
+    private matServ: MateriaService,
+    private esperas: CargaService
   ) {}
 
   ngOnInit(): void {
@@ -34,7 +36,7 @@ export class VistaHorariosComponent implements OnInit {
 
   loadGroups(): void {
     this.isLoading = true;
-    this.grpServ.getAll().subscribe({
+    this.esperas.primera('horarios', this.grpServ.getAll()).subscribe({
       next: (data) => {
         // Primero lo que falta por hacer
         this.grupos = [...data].sort((a: Igrupo, b: Igrupo) => Number(a.hasSchedule) - Number(b.hasSchedule));

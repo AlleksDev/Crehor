@@ -66,6 +66,10 @@ tbody tr + tr td, tbody tr + tr .hora { border-top: 1px solid var(--linea); }
 /* La ficha confirma dónde cayó; al quitarla desaparece de inmediato */
 .editable .ficha { transition: opacity .16s var(--ease-out), scale .16s var(--ease-out); }
 @starting-style { .editable .ficha { opacity: 0; scale: .95; } }
+@media (prefers-reduced-motion: no-preference) {
+  .cayendo .ficha { animation: caer .5s calc(var(--espera, .12s) + var(--orden) * 45ms) var(--ease-out) backwards; }
+}
+@keyframes caer { from { opacity: 0; transform: translateY(-26px); } }
 .ficha__x, .celda__previa { transition: opacity .12s ease; }
 @media (prefers-reduced-motion: reduce) {
   .dias::before { transition: none; }

@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { IconoComponent } from './icono.component';
 import { PistaDirective } from './pista.directive';
 import { ColorMateriaService } from './color-materia.service';
@@ -19,7 +19,7 @@ export const DIAS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes'];
   templateUrl: './tablero.component.html',
   styleUrl: './tablero.component.css'
 })
-export class TableroComponent {
+export class TableroComponent implements OnInit, OnDestroy {
   @Input() celdas: (Ficha | null)[][] = [];
   @Input() descripcion = 'Horario semanal';
   @Input() horaInicial = 7;
@@ -29,14 +29,26 @@ export class TableroComponent {
   @Input() ocupadas: Map<string, string> = new Map();
   /** Quita las horas vacías del final (vista de lectura e impresión). */
   @Input() recortar = false;
+  /** Las fichas caen en su lugar al aparecer el tablero, una sola vez */
+  @Input() entrada = false;
   @Output() celda = new EventEmitter<{ fila: number; col: number }>();
 
   readonly dias = DIAS;
+  cayendo = false;
   dia = Math.min(Math.max(new Date().getDay() - 1, 0), 4) % 5;
 
   constructor(public color: ColorMateriaService) {
     if ([0, 6].includes(new Date().getDay())) this.dia = 0;
   }
+
+  ngOnInit(): void {
+    if (!this.entrada) return;
+    this.cayendo = true;
+    this.reloj = window.setTimeout(() => this.cayendo = false, 2000);
+  }
+
+  ngOnDestroy(): void { clearTimeout(this.reloj); }
+  private reloj = 0;
 
   get filas(): (Ficha | null)[][] {
     if (!this.recortar) return this.celdas;
@@ -58,6 +70,7 @@ export class TableroComponent {
 
   /** Una hora ocupada responde con una sacudida corta: se oyó el toque, pero no se puede */
   tocar(e: Event, fila: number, col: number): void {
+    this.cayendo = false;
     if (this.motivo(fila, col) && !this.filas[fila][col] && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       (e.currentTarget as HTMLElement).animate(
         { transform: ['translateX(0)', 'translateX(-4px)', 'translateX(4px)', 'translateX(-2px)', 'translateX(0)'] },

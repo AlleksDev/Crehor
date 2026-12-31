@@ -174,7 +174,8 @@ a { color: var(--enlace); text-underline-offset: 3px; }
   .cabecera__acciones > .buscador { flex: 1 1 100%; }
 
   /* Agregar pasa a ser botón flotante, sobre la barra inferior */
-  .btn.btn--agregar { position: fixed; right: 16px; bottom: calc(80px + env(safe-area-inset-bottom)); z-index: 40; width: 58px; height: 58px; padding: 0; border-radius: 50%; font-size: 1.45rem; box-shadow: 0 10px 22px -8px rgba(6, 26, 84, .6); }
+  .btn.btn--agregar { transition: background-color .15s ease, opacity .2s ease, scale .26s var(--ease-out); position: fixed; right: 16px; bottom: calc(80px + env(safe-area-inset-bottom)); z-index: 40; width: 58px; height: 58px; padding: 0; border-radius: 50%; font-size: 1.45rem; box-shadow: 0 10px 22px -8px rgba(6, 26, 84, .6); }
+  @starting-style { .btn.btn--agregar { opacity: 0; scale: .6; } }
   .btn--agregar .btn__txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   /* La última fila nunca queda debajo del botón */
   .app-shell .app-content:has(.btn--agregar) { padding-bottom: calc(160px + env(safe-area-inset-bottom)); }
@@ -196,6 +197,8 @@ a { color: var(--enlace); text-underline-offset: 3px; }
 
 /* Respuesta al presionar, igual en toda la app */
 :is(.btn, .btn-icono, .boton-tema, .boton):active:not(:disabled) { scale: .97; }
+.boton-tema app-icono { transition: rotate .3s var(--ease-out); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { .boton-tema:hover app-icono { rotate: 25deg; } }
 
 /* ── Campos ── */
 .campo { display: grid; gap: 6px; align-content: start; }
@@ -247,13 +250,22 @@ a { color: var(--enlace); text-underline-offset: 3px; }
   .tabla--fichas td.acciones { grid-column: 2; grid-row: 1; width: auto; justify-content: flex-end; padding: 0; gap: 0; }
 }
 
-/* ── Vacío y carga ── */
+/* ── Vacío ── */
 .vacio { display: grid; justify-items: start; gap: 8px; padding: 36px; border: 2px dashed var(--linea-fuerte); border-radius: var(--r-panel); }
 .vacio h2, .vacio h3 { font-size: 1.3rem; }
 .vacio p { color: var(--tinta-2); max-width: 58ch; }
 .vacio .btn { margin-top: 8px; }
-.esqueleto { border-radius: var(--r-panel); background: var(--hueco); animation: latido 1.4s ease-in-out infinite alternate; }
-@keyframes latido { from { opacity: .95; } to { opacity: .5; } }
+
+/* ── Entrada escalonada (appEntrada) ── */
+.entra > * { animation: entrar .34s var(--ease-out) backwards; }
+.entra > :nth-child(2) { animation-delay: 45ms; }
+.entra > :nth-child(3) { animation-delay: 90ms; }
+.entra > :nth-child(4) { animation-delay: 135ms; }
+.entra > :nth-child(5) { animation-delay: 180ms; }
+.entra > :nth-child(6) { animation-delay: 225ms; }
+.entra > :nth-child(7) { animation-delay: 270ms; }
+.entra > :nth-child(n + 8) { animation-delay: 315ms; }
+@keyframes entrar { from { opacity: 0; transform: translateY(12px); } }
 
 /* ── Diálogo ── */
 .velo { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 16px; overflow-y: auto; background: rgba(4, 13, 45, .62); animation: velo .2s ease; }
@@ -289,7 +301,7 @@ form .dialogo__pie { margin-top: 6px; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .dialogo { animation: aparecer .2s ease; }
-  .esqueleto { animation: none; }
+  .entra > * { animation-name: aparecer; }
   .pista--entra { animation-name: aparecer; }
   :is(.btn, .btn-icono, .boton-tema, .boton):active:not(:disabled) { scale: 1; }
 }

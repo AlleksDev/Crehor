@@ -2,6 +2,7 @@
   <div class="cabecera">
     <div>
       <h1>Materias</h1>
+      <p class="cabecera__nota" *ngIf="isLoading">Cargando…</p>
       <p class="cabecera__nota" *ngIf="materias.length">{{ materias.length }} en el catálogo, {{ activas }} activas. Cada una conserva su color en todos los horarios.</p>
     </div>
     <div class="cabecera__acciones">
@@ -14,11 +15,14 @@
     </div>
   </div>
 
-  <div class="vacio" *ngIf="!filteredMaterias.length">
+  <app-esqueleto *ngIf="isLoading" tipo="tabla" mensaje="Cargando materias"></app-esqueleto>
+
+  <div class="vacio" *ngIf="!isLoading && !filteredMaterias.length">
     <h2>{{ searchQuery ? 'Ninguna materia coincide con "' + searchQuery + '"' : 'Todavía no hay materias' }}</h2>
     <p>{{ searchQuery ? 'Revisa la ortografía o busca por número de grado.' : 'Registra las materias con sus horas por semana para poder colocarlas en un horario.' }}</p>
   </div>
 
+  <div class="grados" appEntrada *ngIf="filteredMaterias.length">
   <section class="grado" *ngFor="let g of porGrado" [attr.aria-label]="g.grado + '° grado'">
     <h2>{{ g.grado }}° grado</h2>
     <ul class="tabla-marco">
@@ -37,6 +41,7 @@
       </li>
     </ul>
   </section>
+  </div>
 </div>
 
 <app-confirmar-delete-materia

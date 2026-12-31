@@ -24,7 +24,7 @@ interface Clase { materia: string; docente: string; corto: string; horas: number
           </button>
         }
       </div>
-      <app-tablero class="demo__tablero" [class.entrando]="entrando" descripcion="Horario de ejemplo del grupo 2°B" [celdas]="celdas" [editable]="true"
+      <app-tablero class="demo__tablero" [entrada]="true" descripcion="Horario de ejemplo del grupo 2°B" [celdas]="celdas" [editable]="true"
         [candidata]="elegida" [ocupadas]="ocupadas" (celda)="tocar($event.fila, $event.col)"></app-tablero>
       <p class="demo__msj" [class.choque]="choque" role="status">
         <app-icono [n]="choque ? 'alerta' : completo ? 'ok-circulo' : 'info'"></app-icono>
@@ -42,8 +42,6 @@ export class DemoTableroComponent {
   elegida: Clase = this.clases[0];
   celdas: (Ficha | null)[][] = Array.from({ length: 5 }, () => Array(5).fill(null));
   choque = false;
-  /** Solo la caída inicial va escalonada; lo que coloca la persona responde al instante */
-  entrando = true;
   mensaje = 'Las horas rayadas están ocupadas: María González da clase en otro grupo.';
 
   constructor(public color: ColorMateriaService) {
@@ -62,14 +60,12 @@ export class DemoTableroComponent {
   }
 
   elegir(c: Clase): void {
-    this.entrando = false;
     this.elegida = c;
     this.choque = false;
     this.mensaje = `Las horas rayadas están ocupadas: ${c.docente} da clase en otro grupo.`;
   }
 
   tocar(f: number, c: number): void {
-    this.entrando = false;
     const cuando = `el ${DIAS[c].toLowerCase()} a las ${f + 7}:00`;
     this.choque = false;
     const previa = this.celdas[f][c];

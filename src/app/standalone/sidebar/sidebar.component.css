@@ -6,6 +6,8 @@
 .riel__nav a:active, .riel__salir:active { scale: .97; }
 @media (hover: hover) { .riel__nav a:hover { background: var(--riel-hover); color: var(--riel-tinta); } }
 .riel__nav a.activo { background: var(--sol); color: var(--sol-tinta); }
+.riel__nav app-icono { transition: scale .2s var(--ease-out); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { .riel__nav a:hover app-icono { scale: 1.14; } }
 .riel__pie { margin-top: auto; padding-top: 24px; }
 .riel__estado { display: flex; gap: 10px; padding: 0 12px 14px; font-size: .88rem; line-height: 1.4; color: var(--riel-tinta-2); }
 .riel__estado strong { display: block; color: var(--riel-tinta); }

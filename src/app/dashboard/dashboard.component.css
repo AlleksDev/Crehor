@@ -8,7 +8,7 @@
 .calor thead th { padding-bottom: 4px; font: 600 .95rem var(--titulos); }
 .calor tbody th { white-space: nowrap; padding-right: 8px; text-align: right; font-weight: 500; font-size: .85rem; color: var(--tinta-2); }
 .calor td { padding: 0; }
-.calor__c { display: grid; place-items: center; height: 38px; border-radius: 4px; font-weight: 700; }
+.calor__c { transition: scale .16s var(--ease-out); display: grid; place-items: center; height: 38px; border-radius: 4px; font-weight: 700; }
 .k0 { background: var(--hueco); }
 .k1 { background: var(--k1); color: var(--k-baja); }
 .k2 { background: var(--k2); color: var(--k-baja); }
@@ -57,10 +57,13 @@ button.recuadro:active { scale: .95; }
 
 /* Solo la primera vez que se abre el panel en la sesión: las barras crecen desde cero */
 @media (prefers-reduced-motion: no-preference) {
+  .primera .calor__c { animation: encender .4s calc(.15s + var(--o) * 40ms) var(--ease-out) backwards; }
   .primera .barras__b { animation: crecer .5s var(--ease-out) backwards; }
   .primera .barras li:nth-child(2) .barras__b { animation-delay: 40ms; }
   .primera .barras li:nth-child(3) .barras__b { animation-delay: 80ms; }
   .primera .barras li:nth-child(4) .barras__b { animation-delay: 120ms; }
   .primera .barras li:nth-child(n + 5) .barras__b { animation-delay: 160ms; }
 }
+@keyframes encender { from { opacity: 0; scale: .8; } }
 @keyframes crecer { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@media (hover: hover) { .calor__c:hover { scale: 1.06; } .barras__b i { transition: opacity .15s ease; } .barras__b:hover i:not(:hover) { opacity: .55; } }

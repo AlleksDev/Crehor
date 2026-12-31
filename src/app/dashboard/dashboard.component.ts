@@ -12,6 +12,7 @@ import { Iprofesor } from '../profesores/interfaces/Iprofesor';
 import { Imateria } from '../materias/interfaces/imateria';
 import { Iespecialidad } from '../profesores/interfaces/iespecialidad';
 import { IHorarioShow } from '../horario/interfaces/i-horario-show';
+import { CargaService } from '../services/carga.service';
 import { ColorMateriaService } from '../shared/color-materia.service';
 import { DIAS } from '../shared/tablero.component';
 
@@ -57,6 +58,7 @@ export class DashboardComponent implements OnInit {
     private espService: EspecialidadService,
     private horService: HorarioService,
     private router: Router,
+    private esperas: CargaService,
     public color: ColorMateriaService
   ) {}
 
@@ -68,12 +70,12 @@ export class DashboardComponent implements OnInit {
   cargar(): void {
     this.loading = true;
     this.fallo = false;
-    forkJoin({
+    this.esperas.primera('panel', forkJoin({
       grupos: this.grpService.getAll(),
       profesores: this.profService.getAll(),
       materias: this.matService.getAll(),
       especialidades: this.espService.getAll()
-    }).pipe(
+    })).pipe(
       switchMap(cat => {
         const conHorario: Igrupo[] = (cat.grupos || []).filter((g: Igrupo) => g.hasSchedule);
         const horarios = conHorario.length

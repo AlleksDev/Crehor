@@ -1,5 +1,5 @@
 :host { display: block; min-width: 0; }
-.demo { padding: 18px; border-radius: 16px; background: var(--panel); color: var(--tinta); box-shadow: var(--sombra); --alto-hora: 60px; }
+.demo { padding: 18px; border-radius: 16px; background: var(--panel); color: var(--tinta); box-shadow: var(--sombra); --alto-hora: 60px; --espera: .5s; }
 .demo__cab { display: flex; align-items: baseline; gap: 14px; }
 .demo__grupo { font: 800 1.9rem/1 var(--titulos); }
 .demo__ej { color: var(--tinta-2); font-size: .95rem; }
@@ -14,11 +14,6 @@
 .demo__msj app-icono { margin-top: 1px; }
 .demo__msj.choque { background: var(--mal-suave); color: var(--mal); font-weight: 600; }
 
-/* Entrada única: las fichas caen en su lugar al abrir la página */
-@media (prefers-reduced-motion: no-preference) {
-  .entrando ::ng-deep .ficha { animation: caer .5s calc(.25s + var(--orden) * 45ms) var(--ease-out) backwards; }
-  @keyframes caer { from { opacity: 0; transform: translateY(-26px); } }
-}
 @media (max-width: 560px) {
   .demo { padding: 14px; --alto-hora: 54px; }
   .demo__cab { flex-wrap: wrap; gap: 4px 12px; }

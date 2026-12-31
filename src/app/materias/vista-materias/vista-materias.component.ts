@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { Imateria } from '../interfaces/imateria';
+import { CargaService } from '../../services/carga.service';
 import { MateriaService } from '../materia.service';
 @Component({
   selector: 'app-vista-materias',
@@ -15,14 +16,17 @@ export class VistaMateriasComponent {
   i: number = -1
   materias: Imateria[] = []
   searchQuery: string = ''
+  isLoading: boolean = true
 
-  constructor(private matServ: MateriaService) { 
+  constructor(private matServ: MateriaService, private esperas: CargaService) { 
     this.teacherId=localStorage.getItem('teacherId') || ''
-    this.matServ.getAll().subscribe(
+    this.esperas.primera('materias', this.matServ.getAll()).subscribe(
       response => {
         this.materias = response
+        this.isLoading = false
       },
       error => {
+        this.isLoading = false
         console.log('Error al obtener las materias', error);
       }
     )

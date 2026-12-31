@@ -7,3 +7,8 @@
 .hoja__dato { color: var(--tinta-2); }
 .hoja__acc { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
 .hoja__acc .btn { flex: 1 1 auto; padding: 0 12px; }
+/* La miniatura se asoma cuando apuntas a la hoja */
+.hoja { transition: border-color .15s ease; }
+.hoja__semana { transition: transform .25s var(--ease-out); }
+@media (hover: hover) { .hoja:hover { border-color: var(--linea-fuerte); } }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { .hoja:hover .hoja__semana { transform: translateY(-3px); } }

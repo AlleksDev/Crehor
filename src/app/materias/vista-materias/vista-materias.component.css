@@ -1,3 +1,4 @@
+.grados { display: grid; gap: 28px; }
 .grado { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 20px; align-items: start; }
 .grado h2 { padding-top: 18px; font-size: 1.25rem; }
 .grado li + li { border-top: 1px solid var(--linea); }

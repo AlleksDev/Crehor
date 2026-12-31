@@ -14,3 +14,4 @@
 .resumen__pie { display: grid; gap: 12px; margin-top: 18px; }
 @media (max-width: 1180px) { .mesa { grid-template-columns: repeat(2, minmax(0, 1fr)); } .resumen { grid-column: 1 / -1; position: static; } .lista__scroll { max-height: 380px; } }
 @media (max-width: 640px) { .mesa { grid-template-columns: minmax(0, 1fr); } .lista__scroll { max-height: 300px; min-height: 0; } }
+.lista__espera { margin-top: 18px; }

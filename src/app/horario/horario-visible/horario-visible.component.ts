@@ -4,6 +4,7 @@ import { IHorarioShow } from '../interfaces/i-horario-show';
 import { Iprofesor } from '../../profesores/interfaces/Iprofesor';
 import { HorarioService } from '../services/horario.service';
 import { ProfesorService } from '../../profesores/services/profesor.service';
+import { CargaService } from '../../services/carga.service';
 import { MateriaService } from '../../materias/materia.service';
 import { Ficha } from '../../shared/tablero.component';
 import { ToastService } from '../../services/toast.service';
@@ -31,6 +32,7 @@ export class HorarioVisibleComponent implements OnInit {
     private prfServ: ProfesorService,
     private toastService: ToastService,
     private route: ActivatedRoute,
+    private esperas: CargaService,
     private matServ: MateriaService
   ){}
 
@@ -53,7 +55,7 @@ export class HorarioVisibleComponent implements OnInit {
       });
 
       // 2. Fetch the teacher's schedule
-      this.horServ.getHorarioByTeacher(id).subscribe({
+      this.esperas.primera('tablero', this.horServ.getHorarioByTeacher(id)).subscribe({
         next: (response) => {
           this.horarioGroup = response;
           this.isLoading = false;

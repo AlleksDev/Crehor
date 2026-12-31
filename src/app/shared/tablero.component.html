@@ -1,14 +1,14 @@
 <div class="tablero">
   <div class="dias" role="group" aria-label="Elegir día" [style.--dia]="dia">
     @for (d of dias; track d; let c = $index) {
-      <button type="button" class="dias__b" [attr.aria-pressed]="dia === c" [attr.aria-label]="d + ', ' + horasDelDia(c) + ' h'" (click)="dia = c">
+      <button type="button" class="dias__b" [attr.aria-pressed]="dia === c" [attr.aria-label]="d + ', ' + horasDelDia(c) + ' h'" (click)="dia = c; cayendo = false">
         <span aria-hidden="true">{{ d.slice(0, 3) }}</span>
         <small aria-hidden="true">{{ horasDelDia(c) }} h</small>
       </button>
     }
   </div>
 
-  <table [attr.data-dia]="dia" [class.editable]="editable">
+  <table [attr.data-dia]="dia" [class.editable]="editable" [class.cayendo]="cayendo">
     <caption class="solo-lector">{{ descripcion }}</caption>
     <thead>
       <tr>

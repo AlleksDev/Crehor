@@ -4,6 +4,7 @@ import { IHorarioShow } from '../interfaces/i-horario-show';
 import { Igrupo } from '../../grupos/interfaces/igrupo';
 import { HorarioService } from '../services/horario.service';
 import { GruposService } from '../../grupos/services/grupos.service';
+import { CargaService } from '../../services/carga.service';
 import { MateriaService } from '../../materias/materia.service';
 import { Ficha } from '../../shared/tablero.component';
 import { ToastService } from '../../services/toast.service';
@@ -29,6 +30,7 @@ export class VistaVisualizarHorarioComponent implements OnInit {
     private grpServ: GruposService,
     private toastService: ToastService,
     private route: ActivatedRoute,
+    private esperas: CargaService,
     private matServ: MateriaService,
     private router: Router
   ){}
@@ -52,7 +54,7 @@ export class VistaVisualizarHorarioComponent implements OnInit {
       });
 
       // 2. Fetch the schedule
-      this.horServ.getHorario(id).subscribe({
+      this.esperas.primera('tablero', this.horServ.getHorario(id)).subscribe({
         next: (response) => {
           this.horarioGroup = response;
           this.isLoading = false;

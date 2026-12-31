@@ -3,6 +3,7 @@ import { Iprofesor } from '../interfaces/Iprofesor';
 import { ProfesorService } from '../services/profesor.service';
 import { EspecialidadService } from '../services/especialidad.service';
 import { HorarioService } from '../../horario/services/horario.service';
+import { CargaService } from '../../services/carga.service';
 import { MateriaService } from '../../materias/materia.service';
 import { ColorMateriaService } from '../../shared/color-materia.service';
 import { Iespecialidad } from '../interfaces/iespecialidad';
@@ -27,6 +28,8 @@ export class VistaProfesoresComponent {
   currentPage: number = 1;
   readonly pageSize: number = 10;
 
+  isLoading = true;
+
   /** Horas y materias reales de cada docente, según los horarios guardados */
   carga: Record<number, { horas: number; materias: string[] } | undefined> = {};
 
@@ -35,16 +38,19 @@ export class VistaProfesoresComponent {
     private speciServ: EspecialidadService,
     private horServ: HorarioService,
     private matServ: MateriaService,
+    private esperas: CargaService,
     public color: ColorMateriaService
   ) {
     this.teacherId = localStorage.getItem('teacherId') || '';
-    profServ.getAll().subscribe({
+    this.esperas.primera('profesores', this.profServ.getAll()).subscribe({
       next: (response) => {
         // Safe filtering of Coordinator ID 16 instead of unstable shift()
+        this.isLoading = false;
         this.recibir(response);
         this.matServ.getAll().subscribe(() => this.cargarHoras());
       },
       error: (error) => {
+        this.isLoading = false;
         console.error('Error al cargar profesores:', error);
       }
     });

@@ -10,7 +10,8 @@
   <div class="mesa">
     <section class="panel lista" aria-labelledby="t-mat">
       <h2 id="t-mat">Materia</h2>
-      <div class="lista__scroll">
+      <app-esqueleto class="lista__espera" *ngIf="isLoading" tipo="lista" mensaje="Cargando materias"></app-esqueleto>
+      <div class="lista__scroll" appEntrada *ngIf="!isLoading">
         <app-card-complete *ngFor="let mat of materias"
           [curso]="{ materia: mat, profr: cursoSelected.profr, grupo: grupoSelected }"
           [(cursoSelected)]="cursoSelected"
@@ -22,7 +23,8 @@
 
     <section class="panel lista" aria-labelledby="t-prof">
       <h2 id="t-prof">Docente</h2>
-      <div class="lista__scroll">
+      <app-esqueleto class="lista__espera" *ngIf="isLoading" tipo="lista" mensaje="Cargando docentes"></app-esqueleto>
+      <div class="lista__scroll" appEntrada *ngIf="!isLoading">
         <app-profesor-line-selector *ngFor="let prof of profesores"
           [prof]="prof" [especialidad]="nombreEspecialidad(prof.specialism)"
           [(cursoSelected)]="cursoSelected"
