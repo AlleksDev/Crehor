@@ -4,6 +4,7 @@ import { Observable, of, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { Iuser } from '../interface/iuser';
 import { Router } from '@angular/router';
+import { API_URL, respaldo } from '../../services/api';
 import { OfflineDbService } from '../../services/offline-db.service';
 import { OfflineStateService } from '../../services/offline-state.service';
 
@@ -11,7 +12,7 @@ import { OfflineStateService } from '../../services/offline-state.service';
   providedIn: 'root',
 })
 export class UserService {
-  url: string = 'http://localhost:3000';
+  url: string = API_URL;
 
   constructor(
     private http: HttpClient,
@@ -41,17 +42,11 @@ export class UserService {
       username: user.name,
       password: user.password,
     }).pipe(
-      catchError(error => {
-        console.warn('UserService API down on login, attempting LocalStorage verification', error);
-        this.offlineState.setOffline(true);
-        // Intentar loguear localmente
-        const response = this.offlineDb.login(user.name, user.password);
-        return of(response);
-      })
+      catchError(error => respaldo(error, this.offlineState, () => this.offlineDb.login(user.name, user.password)))
     );
   }
 
-  register(user: Iuser): Observable<any> {
+  register(user: Iuser, fullName = ''): Observable<any> {
     if (this.offlineState.currentStatus) {
       try {
         const response = this.offlineDb.register(user.name, user.password);
@@ -64,13 +59,9 @@ export class UserService {
     return this.http.post(`${this.url}/users`, {
       username: user.name,
       password: user.password,
+      fullName,
     }).pipe(
-      catchError(error => {
-        console.warn('UserService API down on register, falling back to LocalStorage', error);
-        this.offlineState.setOffline(true);
-        const response = this.offlineDb.register(user.name, user.password);
-        return of(response);
-      })
+      catchError(error => respaldo(error, this.offlineState, () => this.offlineDb.register(user.name, user.password)))
     );
   }
 

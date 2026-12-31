@@ -1,6 +1,7 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { ProfesorService } from '../services/profesor.service';
 import { Iprofesor } from '../interfaces/Iprofesor';
+import { mensajeDeError } from '../../services/api';
 import { ToastService } from '../../services/toast.service';
 
 @Component({
@@ -34,7 +35,7 @@ export class ConfirmarDeleteComponent {
         this.profesoresChange.emit(updatedList);
       },
       error: (error) => {
-        this.toastService.showError('Ocurrió un error al intentar eliminar el profesor.');
+        this.toastService.showError(mensajeDeError(error, 'Ocurrió un error al intentar eliminar el profesor.'));
         console.error('Error al eliminar:', error);
       }
     });

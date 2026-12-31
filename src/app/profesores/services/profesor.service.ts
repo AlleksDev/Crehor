@@ -3,6 +3,7 @@ import { Iprofesor } from '../interfaces/Iprofesor';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
+import { API_URL, respaldo } from '../../services/api';
 import { OfflineDbService } from '../../services/offline-db.service';
 import { OfflineStateService } from '../../services/offline-state.service';
 
@@ -11,7 +12,7 @@ import { OfflineStateService } from '../../services/offline-state.service';
 })
 export class ProfesorService {
 
-  url: string = 'http://localhost:3000'
+  url: string = API_URL
 
   constructor(
     private _http: HttpClient,
@@ -33,11 +34,7 @@ export class ProfesorService {
 
     const headers = this.createAuthorizationHeader()
     return this._http.get(`${this.url}/teachers/`, { headers }).pipe(
-      catchError(error => {
-        console.warn('ProfesorService API down, falling back to LocalStorage', error);
-        this.offlineState.setOffline(true);
-        return of(this.offlineDb.getTeachers());
-      })
+      catchError(error => respaldo(error, this.offlineState, () => this.offlineDb.getTeachers()))
     );
   }
 
@@ -51,12 +48,7 @@ export class ProfesorService {
     return this._http.post(`${this.url}/register/`, 
                             {username: profesor.name, password: password, isTeacher: true, teacher: profesor}, 
                             { headers }).pipe(
-      catchError(error => {
-        console.warn('ProfesorService API down on add, falling back to LocalStorage', error);
-        this.offlineState.setOffline(true);
-        const newProf = this.offlineDb.addTeacher(profesor, password);
-        return of(newProf);
-      })
+      catchError(error => respaldo(error, this.offlineState, () => this.offlineDb.addTeacher(profesor, password)))
     );
   }
 
@@ -74,12 +66,7 @@ export class ProfesorService {
       specialism: profesor.specialism,
       degree: profesor.degree
     }, { headers }).pipe(
-      catchError(error => {
-        console.warn('ProfesorService API down on edit, falling back to LocalStorage', error);
-        this.offlineState.setOffline(true);
-        const updated = this.offlineDb.editTeacher(index, profesor);
-        return of(updated);
-      })
+      catchError(error => respaldo(error, this.offlineState, () => this.offlineDb.editTeacher(index, profesor)))
     );
   }
 
@@ -91,12 +78,10 @@ export class ProfesorService {
 
     const headers = this.createAuthorizationHeader()
     return this._http.delete(`${this.url}/teachers/${index}`, { headers }).pipe(
-      catchError(error => {
-        console.warn('ProfesorService API down on delete, falling back to LocalStorage', error);
-        this.offlineState.setOffline(true);
+      catchError(error => respaldo(error, this.offlineState, () => {
         this.offlineDb.deleteTeacher(index);
-        return of({ success: true });
-      })
+        return { success: true };
+      }))
     );
   }
 }

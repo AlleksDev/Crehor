@@ -3,6 +3,7 @@ import { Iespecialidad } from '../interfaces/iespecialidad';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
+import { API_URL, respaldo } from '../../services/api';
 import { OfflineDbService } from '../../services/offline-db.service';
 import { OfflineStateService } from '../../services/offline-state.service';
 
@@ -10,7 +11,7 @@ import { OfflineStateService } from '../../services/offline-state.service';
   providedIn: 'root'
 })
 export class EspecialidadService {
-  url: string = 'http://localhost:3000/specialisms/'
+  url: string = `${API_URL}/specialisms/`
 
   constructor(
     private _http: HttpClient,
@@ -32,11 +33,7 @@ export class EspecialidadService {
 
     const headers = this.createAuthorizationHeader()
     return this._http.get<Iespecialidad[]>(this.url, {headers}).pipe(
-      catchError(error => {
-        console.warn('EspecialidadService API down, falling back to LocalStorage', error);
-        this.offlineState.setOffline(true);
-        return of(this.offlineDb.getSpecialisms());
-      })
+      catchError(error => respaldo(error, this.offlineState, () => this.offlineDb.getSpecialisms()))
     );
   }
 }

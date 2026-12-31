@@ -28,7 +28,7 @@
         <tr>
           <th scope="col">Grupo</th>
           <th scope="col">Horario</th>
-          <th scope="col">Inicio de clases</th>
+          <th scope="col" *ngIf="conFecha">Inicio de clases</th>
           <th scope="col" class="num">Horas a la semana</th>
           <th scope="col" class="num">Docentes</th>
           <th scope="col" *ngIf="teacherId === '16'"><span class="solo-lector">Acciones</span></th>
@@ -41,7 +41,7 @@
             <span class="estado estado--bien" *ngIf="grupo.hasSchedule"><app-icono n="ok"></app-icono>Listo</span>
             <span class="estado estado--aviso" *ngIf="!grupo.hasSchedule"><app-icono n="alerta"></app-icono>Pendiente</span>
           </td>
-          <td data-t="Inicio de clases">{{ grupo.startDate || 'Sin fecha' }}</td>
+          <td data-t="Inicio de clases" *ngIf="conFecha">{{ grupo.startDate || 'Sin fecha' }}</td>
           <td data-t="Horas a la semana" class="num">{{ grupo.hours || 0 }}</td>
           <td data-t="Docentes" class="num">{{ grupo.teachers || 0 }}</td>
           <td *ngIf="teacherId === '16'" class="acciones">

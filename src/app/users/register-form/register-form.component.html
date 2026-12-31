@@ -10,7 +10,8 @@
   </div>
   <div class="campo">
     <label for="reg-password">Contraseña</label>
-    <input class="entrada" id="reg-password" type="password" name="password" autocomplete="new-password" [(ngModel)]="registerData.password" (ngModelChange)="checkPasswordMatch()" required>
+    <input class="entrada" id="reg-password" type="password" name="password" autocomplete="new-password" [(ngModel)]="registerData.password" (ngModelChange)="checkPasswordMatch()" required aria-describedby="reg-password-ayuda">
+    <span class="campo__ayuda" id="reg-password-ayuda">Mínimo 6 caracteres</span>
   </div>
   <div class="campo">
     <label for="reg-confirm">Repite la contraseña</label>

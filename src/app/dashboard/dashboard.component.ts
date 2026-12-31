@@ -122,9 +122,6 @@ export class DashboardComponent implements OnInit {
     const porDocente = new Map<string, Map<string, number>>();
     this.profesores.forEach(p => porDocente.set(`${p.name} ${p.lastname}`, new Map()));
 
-    // La API no envía las horas del grupo: se cuentan de su horario
-    grupos.forEach((g, i) => g.hours = horarios[i].length);
-
     horarios.forEach((h, i) => h.forEach(b => {
       porCelda[b.hour - 1]?.[b.day - 1]?.push(`${grupos[i].grade}°${grupos[i].group}: ${b.subject}`);
       const m = porDocente.get(b.teacher) || new Map<string, number>();

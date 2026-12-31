@@ -1,6 +1,7 @@
 import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
 import { GruposService } from '../services/grupos.service';
 import { Igrupo } from '../interfaces/igrupo';
+import { mensajeDeError } from '../../services/api';
 import { ToastService } from '../../services/toast.service';
 
 @Component({
@@ -47,7 +48,7 @@ export class GrupoFormComponent implements OnInit {
             this.update.emit(true);
           },
           (error) => {
-            this.toastService.showError('Ocurrió un error al intentar modificar el grupo.');
+            this.toastService.showError(mensajeDeError(error, 'Ocurrió un error al intentar modificar el grupo.'));
             console.error('Error al editar el grupo:', error);
           }
         );
@@ -60,7 +61,7 @@ export class GrupoFormComponent implements OnInit {
             this.update.emit(true);
           },
           (error) => {
-            this.toastService.showError('Ocurrió un error al intentar agregar el grupo.');
+            this.toastService.showError(mensajeDeError(error, 'Ocurrió un error al intentar agregar el grupo.'));
             console.error('Error al agregar el grupo:', error);
           }
         );

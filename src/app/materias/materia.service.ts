@@ -4,6 +4,7 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
 import { catchError, tap } from 'rxjs/operators';
 import { ColorMateriaService } from '../shared/color-materia.service';
+import { API_URL, respaldo } from '../services/api';
 import { OfflineDbService } from '../services/offline-db.service';
 import { OfflineStateService } from '../services/offline-state.service';
 
@@ -11,7 +12,7 @@ import { OfflineStateService } from '../services/offline-state.service';
   providedIn: 'root'
 })
 export class MateriaService {
-  url: string = 'http://localhost:3000/subjects/'
+  url: string = `${API_URL}/subjects/`
 
   constructor(
     private _http: HttpClient,
@@ -38,11 +39,7 @@ export class MateriaService {
 
     const headers = this.createAuthorizationHeader()
     return this._http.get(this.url, { headers }).pipe(
-      catchError(error => {
-        console.warn('MateriaService API down, falling back to LocalStorage', error);
-        this.offlineState.setOffline(true);
-        return of(this.offlineDb.getSubjects());
-      })
+      catchError(error => respaldo(error, this.offlineState, () => this.offlineDb.getSubjects()))
     );
   }
 
@@ -54,12 +51,7 @@ export class MateriaService {
 
     const headers = this.createAuthorizationHeader()
     return this._http.post(this.url, materia, { headers }).pipe(
-      catchError(error => {
-        console.warn('MateriaService API down on add, falling back to LocalStorage', error);
-        this.offlineState.setOffline(true);
-        const newSubject = this.offlineDb.addSubject(materia);
-        return of(newSubject);
-      })
+      catchError(error => respaldo(error, this.offlineState, () => this.offlineDb.addSubject(materia)))
     );
   }
 
@@ -71,12 +63,7 @@ export class MateriaService {
 
     const headers = this.createAuthorizationHeader()
     return this._http.put(`${this.url}${index}`, materia, { headers }).pipe(
-      catchError(error => {
-        console.warn('MateriaService API down on edit, falling back to LocalStorage', error);
-        this.offlineState.setOffline(true);
-        const updated = this.offlineDb.editSubject(index, materia);
-        return of(updated);
-      })
+      catchError(error => respaldo(error, this.offlineState, () => this.offlineDb.editSubject(index, materia)))
     );
   }
 
@@ -88,12 +75,10 @@ export class MateriaService {
 
     const headers = this.createAuthorizationHeader()
     return this._http.delete(`${this.url}${index}`, { headers }).pipe(
-      catchError(error => {
-        console.warn('MateriaService API down on delete, falling back to LocalStorage', error);
-        this.offlineState.setOffline(true);
+      catchError(error => respaldo(error, this.offlineState, () => {
         this.offlineDb.deleteSubject(index);
-        return of({ success: true });
-      })
+        return { success: true };
+      }))
     );
   }
 }

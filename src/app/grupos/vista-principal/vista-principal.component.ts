@@ -1,7 +1,8 @@
 import { Component, OnInit } from '@angular/core';
 import { Igrupo } from '../interfaces/igrupo';
 import { GruposService } from '../services/grupos.service';
-import { HorarioService } from '../../horario/services/horario.service';
+import { CargaService } from '../../services/carga.service';
+import { mensajeDeError } from '../../services/api';
 import { ToastService } from '../../services/toast.service';
 
 @Component({
@@ -16,6 +17,7 @@ export class VistaPrincipalComponent implements OnInit {
   teacherId: string = ''
   searchQuery: string = ''
 
+  isLoading = true
   editingGroup: Igrupo | null = null
   deleteModalVisible: boolean = false
   selectedGroupForDelete: Igrupo | null = null
@@ -23,7 +25,7 @@ export class VistaPrincipalComponent implements OnInit {
   constructor(
     private grpSrv: GruposService,
     private toastService: ToastService,
-    private horServ: HorarioService
+    private carga: CargaService
   ){}
 
   ngOnInit(){
@@ -41,19 +43,19 @@ export class VistaPrincipalComponent implements OnInit {
     );
   }
 
+  /** El servidor no maneja fecha de inicio; la columna solo aparece si hay alguna */
+  get conFecha(): boolean {
+    return this.grupos.some(g => g.startDate);
+  }
+
   loadGroups(): void {
-    this.grpSrv.getAll().subscribe({
+    this.carga.primera('grupos', this.grpSrv.getAll()).subscribe({
       next: (data) => {
         this.grupos = data;
-        // La API no envía horas ni docentes por grupo: se cuentan de su horario
-        this.grupos.filter(g => g.hasSchedule).forEach(g =>
-          this.horServ.getHorario(g.id.toString()).subscribe(h => {
-            g.hours = h.length;
-            g.teachers = new Set(h.map(b => b.teacher)).size;
-          })
-        );
+        this.isLoading = false;
       },
       error: (error) => {
+        this.isLoading = false;
         console.error('Error al obtener los grupos:', error);
         this.toastService.showError('No se pudieron cargar los grupos escolares.');
       }
@@ -98,7 +100,7 @@ export class VistaPrincipalComponent implements OnInit {
         },
         error: (error) => {
           console.error('Error al eliminar el grupo:', error);
-          this.toastService.showError('Ocurrió un error al intentar eliminar el grupo.');
+          this.toastService.showError(mensajeDeError(error, 'Ocurrió un error al intentar eliminar el grupo.'));
         }
       });
     }

@@ -1,6 +1,7 @@
 import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
 import { Imateria } from '../interfaces/imateria';
 import { MateriaService } from '../materia.service';
+import { mensajeDeError } from '../../services/api';
 import { ToastService } from '../../services/toast.service';
 
 @Component({
@@ -79,7 +80,7 @@ export class MateriaFormComponent implements OnInit {
           this.updateChange.emit(true);
         },
         error: (error) => {
-          this.toastService.showError('Error al registrar la materia.');
+          this.toastService.showError(mensajeDeError(error, 'Error al registrar la materia.'));
           console.error(error);
         }
       });
@@ -90,7 +91,7 @@ export class MateriaFormComponent implements OnInit {
           this.updateChange.emit(true);
         },
         error: (error) => {
-          this.toastService.showError('Error al actualizar la materia.');
+          this.toastService.showError(mensajeDeError(error, 'Error al actualizar la materia.'));
           console.error(error);
         }
       });

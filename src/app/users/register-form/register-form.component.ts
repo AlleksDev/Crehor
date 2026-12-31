@@ -1,6 +1,7 @@
 import { Component, EventEmitter, Output } from '@angular/core';
 import { UserService } from '../services/user.service';
 import { Iuser } from '../interface/iuser';
+import { mensajeDeError } from '../../services/api';
 import { ToastService } from '../../services/toast.service';
 
 interface IRegisterForm {
@@ -67,6 +68,11 @@ export class RegisterFormComponent {
       return;
     }
 
+    if (this.registerData.password.length < 6) {
+      this.toastService.showWarning('La contraseña debe tener al menos 6 caracteres.');
+      return;
+    }
+
     this.isSubmitting = true;
 
     // Mapea al modelo Iuser que espera el servicio
@@ -77,7 +83,7 @@ export class RegisterFormComponent {
       idTeacher: 0
     };
 
-    this.userService.register(newUser).subscribe({
+    this.userService.register(newUser, this.registerData.fullName).subscribe({
       next: () => {
         this.isSubmitting = false;
         this.registerSuccess = true;
@@ -86,7 +92,7 @@ export class RegisterFormComponent {
       },
       error: (err) => {
         this.isSubmitting = false;
-        this.registerError = 'Hubo un error al crear la cuenta. Intenta de nuevo.';
+        this.registerError = mensajeDeError(err, 'No se pudo crear la cuenta. Intenta de nuevo.');
         this.toastService.showError(this.registerError);
         console.error('Error en registro:', err);
       }

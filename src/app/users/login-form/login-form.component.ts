@@ -1,4 +1,5 @@
 import { Component, EventEmitter, Output } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { Iuser } from '../interface/iuser';
 import { UserService } from '../services/user.service';
@@ -66,7 +67,9 @@ export class LoginFormComponent {
         }
       },
       error => {
-        this.toastService.showError('El correo o la contraseña no coinciden. Revísalos e intenta otra vez.');
+        this.toastService.showError(error instanceof HttpErrorResponse && error.status !== 401
+          ? 'El servidor no pudo iniciar tu sesión. Intenta de nuevo en un momento.'
+          : 'El correo o la contraseña no coinciden. Revísalos e intenta otra vez.');
         this.isSubmitting = false;
       }
     );

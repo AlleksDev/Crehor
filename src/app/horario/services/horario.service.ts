@@ -4,6 +4,7 @@ import { Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { Horario } from '../interfaces/horario';
+import { API_URL, respaldo } from '../../services/api';
 import { OfflineDbService } from '../../services/offline-db.service';
 import { OfflineStateService } from '../../services/offline-state.service';
 
@@ -11,7 +12,7 @@ import { OfflineStateService } from '../../services/offline-state.service';
   providedIn: 'root'
 })
 export class HorarioService {
-  url: string = 'http://localhost:3000'
+  url: string = API_URL
 
   constructor(
     private http: HttpClient,
@@ -34,12 +35,10 @@ export class HorarioService {
 
     const headers = this.createAuthorizationHeader()
     return this.http.post(`${this.url}/schedules/${id}`, horario, { headers }).pipe(
-      catchError(error => {
-        console.warn('HorarioService API down on add, falling back to LocalStorage', error);
-        this.offlineState.setOffline(true);
+      catchError(error => respaldo(error, this.offlineState, () => {
         this.offlineDb.saveSchedule(id, horario);
-        return of({ success: true });
-      })
+        return { success: true };
+      }))
     );
   }
 
@@ -50,11 +49,7 @@ export class HorarioService {
 
     const headers = this.createAuthorizationHeader()
     return this.http.get<IHorarioShow[]>(`${this.url}/schedules/${id}`, { headers }).pipe(
-      catchError(error => {
-        console.warn('HorarioService API down on get, falling back to LocalStorage', error);
-        this.offlineState.setOffline(true);
-        return of(this.offlineDb.getSchedules(id));
-      })
+      catchError(error => respaldo(error, this.offlineState, () => this.offlineDb.getSchedules(id)))
     );
   }
 
@@ -65,11 +60,7 @@ export class HorarioService {
 
     const headers = this.createAuthorizationHeader()
     return this.http.get<IHorarioShow[]>(`${this.url}/schedules/teacher/${id}`, { headers }).pipe(
-      catchError(error => {
-        console.warn('HorarioService API down on getByTeacher, falling back to LocalStorage', error);
-        this.offlineState.setOffline(true);
-        return of(this.offlineDb.getSchedulesByTeacher(id));
-      })
+      catchError(error => respaldo(error, this.offlineState, () => this.offlineDb.getSchedulesByTeacher(id)))
     );
   }
 }

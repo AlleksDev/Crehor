@@ -3,6 +3,7 @@ import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
 import { ProfesorService } from '../services/profesor.service';
 import { Iespecialidad } from '../interfaces/iespecialidad';
 import { EspecialidadService } from '../services/especialidad.service';
+import { mensajeDeError } from '../../services/api';
 import { ToastService } from '../../services/toast.service';
 
 @Component({
@@ -89,13 +90,15 @@ export class FormProfesorComponent implements OnInit {
 
       this.profServ.add(auxProf, this.password).subscribe({
         next: (respuesta) => {
-          this.toastService.showSuccess('Profesor registrado con éxito.');
+          this.toastService.showSuccess(respuesta.username
+            ? `${respuesta.name} ya puede entrar con ${respuesta.username}`
+            : 'Profesor registrado con éxito.');
           this.profesores = [...this.profesores, respuesta];
           this.profesoresChange.emit(this.profesores);
           this.visibleChange.emit(false);
         },
         error: (error) => {
-          this.toastService.showError('Error al registrar el profesor.');
+          this.toastService.showError(mensajeDeError(error, 'Error al registrar el profesor.'));
           console.error('Error al agregar:', error);
         }
       });
@@ -118,7 +121,7 @@ export class FormProfesorComponent implements OnInit {
           this.visibleChange.emit(false);
         },
         error: (error) => {
-          this.toastService.showError('Error al actualizar el profesor.');
+          this.toastService.showError(mensajeDeError(error, 'Error al actualizar el profesor.'));
           console.error(error);    
         }
       });

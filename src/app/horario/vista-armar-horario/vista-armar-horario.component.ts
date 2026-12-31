@@ -5,6 +5,7 @@ import { Igrupo } from '../../grupos/interfaces/igrupo';
 import { GruposService } from '../../grupos/services/grupos.service';
 import { HorarioService } from '../services/horario.service';
 import { Horario } from '../interfaces/horario';
+import { mensajeDeError } from '../../services/api';
 import { ToastService } from '../../services/toast.service';
 
 @Component({
@@ -95,7 +96,7 @@ export class VistaArmarHorarioComponent implements OnInit {
         this._router.navigate(['/horarios']);
       },
       error: (error) => {
-        this.toastService.showError('Error al guardar el horario escolar.');
+        this.toastService.showError(mensajeDeError(error, 'Error al guardar el horario escolar.'));
         console.error('Error al guardar horario:', error);
       }
     });

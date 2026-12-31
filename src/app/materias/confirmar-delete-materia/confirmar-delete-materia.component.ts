@@ -1,5 +1,6 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { MateriaService } from '../materia.service';
+import { mensajeDeError } from '../../services/api';
 import { ToastService } from '../../services/toast.service';
 
 @Component({
@@ -33,7 +34,7 @@ export class ConfirmarDeleteMateriaComponent {
         this.updateChange.emit(true);
       },
       error: (error) => {
-        this.toastService.showError('Ocurrió un error al intentar eliminar la materia.');
+        this.toastService.showError(mensajeDeError(error, 'Ocurrió un error al intentar eliminar la materia.'));
         console.error('Error al eliminar materia:', error);
       }
     });

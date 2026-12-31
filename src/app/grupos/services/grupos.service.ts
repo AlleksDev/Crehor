@@ -3,6 +3,7 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { Igrupo } from '../interfaces/igrupo';
+import { API_URL, respaldo } from '../../services/api';
 import { OfflineDbService } from '../../services/offline-db.service';
 import { OfflineStateService } from '../../services/offline-state.service';
 
@@ -11,7 +12,7 @@ import { OfflineStateService } from '../../services/offline-state.service';
 })
 export class GruposService {
 
-  url: string = 'http://localhost:3000/groups/'
+  url: string = `${API_URL}/groups/`
 
   constructor(
     private _http: HttpClient,
@@ -33,11 +34,7 @@ export class GruposService {
 
     const headers = this.createAuthorizationHeader()
     return this._http.get(this.url, { headers }).pipe(
-      catchError(error => {
-        console.warn('GruposService API down, falling back to LocalStorage', error);
-        this.offlineState.setOffline(true);
-        return of(this.offlineDb.getGroups());
-      })
+      catchError(error => respaldo(error, this.offlineState, () => this.offlineDb.getGroups()))
     );
   }
 
@@ -49,12 +46,7 @@ export class GruposService {
 
     const headers = this.createAuthorizationHeader()
     return this._http.post(this.url, grupo, { headers }).pipe(
-      catchError(error => {
-        console.warn('GruposService API down on add, falling back to LocalStorage', error);
-        this.offlineState.setOffline(true);
-        const newGroup = this.offlineDb.addGroup(grupo);
-        return of(newGroup);
-      })
+      catchError(error => respaldo(error, this.offlineState, () => this.offlineDb.addGroup(grupo)))
     );
   }
 
@@ -66,12 +58,7 @@ export class GruposService {
 
     const headers = this.createAuthorizationHeader();
     return this._http.put(`${this.url}${id}`, grupo, { headers }).pipe(
-      catchError(error => {
-        console.warn('GruposService API down on edit, falling back to LocalStorage', error);
-        this.offlineState.setOffline(true);
-        const updated = this.offlineDb.editGroup(id, grupo);
-        return of(updated);
-      })
+      catchError(error => respaldo(error, this.offlineState, () => this.offlineDb.editGroup(id, grupo)))
     );
   }
 
@@ -83,12 +70,10 @@ export class GruposService {
 
     const headers = this.createAuthorizationHeader();
     return this._http.delete(`${this.url}${id}`, { headers }).pipe(
-      catchError(error => {
-        console.warn('GruposService API down on delete, falling back to LocalStorage', error);
-        this.offlineState.setOffline(true);
+      catchError(error => respaldo(error, this.offlineState, () => {
         this.offlineDb.deleteGroup(id);
-        return of({ message: 'Deleted' });
-      })
+        return { message: 'Deleted' };
+      }))
     );
   }
 }
