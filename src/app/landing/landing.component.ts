@@ -2,16 +2,18 @@ import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CompartidoModule } from '../shared/compartido.module';
 import { DemoTableroComponent } from './demo-tablero.component';
+import { RevelaDirective } from '../shared/revela.directive';
 import { UserService } from '../users/services/user.service';
 
 @Component({
   selector: 'app-landing',
   standalone: true,
-  imports: [RouterLink, CompartidoModule, DemoTableroComponent],
+  imports: [RouterLink, CompartidoModule, DemoTableroComponent, RevelaDirective],
   templateUrl: './landing.component.html',
   styleUrl: './landing.component.css'
 })
 export class LandingComponent {
+  readonly titulo = 'El horario de toda la escuela, sin choques'.split(' ');
   menuAbierto = false;
   readonly anio = new Date().getFullYear();
 

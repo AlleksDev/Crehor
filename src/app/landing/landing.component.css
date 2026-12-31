@@ -1,4 +1,4 @@
-:host { display: block; --aire: clamp(72px, 10vw, 136px); }
+:host { display: block; overflow-x: clip; --aire: clamp(72px, 10vw, 136px); }
 .ancho { width: min(1240px, 100% - 2 * clamp(18px, 4vw, 48px)); margin-inline: auto; }
 h2 { font-size: clamp(2rem, 4.2vw, 3.3rem); font-weight: 800; line-height: 1.05; letter-spacing: -.02em; }
 h3 { font-size: 1.4rem; }
@@ -24,7 +24,9 @@ section { scroll-margin-top: 68px; }
 :host-context([data-theme='dark']) .logo__oscuro { display: block; }
 .barra__nav { display: flex; gap: 4px; margin-right: auto; }
 .barra__nav a, .barra__sesion { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; color: inherit; font-weight: 600; text-decoration: none; white-space: nowrap; }
-@media (hover: hover) { .barra__nav a:hover, .barra__sesion:hover { text-decoration: underline; text-decoration-thickness: 2px; } }
+.barra__nav a, .barra__sesion { position: relative; }
+.barra__nav a::after, .barra__sesion::after { content: ''; position: absolute; left: 12px; right: 12px; bottom: 9px; height: 2px; background: currentColor; transform: scaleX(0); transform-origin: right; transition: transform .22s var(--ease-out); }
+@media (hover: hover) { .barra__nav a:hover::after, .barra__sesion:hover::after { transform: scaleX(1); transform-origin: left; } }
 .barra__acc { display: flex; align-items: center; gap: 6px; }
 .barra__menu { display: none; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; font-size: 1.25rem; cursor: pointer; }
 .solo-movil { display: none !important; }
@@ -49,7 +51,7 @@ section { scroll-margin-top: 68px; }
 .excel table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: .95rem; }
 .excel th, .excel td { height: 42px; padding: 4px 10px; border: 1px solid var(--linea); text-align: left; font-weight: 400; color: var(--tinta-2); line-height: 1.2; }
 .excel thead th { height: 34px; font-weight: 600; }
-.excel tr > :first-child { width: 60px; border-left: 0; font-variant-numeric: tabular-nums; }
+.excel tr > :first-child { white-space: nowrap; width: 66px; border-left: 0; font-variant-numeric: tabular-nums; }
 .excel .choque { background: var(--mal-suave); color: var(--mal); font-weight: 700; outline: 2px solid var(--mal); outline-offset: -2px; }
 .hojas__aviso { grid-column: 1 / -1; display: flex; gap: 12px; font-size: 1.1rem; font-weight: 600; color: var(--mal); }
 .hojas__aviso app-icono { margin-top: 3px; }
@@ -146,6 +148,7 @@ details p { padding: 0 40px 24px 0; color: var(--tinta-2); max-width: 66ch; font
   .portada app-demo-tablero { width: 100%; max-width: 820px; }
 }
 @media (max-width: 1060px) {
+  .barra__nav a::after { left: 0; right: auto; width: 32px; }
   .barra__menu { display: grid; }
   .barra__sesion { display: none; }
   .barra__in { gap: 12px; justify-content: space-between; }
@@ -193,3 +196,87 @@ details p { padding: 0 40px 24px 0; color: var(--tinta-2); max-width: 66ch; font
 }
 @media (prefers-reduced-motion: reduce) { .barra__nav, .barra__nav.abierto { transform: none; } details::details-content { transition: none; } }
 @media (max-width: 370px) { .pasos__fig { padding: 16px 12px; } .union { gap: 6px; font-size: .88rem; } .union span { gap: 6px; } .barra app-boton-tema { display: none; } .logo { font-size: 1.4rem; } .barra .boton { font-size: .95rem; padding: 0 10px; } }
+
+/* ════════ Entradas: cada bloque se arma según lo que cuenta ════════
+   .revela lo pone la directiva; sin ella todo es visible desde el inicio */
+.palabra { display: inline-block; }
+.revela:not(.visto) :is(.a-sube, .a-izq, .a-der), .revela.a-sube:not(.visto) { opacity: 0; }
+.visto .a-sube, .visto.a-sube { animation: a-sube .6s var(--ease-out) var(--d, 0ms) backwards; }
+.visto .a-izq { animation: a-izq .65s var(--ease-out) var(--d, 0ms) backwards; }
+.visto .a-der { animation: a-der .65s var(--ease-out) var(--d, 0ms) backwards; }
+@keyframes a-sube { from { opacity: 0; transform: translateY(24px); } }
+@keyframes a-izq { from { opacity: 0; transform: translateX(-40px); } }
+@keyframes a-der { from { opacity: 0; transform: translateX(40px); } }
+
+/* El choque: las dos hojas llegan limpias y luego se descubre la coincidencia */
+.revela:not(.visto) .choque { background: none; color: var(--tinta-2); outline-color: transparent; }
+.visto .choque { animation: descubrir .45s .75s var(--ease-out) backwards; }
+@keyframes descubrir { from { background: transparent; color: var(--tinta-2); outline-color: transparent; } 55% { transform: scale(1.07); } }
+
+/* Paso 1: materia y docente se juntan, y el eslabón cierra */
+.visto .union > span:first-child { animation: a-izq .5s .15s var(--ease-out) backwards; }
+.visto .union > span:last-child { animation: a-der .5s .15s var(--ease-out) backwards; }
+.visto .union app-icono { animation: brota .3s .5s var(--ease-out) backwards; }
+.visto .union:nth-child(2) > * { animation-delay: .27s; } .visto .union:nth-child(2) app-icono { animation-delay: .62s; }
+.visto .union:nth-child(3) > * { animation-delay: .39s; } .visto .union:nth-child(3) app-icono { animation-delay: .74s; }
+@keyframes brota { from { opacity: 0; transform: scale(.6); } }
+
+/* Paso 2: las clases caen y al final aparece el hueco donde va la siguiente */
+.visto .cuadro i { animation: cae .45s var(--ease-out) backwards; }
+.visto .cuadro i:nth-child(1) { animation-delay: .15s; } .visto .cuadro i:nth-child(3) { animation-delay: .25s; }
+.visto .cuadro i:nth-child(6) { animation-delay: .35s; } .visto .cuadro i:nth-child(8) { animation-delay: .45s; }
+.visto .cuadro i:nth-child(9) { animation-delay: .5s; } .visto .cuadro i:nth-child(11) { animation-delay: .55s; }
+.visto .cuadro .poner { animation: brota .35s .8s var(--ease-out) backwards; }
+@keyframes cae { from { opacity: 0; transform: translateY(-22px); } }
+
+/* Paso 3: la hoja sale de la impresora */
+.visto .papel { animation: imprime .8s .25s var(--ease-out) backwards; }
+@keyframes imprime { from { transform: translateY(105%); } }
+
+/* Ventajas: cada figura hace lo que dice su texto */
+.revela:not(.visto) .fig { opacity: 0; }
+.visto .hueco-ray { animation: barrer .55s .2s var(--ease-out) backwards; }
+.visto .cuenta i.l { animation: brota .25s calc(.2s + var(--k, 0) * 90ms) var(--ease-out) backwards; }
+.cuenta i:nth-child(2) { --k: 1; } .cuenta i:nth-child(3) { --k: 2; } .cuenta i:nth-child(4) { --k: 3; }
+.visto .fichas i, .visto .cargas i { animation: barrer .5s .2s var(--ease-out) backwards; }
+.visto :is(.fichas, .cargas) i:nth-child(2) { animation-delay: .29s; } .visto :is(.fichas, .cargas) i:nth-child(3) { animation-delay: .38s; }
+.visto .sinred { animation: a-der .5s .2s var(--ease-out) backwards; }
+.visto .roles__sem app-mini-semana, .visto .papel app-mini-semana { display: block; animation: bajar .8s .3s var(--ease-out) backwards; }
+.roles__sem app-mini-semana { display: block; height: 100%; }
+@keyframes barrer { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes bajar { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+
+/* ════════ Respuesta al puntero y al toque ════════ */
+.logo img { transition: transform .3s var(--ease-out); }
+.excel tbody tr { transition: background-color .15s ease; }
+.excel { transition: border-color .15s ease; }
+.pasos__fig, .roles__sem { transition: border-color .2s ease; }
+.papel, .union app-icono, .cuadro .poner, .roles__sem app-mini-semana, .fichas i, .cargas i, .cuenta i, .sinred app-icono { transition: transform .3s var(--ease-out), background-color .2s ease; }
+.ventajas h3 { transition: color .15s ease; }
+.pie nav a, .pie nav button { transition: color .15s ease, translate .2s var(--ease-out); }
+summary { transition: color .15s ease; }
+.portada__enlace { transition: text-underline-offset .2s ease; }
+:is(.barra__nav a, .barra__sesion, .portada__enlace, .pie nav a, .pie nav button, .logo, summary):active { opacity: .65; }
+
+@media (hover: hover) {
+  .excel:hover { border-color: var(--tinta-2); }
+  .excel tbody tr:hover { background: var(--panel-2); }
+  :is(.pasos li, .roles article):hover :is(.pasos__fig, .roles__sem) { border-color: var(--linea-fuerte); }
+  .cuadro:hover .poner, .pasos li:hover .poner { background: var(--c0); }
+  .ventajas li:hover h3 { color: var(--enlace); }
+  .portada__enlace:hover { text-underline-offset: 8px; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .logo:hover img { transform: rotate(-8deg) scale(1.06); }
+  .pasos li:hover .papel { transform: translateY(-10px) rotate(-1.5deg); }
+  .pasos li:hover .union app-icono { transform: rotate(-20deg) scale(1.2); }
+  .roles article:hover app-mini-semana { transform: scale(1.02); }
+  .ventajas li:hover .fichas i { transform: translateX(6px); }
+  .ventajas li:hover .fichas i:nth-child(2) { transform: translateX(12px); } .ventajas li:hover .fichas i:nth-child(3) { transform: translateX(18px); }
+  .cargas i { transform-origin: left; } .ventajas li:hover .cargas i { transform: scaleX(1.07); }
+  .ventajas li:hover .cuenta i.l { transform: translateY(-3px); }
+  .ventajas li:hover .sinred app-icono { transform: translateY(-4px); }
+  .pie nav a:hover, .pie nav button:hover { translate: 4px 0; }
+}
+@media (prefers-reduced-motion: reduce) { .barra__nav a::after, .barra__sesion::after { transition: none; } }
+@media print { .revela * { opacity: 1 !important; animation: none !important; } }
