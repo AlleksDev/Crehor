@@ -1,0 +1,27 @@
+:host { display: block; min-width: 0; }
+.demo { padding: 18px; border-radius: 16px; background: var(--panel); color: var(--tinta); box-shadow: var(--sombra); --alto-hora: 60px; }
+.demo__cab { display: flex; align-items: baseline; gap: 14px; }
+.demo__grupo { font: 800 1.9rem/1 var(--titulos); }
+.demo__ej { color: var(--tinta-2); font-size: .95rem; }
+.demo__clases { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 14px 0; }
+.demo__clases button { display: flex; align-items: center; gap: 9px; min-height: 52px; padding: 6px 10px; border: 1.5px solid var(--linea); border-radius: var(--r-control); background: var(--panel); text-align: left; line-height: 1.2; cursor: pointer; }
+.demo__clases button:hover { border-color: var(--linea-fuerte); }
+.demo__clases button[aria-pressed='true'] { border-color: var(--sol); outline: 1.5px solid var(--sol); background: var(--aviso-suave); }
+.demo__clases button:focus-visible { outline: 3px solid var(--foco); }
+.demo__clases small { display: block; font-size: .85rem; color: var(--tinta-2); font-variant-numeric: tabular-nums; }
+.demo__msj { display: flex; gap: 10px; align-items: flex-start; min-height: 46px; margin-top: 12px; padding: 10px 12px; border-radius: var(--r-control); background: var(--hueco); font-size: .95rem; line-height: 1.4; }
+.demo__msj app-icono { margin-top: 1px; }
+.demo__msj.choque { background: var(--mal-suave); color: var(--mal); font-weight: 600; }
+
+/* Entrada única: las fichas caen en su lugar al abrir la página */
+@media (prefers-reduced-motion: no-preference) {
+  .demo__tablero ::ng-deep .ficha { animation: caer .5s calc(.25s + var(--orden) * 45ms) cubic-bezier(.16, 1, .3, 1) backwards; }
+  @keyframes caer { from { opacity: 0; transform: translateY(-26px); } }
+}
+@media (max-width: 560px) {
+  .demo { padding: 14px; --alto-hora: 54px; }
+  .demo__cab { flex-wrap: wrap; gap: 4px 12px; }
+  .demo__clases { gap: 6px; }
+  .demo__clases button { flex-direction: column; align-items: flex-start; gap: 5px; padding: 8px; }
+  .demo__clases strong { font-size: .92rem; }
+}
