@@ -32,8 +32,12 @@ Puntaje según la escala técnica de Impeccable (0 a 4 por área).
 - Nuevas: ocupación por día y hora, y horas por docente separadas por materia.
 - Paleta de materias revisada para daltonismo entre colores vecinos. Queda en la banda que exige apoyo adicional, por eso el nombre siempre acompaña al color.
 
+**Con la API**
+- El registro público ya no da permisos de coordinación; la cuenta entra como docente.
+- Solo la falta de servidor activa el modo local. Los errores que responde la API se muestran con su explicación.
+- Los formularios esperan la respuesta: la lista se actualiza y, si algo falla, se conserva lo escrito.
+
 ## Pendiente (fuera del alcance visual)
-- **API:** `POST /users` asigna `teacherId = 16` a todo registro que no sea docente, es decir, cualquiera que cree una cuenta queda como coordinación.
-- **Rutas:** `/panel`, `/grupos` y las demás abren sin sesión; no hay guardas.
-- **Respaldo local:** cualquier error del servidor, incluida una contraseña incorrecta, activa el modo local, y lo guardado ahí no se sincroniza después.
+- **Rutas:** con servidor, una sesión inválida lleva al acceso. En modo local las pantallas siguen abriendo sin sesión; no hay guardas.
+- **Respaldo local:** lo que se guarda sin servidor no se sincroniza después.
 - Hay componentes sin uso: `header`, `grupo-card`, `profesor-line`, `container-profesores`, `vista-visualizar-materias`, `vista-visualizar-profesores`.

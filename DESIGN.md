@@ -43,6 +43,12 @@ Curvas en `styles.css`: `--ease-out` (entra y sale), `--ease-in-out` (se mueve e
 | Ficha colocada | escala .95 a 1, 160 ms. Quitar es inmediato |
 | Hora ocupada | sacudida de 4 px, 240 ms |
 | Tema | fundido de 200 ms |
-| Barras del panel | crecen solo en la primera visita |
+| Panel, primera visita | el mapa se enciende en diagonal y las barras crecen |
+| Contenido de una sección | cada elemento entra 45 ms después del anterior (`appEntrada`), solo al cargar |
+| Tablero de consulta y portada | las fichas caen en su lugar (`[entrada]="true"`) |
+| Portada al bajar | cada figura hace lo que dice su texto (`appRevela` y las clases `a-sube`, `a-izq`, `a-der`) |
 
-Sin animar a propósito: búsqueda, filtros, filas de tablas y datos al recargar. Con movimiento reducido se quitan desplazamientos y escalas, y quedan los fundidos. Los estados `:hover` solo existen con puntero real.
+Sin animar a propósito: búsqueda, filtros y datos al recargar. Con movimiento reducido se quitan desplazamientos y escalas, y quedan los fundidos. Los estados `:hover` solo existen con puntero real.
+
+## Carga
+`app-esqueleto` tiene una estructura por tipo de pantalla. En modo local los datos son inmediatos, así que `CargaService` da 480 ms la primera vez que se abre cada sección; con servidor no agrega espera.
