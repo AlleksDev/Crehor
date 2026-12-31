@@ -1,9 +1,11 @@
-import { NgModule } from '@angular/core';
+import { LOCALE_ID, NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { HttpClientModule } from '@angular/common/http';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
-import { CommonModule } from '@angular/common';
+import { CommonModule, registerLocaleData } from '@angular/common';
+import localeEsMx from '@angular/common/locales/es-MX';
+import { CompartidoModule } from './shared/compartido.module';
 import { MateriasModule } from './materias/materias.module';
 import { ProfesoresModule } from "./profesores/profesores.module";
 import { HorarioModule } from "./horario/horario.module";
@@ -12,6 +14,8 @@ import { ToastComponent } from './standalone/toast/toast.component';
 import { FormsModule } from '@angular/forms';
 import { UsersModule } from './users/users.module';
 import { DashboardComponent } from './dashboard/dashboard.component';
+
+registerLocaleData(localeEsMx);
 
 @NgModule({
   declarations: [
@@ -29,9 +33,10 @@ import { DashboardComponent } from './dashboard/dashboard.component';
     ToastComponent,
     CommonModule,
     FormsModule,
-    UsersModule
+    UsersModule,
+    CompartidoModule
   ],
-  providers: [],
+  providers: [{ provide: LOCALE_ID, useValue: 'es-MX' }],
   bootstrap: [AppComponent]
 })
 export class AppModule { }

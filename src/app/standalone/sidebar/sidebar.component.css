@@ -1,239 +1,26 @@
-/* ══════════════════════════════════════════════════════════
-   SIDEBAR — Barra de navegación lateral fija
-   ══════════════════════════════════════════════════════════ */
+:host { display: contents; }
+.riel { position: sticky; top: 0; height: 100dvh; display: flex; flex-direction: column; padding: 24px 14px 16px; background: var(--riel); color: var(--riel-tinta); overflow-y: auto; --foco: var(--sol); }
+.riel__marca { display: inline-flex; align-items: center; gap: 11px; padding: 0 10px; color: inherit; text-decoration: none; font: 800 1.6rem/1 var(--titulos); letter-spacing: -.01em; }
+.riel__nav { display: grid; gap: 4px; margin-top: 34px; }
+.riel__nav a { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: var(--r-control); color: var(--riel-tinta-2); text-decoration: none; font-weight: 600; transition: background-color .15s, color .15s; }
+.riel__nav a:hover { background: var(--riel-hover); color: var(--riel-tinta); }
+.riel__nav a.activo { background: var(--sol); color: var(--sol-tinta); }
+.riel__pie { margin-top: auto; padding-top: 24px; }
+.riel__estado { display: flex; gap: 10px; padding: 0 12px 14px; font-size: .88rem; line-height: 1.4; color: var(--riel-tinta-2); }
+.riel__estado strong { display: block; color: var(--riel-tinta); }
+.riel__estado app-icono { margin-top: 1px; }
+.riel__botones { display: flex; align-items: center; gap: 2px; border-top: 1px solid rgba(255, 255, 255, .2); padding-top: 10px; }
+.riel__salir { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; padding: 0 10px; border: 0; border-radius: var(--r-control); background: none; color: inherit; font-weight: 600; font-size: .95rem; white-space: nowrap; cursor: pointer; }
+.riel__salir:hover { background: var(--riel-hover); }
 
-.sidebar {
-  width: var(--crehor-sidebar-width);
-  min-height: 100vh;
-  background-color: var(--crehor-sidebar-bg);
-  border-right: 1px solid var(--crehor-sidebar-border);
-  display: flex;
-  flex-direction: column;
-  flex-shrink: 0;
-  position: sticky;
-  top: 0;
-  align-self: flex-start;
-  height: 100vh;
-  box-sizing: border-box;
-  overflow-y: auto;
-}
-
-/* ── Logo ── */
-.sidebar__logo-wrapper {
-  display: flex;
-  align-items: center;
-  gap: 0.1rem;
-  padding: 1.5rem 1.5rem 1rem;
-  font-family: 'Times New Roman', Times, serif;
-  font-size: 1.65rem;
-  font-weight: 600;
-  color: var(--crehor-logo);
-  border-bottom: 1px solid var(--crehor-sidebar-border);
-}
-
-.sidebar__logo {
-  width: 48px;
-  height: auto;
-  display: block;
-  user-select: none;
-}
-
-/* ── Navegación ── */
-.sidebar__nav {
-  flex: 1;
-  padding: 1rem 0.75rem;
-}
-
-.sidebar__nav-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-}
-
-.sidebar__nav-item {
-  width: 100%;
-}
-
-.sidebar__nav-link {
-  display: flex;
-  align-items: center;
-  gap: 0.85rem;
-  padding: 0.7rem 1rem;
-  border-radius: 10px;
-  color: var(--crehor-nav-text);
-  text-decoration: none;
-  font-size: 0.92rem;
-  font-weight: 500;
-  transition: background-color 0.15s ease, color 0.15s ease;
-  cursor: pointer;
-}
-
-.sidebar__nav-link:hover {
-  background-color: var(--crehor-nav-hover-bg);
-  color: var(--crehor-nav-active-color);
-}
-
-/* Estado activo aplicado por routerLinkActive */
-.sidebar__nav-link--active {
-  background-color: var(--crehor-nav-active-bg);
-  color: var(--crehor-nav-active-color);
-  font-weight: 700;
-}
-
-.sidebar__nav-icon {
-  font-size: 1rem;
-  width: 1.1rem;
-  text-align: center;
-  flex-shrink: 0;
-}
-
-.sidebar__nav-label {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-/* ── Footer / Logout ── */
-.sidebar__footer {
-  padding: 1rem 0.75rem 1.5rem;
-  border-top: 1px solid var(--crehor-sidebar-border);
-}
-
-.sidebar__logout-btn {
-  display: flex;
-  align-items: center;
-  gap: 0.85rem;
-  width: 100%;
-  padding: 0.7rem 1rem;
-  border: none;
-  border-radius: 10px;
-  background: transparent;
-  color: var(--crehor-accion-delete);
-  font-size: 0.92rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background-color 0.15s ease;
-  font-family: inherit;
-}
-
-.sidebar__logout-btn:hover {
-  background-color: var(--crehor-logout-hover-bg);
-}
-
-/* ==========================================================================
-   RESPONSIVE DESIGN: NATIVE BOTTOM NAVIGATION FOR MOBILE
-   ========================================================================== */
-@media (max-width: 768px) {
-  .sidebar {
-    width: 100%;
-    height: 64px;
-    min-height: 64px;
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    top: auto;
-    flex-direction: row;
-    border-right: none;
-    border-top: 1px solid var(--crehor-sidebar-border);
-    background-color: var(--crehor-sidebar-bg, #ffffff);
-    z-index: 9999;
-    box-shadow: 0 -4px 16px rgba(11, 27, 61, 0.08);
-    overflow: hidden;
-  }
-
-  .sidebar__logo-wrapper {
-    display: none;
-  }
-
-  .sidebar__nav {
-    padding: 0;
-    display: flex;
-    align-items: center;
-    width: 100%;
-    height: 100%;
-  }
-
-  .sidebar__nav-list {
-    flex-direction: row;
-    justify-content: space-around;
-    align-items: center;
-    width: 100%;
-    height: 100%;
-    gap: 0;
-  }
-
-  .sidebar__nav-item {
-    width: auto;
-    flex: 1;
-    display: flex;
-    justify-content: center;
-    height: 100%;
-  }
-
-  .sidebar__nav-link {
-    flex-direction: column;
-    gap: 3px;
-    padding: 6px 4px;
-    font-size: 0.68rem;
-    border-radius: 8px;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    width: 100%;
-    height: 100%;
-    background: transparent;
-  }
-
-  .sidebar__nav-link:hover {
-    background-color: rgba(4, 43, 129, 0.05);
-  }
-
-  .sidebar__nav-link--active {
-    background-color: rgba(4, 43, 129, 0.08);
-    color: var(--crehor-nav-active-color, #042B81);
-  }
-
-  .sidebar__nav-icon {
-    font-size: 1.25rem;
-    margin: 0;
-    width: auto;
-    height: auto;
-  }
-
-  .sidebar__nav-label {
-    display: block;
-    font-size: 0.65rem;
-    font-weight: 600;
-  }
-
-  .sidebar__footer {
-    padding: 0;
-    border-top: none;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: auto;
-    height: 100%;
-    flex-shrink: 0;
-  }
-
-  .sidebar__logout-btn {
-    flex-direction: column;
-    gap: 3px;
-    padding: 6px 12px;
-    font-size: 0.68rem;
-    border-radius: 8px;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    height: 100%;
-    margin: 0;
-  }
-  
-  .sidebar__logout-btn:hover {
-    background-color: rgba(239, 68, 68, 0.08);
-  }
+@media (max-width: 860px) {
+  .riel { position: static; height: auto; flex-direction: row; align-items: center; justify-content: space-between; padding: 8px 8px 8px 12px; overflow: visible; }
+  .riel__marca { padding: 0; font-size: 1.35rem; }
+  .riel__marca img { height: 25px; width: auto; }
+  .riel__pie { margin: 0; padding: 0; }
+  .riel__estado { display: none; }
+  .riel__botones { border: 0; padding: 0; }
+  .riel__salir { font-size: .9rem; }
+  .riel__nav { position: fixed; inset: auto 0 0; z-index: 50; display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; margin: 0; padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); background: var(--riel); border-top: 1px solid rgba(255, 255, 255, .18); }
+  .riel__nav a { flex-direction: column; justify-content: center; gap: 3px; min-height: 52px; padding: 0 2px; font-size: .78rem; line-height: 1; white-space: nowrap; }
 }

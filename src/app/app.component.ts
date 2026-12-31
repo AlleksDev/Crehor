@@ -1,42 +1,26 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component } from '@angular/core';
+import { ViewportScroller } from '@angular/common';
 import { Router, NavigationEnd } from '@angular/router';
-import { OfflineStateService } from './services/offline-state.service';
-import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-root',
   templateUrl: './app.component.html',
   styleUrl: './app.component.css'
 })
-export class AppComponent implements OnInit, OnDestroy {
+export class AppComponent {
   title = 'App-web';
-  /** Muestra el sidebar en todas las rutas excepto login y register */
+  /** Muestra la navegación en todas las rutas excepto portada, login y registro */
   showSidebar: boolean = false;
-  isOffline: boolean = false;
-  private offlineSub: Subscription | null = null;
 
-  private readonly AUTH_ROUTES = ['/login', '/register'];
+  private readonly RUTAS_SIN_MENU = ['/', '/login', '/register'];
 
-  constructor(
-    private router: Router,
-    private offlineState: OfflineStateService
-  ) {
+  constructor(private router: Router, scroller: ViewportScroller) {
+    scroller.setOffset([0, 76]);
     this.router.events.subscribe((event) => {
       if (event instanceof NavigationEnd) {
-        this.showSidebar = !this.AUTH_ROUTES.some(r => event.url.startsWith(r));
+        const ruta = event.urlAfterRedirects.split(/[?#]/)[0] || '/';
+        this.showSidebar = !this.RUTAS_SIN_MENU.includes(ruta);
       }
     });
-  }
-
-  ngOnInit(): void {
-    this.offlineSub = this.offlineState.isOffline$.subscribe(
-      status => this.isOffline = status
-    );
-  }
-
-  ngOnDestroy(): void {
-    if (this.offlineSub) {
-      this.offlineSub.unsubscribe();
-    }
   }
 }

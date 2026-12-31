@@ -1,38 +1,31 @@
-<aside class="sidebar">
+<header class="riel">
+  <a class="riel__marca" [routerLink]="navItems[0].route" aria-label="Crehor, ir al inicio">
+    <img src="crehor-yellow.svg" alt="" width="27" height="30">
+    <span>Crehor</span>
+  </a>
 
-  <!-- Logo -->
-  <div class="sidebar__logo-wrapper">
-    <img
-      src="crehor.svg"
-      alt="CREHOR Logo"
-      class="sidebar__logo"
-    />
-    Crehor
-  </div>
-
-  <!-- Navegación principal -->
-  <nav class="sidebar__nav">
-    <ul class="sidebar__nav-list">
-      <li *ngFor="let item of navItems" class="sidebar__nav-item">
-        <a
-          [routerLink]="item.route"
-          routerLinkActive="sidebar__nav-link--active"
-          [routerLinkActiveOptions]="{ exact: item.route === '/' }"
-          class="sidebar__nav-link"
-        >
-          <i [class]="item.icon" class="sidebar__nav-icon"></i>
-          <span class="sidebar__nav-label">{{ item.label }}</span>
-        </a>
-      </li>
-    </ul>
+  <nav class="riel__nav" aria-label="Principal">
+    <a *ngFor="let item of navItems" [routerLink]="item.route" routerLinkActive="activo" ariaCurrentWhenActive="page">
+      <app-icono [n]="item.icon"></app-icono>
+      <span>{{ item.label }}</span>
+    </a>
   </nav>
 
-  <!-- Cerrar sesión (pegado al fondo) -->
-  <div class="sidebar__footer">
-    <button class="sidebar__logout-btn" (click)="logout()">
-      <i class="fa-solid fa-right-from-bracket sidebar__nav-icon"></i>
-      <span class="sidebar__nav-label">Cerrar Sesión</span>
-    </button>
-  </div>
+  <div class="riel__pie">
+    <p class="riel__estado" *ngIf="offline.isOffline$ | async; else conectado">
+      <app-icono n="sin-red"></app-icono>
+      <span><strong>{{ userService.esDemo ? 'Demo' : 'Sin servidor' }}</strong> Los cambios se guardan en este navegador.</span>
+    </p>
+    <ng-template #conectado>
+      <p class="riel__estado"><app-icono n="red"></app-icono><span>Conectado al servidor</span></p>
+    </ng-template>
 
-</aside>
+    <div class="riel__botones">
+      <app-boton-tema></app-boton-tema>
+      <button type="button" class="riel__salir" (click)="logout()">
+        <app-icono n="salir"></app-icono>
+        <span>{{ userService.esDemo ? 'Salir de la demo' : 'Cerrar sesión' }}</span>
+      </button>
+    </div>
+  </div>
+</header>

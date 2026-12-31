@@ -2,11 +2,12 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ToastService, Toast } from '../../services/toast.service';
 import { Observable } from 'rxjs';
+import { IconoComponent } from '../../shared/icono.component';
 
 @Component({
   selector: 'app-toast-container',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, IconoComponent],
   templateUrl: './toast.component.html',
   styleUrl: './toast.component.css'
 })
@@ -26,14 +27,14 @@ export class ToastComponent implements OnInit {
   getIcon(type: Toast['type']): string {
     switch (type) {
       case 'success':
-        return 'fa-solid fa-circle-check';
+        return 'ok-circulo';
       case 'error':
-        return 'fa-solid fa-circle-xmark';
+        return 'error';
       case 'warning':
-        return 'fa-solid fa-triangle-exclamation';
+        return 'alerta';
       case 'info':
       default:
-        return 'fa-solid fa-circle-info';
+        return 'info';
     }
   }
 }

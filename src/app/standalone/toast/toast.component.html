@@ -1,23 +1,9 @@
-<div class="toast-wrapper">
-  <div
-    *ngFor="let toast of toasts$ | async"
-    [class]="'toast-card toast-card--' + toast.type"
-    role="alert"
-  >
-    <div class="toast-card__icon-container">
-      <i [class]="getIcon(toast.type) + ' toast-card__icon'"></i>
-    </div>
-    
-    <div class="toast-card__content">
-      <p class="toast-card__message">{{ toast.message }}</p>
-    </div>
-
-    <button
-      class="toast-card__close-btn"
-      (click)="remove(toast.id)"
-      aria-label="Cerrar"
-    >
-      <i class="fa-solid fa-xmark"></i>
+<div class="avisos" aria-live="polite">
+  <div *ngFor="let toast of toasts$ | async" class="aviso" [class]="'aviso aviso--' + toast.type" [attr.role]="toast.type === 'error' ? 'alert' : 'status'">
+    <app-icono [n]="getIcon(toast.type)"></app-icono>
+    <p>{{ toast.message }}</p>
+    <button type="button" class="btn-icono" (click)="remove(toast.id)" aria-label="Cerrar aviso">
+      <app-icono n="cerrar"></app-icono>
     </button>
   </div>
 </div>
