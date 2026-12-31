@@ -62,7 +62,7 @@ export class HorarioVisibleComponent implements OnInit {
           this.horario = Array.from({ length: 10 }, () => Array(5).fill(null));
           this.horarioGroup.forEach(sch => {
             if (sch.hour >= 1 && sch.hour <= 10 && sch.day >= 1 && sch.day <= 5) {
-              this.horario[sch.hour - 1][sch.day - 1] = { materia: sch.subject };
+              this.horario[sch.hour - 1][sch.day - 1] = { materia: sch.subject, detalle: sch.group };
             }
           });
         },

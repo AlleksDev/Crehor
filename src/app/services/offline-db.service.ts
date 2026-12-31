@@ -173,6 +173,7 @@ export class OfflineDbService {
         teachId: newId
       });
       localStorage.setItem(this.KEYS.USERS, JSON.stringify(users));
+      return { ...newProfesor, username: email };
     }
 
     return newProfesor;
@@ -299,9 +300,11 @@ export class OfflineDbService {
     const result: any[] = [];
     const profesores = this.getTeachers();
     const materias = this.getSubjects();
+    const grupos = this.getGroups();
 
     Object.keys(horariosMap).forEach(grpId => {
       const items = horariosMap[grpId] || [];
+      const grupo = grupos.find(g => g.id.toString() === grpId);
       items.forEach((sch: any) => {
         if (sch.teacherId === tId) {
           const prof = profesores.find(p => p.id === sch.teacherId);
@@ -310,7 +313,8 @@ export class OfflineDbService {
             day: sch.day,
             hour: sch.hour,
             teacher: prof ? `${prof.name} ${prof.lastname}` : 'Profesor Desconocido',
-            subject: mat ? mat.name : 'Materia Desconocida'
+            subject: mat ? mat.name : 'Materia Desconocida',
+            group: grupo ? `${grupo.grade}°${grupo.group}` : ''
           });
         }
       });

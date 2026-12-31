@@ -164,7 +164,7 @@ export class PantillaDiasHorarioComponent implements OnInit, OnChanges {
         const nombre = this.cursoCandidato.profr.name;
         this.ocupadas = new Map(clases
           .filter(b => !this.esPropia(id, b.day, b.hour))
-          .map(b => [`${b.hour - 1}-${b.day - 1}`, `${nombre} ya da clase en otro grupo`]));
+          .map(b => [`${b.hour - 1}-${b.day - 1}`, `${nombre} ya da clase en ${b.group || 'otro grupo'}`]));
       },
       error: (err) => console.error('Error al consultar horas ocupadas:', err)
     });
