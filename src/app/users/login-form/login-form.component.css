@@ -1,8 +1,5 @@
-/*
- * Los estilos de .auth-card, .auth-form, .form-group, .form-input,
- * .auth-btn y .auth-footer-* están definidos globalmente en styles.css
- * para ser compartidos con register-form.
- *
- * Este archivo está reservado para estilos exclusivos de login-form
- * si fuera necesario añadirlos en el futuro.
- */
+h1 { font-size: 2.2rem; letter-spacing: -.015em; }
+.formulario { display: grid; gap: 18px; margin-top: 26px; }
+.formulario .btn { min-height: 48px; margin-top: 4px; }
+.cambio { margin-top: 18px; color: var(--tinta-2); }
+.cambio button { padding: 4px 0; border: 0; background: none; color: var(--enlace); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }

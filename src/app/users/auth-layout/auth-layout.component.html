@@ -1,58 +1,19 @@
-<main class="auth-page">
-
-  <!-- ══════════════════════════════════════════════════
-       FONDO IZQUIERDO — azul con patrón (posición absoluta)
-       Cubre toda la página como capa base
-       ══════════════════════════════════════════════════ -->
-  <section class="auth-hero" aria-hidden="true">
-    <div class="hero-content">
-      <div class="hero-logo-wrapper">
-        <span class="hero-linea-vertical"></span>
-        <div class="hero-logo-col">
-          <img
-            class="hero-logo"
-            src="crehor-yellow.svg"
-            alt="CREHOR – Logotipo"
-            width="200"
-            height="200">
-          <div class="hero-tags" role="list">
-            <span class="hero-tag" role="listitem">Crea horarios</span>
-            <span class="hero-tag" role="listitem">Optimiza tiempo</span>
-          </div>
-          <p class="hero-description">
-            Lorem ipsum dolor sit amet conseceeteur tralalero tungtung ballerina bormbardilo it crolit sahur le capucpaquete  skibidi sigma
-          </p>
-        </div>
-      </div>
-    </div>
+<main class="acceso">
+  <section class="acceso__marca">
+    <a routerLink="/" class="acceso__logo"><img src="crehor.svg" alt="" width="40" height="40" class="claro"><img src="crehor-yellow.svg" alt="" width="27" height="30" class="oscuro">Crehor</a>
+    <p class="acceso__frase">La semana de cada grupo, en un solo tablero.</p>
+    <div class="acceso__semana" aria-hidden="true"><app-mini-semana [bloques]="muestra" [horas]="7"></app-mini-semana></div>
   </section>
 
-  <!-- ══════════════════════════════════════════════════
-       FONDO DERECHO — panel claro (posición absoluta)
-       Cubre el tercio derecho de la pantalla
-       ══════════════════════════════════════════════════ -->
-  <div class="auth-right-bg" aria-hidden="true"></div>
-
-  <!-- ══════════════════════════════════════════════════
-       PANEL SUPERPUESTO — en flujo normal con z-index alto
-       Flota visualmente sobre ambos fondos (efecto overlay)
-       ══════════════════════════════════════════════════ -->
-  <div class="auth-overlay">
-    <div class="auth-card-wrapper">
-
-      <!-- Formulario de Login -->
-      <app-login-form
-        *ngIf="!showRegister"
-        (goRegister)="onSwitchToRegister()">
-      </app-login-form>
-
-      <!-- Formulario de Registro -->
-      <app-register-form
-        *ngIf="showRegister"
-        (goLogin)="onSwitchToLogin()">
-      </app-register-form>
-
+  <section class="acceso__form">
+    <div class="acceso__barra">
+      <a routerLink="/" class="volver"><app-icono n="izq"></app-icono>Volver a la portada</a>
+      <app-boton-tema></app-boton-tema>
     </div>
-  </div>
-
+    <div class="acceso__caja">
+      <app-login-form *ngIf="!showRegister" (goRegister)="onSwitchToRegister()"></app-login-form>
+      <app-register-form *ngIf="showRegister" (goLogin)="onSwitchToLogin()"></app-register-form>
+      <p class="acceso__demo">¿Solo quieres conocerlo? <button type="button" (click)="demo()">Entra a la demo</button></p>
+    </div>
+  </section>
 </main>

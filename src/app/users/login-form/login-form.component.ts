@@ -50,26 +50,23 @@ export class LoginFormComponent {
 
     this.userService.login(this.user).subscribe(
       response => {
-        console.log('Bienvenido', response);
-        this.toastService.showSuccess('Inicio de sesión exitoso.');
         const token = response.token;
         localStorage.setItem('jwtToken', token);
 
         const decodedToken: any = jwtDecode(token);
-        console.log('Datos del usuario:', decodedToken);
 
         localStorage.setItem('userId', decodedToken.id);
         localStorage.setItem('teacherId', decodedToken.teachId);
         localStorage.setItem('username', this.user.name);
         if(decodedToken.teachId===16){
-          this.router.navigate(['/']);
+          this.router.navigate(['/panel']);
           this.isSubmitting = false;
         }else {
           this.router.navigate(['/home-teacher', decodedToken.teachId])
         }
       },
       error => {
-        this.toastService.showError('Hubo un error al iniciar sesión. Verifica tus credenciales.');
+        this.toastService.showError('El correo o la contraseña no coinciden. Revísalos e intenta otra vez.');
         this.isSubmitting = false;
       }
     );

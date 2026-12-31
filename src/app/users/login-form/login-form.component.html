@@ -1,80 +1,16 @@
-<div class="auth-card" role="main">
-
-  <!-- Cabecera -->
-  <header class="auth-card__header">
-    <h1 class="auth-card__title">CREHOR</h1>
-    <div class="auth-card__divider" aria-hidden="true"></div>
-    <h2 class="auth-card__subtitle">Acceso autorizado</h2>
-  </header>
-
-  <!-- Formulario de login -->
-  <form
-    class="auth-form"
-    (ngSubmit)="login()"
-    #loginForm="ngForm"
-    novalidate
-    aria-label="Formulario de inicio de sesión">
-
-    <!-- Campo: correo electrónico -->
-    <div class="form-group" [class.form-group--error]="!nameValid">
-      <label class="form-label" for="login-email">Correo electrónico:</label>
-      <input
-        class="form-input"
-        id="login-email"
-        type="email"
-        name="name"
-        placeholder="Ej. juanito123@gmail.com"
-        autocomplete="email"
-        [(ngModel)]="user.name"
-        required
-        aria-required="true"
-        [attr.aria-invalid]="!nameValid ? 'true' : null">
-      <span class="form-error-msg" *ngIf="!nameValid" role="alert">
-        Ingresa un correo electrónico válido.
-      </span>
-    </div>
-
-    <!-- Campo: contraseña -->
-    <div class="form-group">
-      <label class="form-label" for="login-password">Contraseña:</label>
-      <input
-        class="form-input"
-        id="login-password"
-        type="password"
-        name="password"
-        placeholder="password123"
-        autocomplete="current-password"
-        [(ngModel)]="user.password"
-        required
-        aria-required="true">
-    </div>
-
-    <!-- Botón principal -->
-    <button
-      class="auth-btn"
-      type="button"
-      [disabled]="isSubmitting"
-      [class.auth-btn--loading]="isSubmitting"
-      (click)="login()"
-      aria-label="Iniciar sesión en CREHOR">
-      <span *ngIf="!isSubmitting">Iniciar Sesión</span>
-      <span *ngIf="isSubmitting" aria-live="polite">Verificando...</span>
-    </button>
-
-  </form>
-
-  <!-- Pie: enlace a registro -->
-  <p class="auth-footer-text">
-    ¿No tienes una cuenta?
-    <a
-      class="auth-footer-link"
-      (click)="goToRegister()"
-      (keydown.enter)="goToRegister()"
-      role="button"
-      tabindex="0"
-      aria-label="Ir al formulario de registro">
-      Regístrate
-    </a>
-  </p>
-
-</div>
+<h1>Inicia sesión</h1>
+<form class="formulario" (ngSubmit)="login()" novalidate>
+  <div class="campo">
+    <label for="login-email">Correo electrónico</label>
+    <input class="entrada" id="login-email" type="email" name="name" autocomplete="email" placeholder="nombre@escuela.mx"
+      [(ngModel)]="user.name" (ngModelChange)="nameValid = true" required
+      [attr.aria-invalid]="!nameValid ? 'true' : null" [attr.aria-describedby]="!nameValid ? 'login-email-error' : null">
+    <span class="campo__error" id="login-email-error" *ngIf="!nameValid" role="alert"><app-icono n="alerta"></app-icono>Escribe un correo completo, como nombre&#64;escuela.mx</span>
+  </div>
+  <div class="campo">
+    <label for="login-password">Contraseña</label>
+    <input class="entrada" id="login-password" type="password" name="password" autocomplete="current-password" [(ngModel)]="user.password" required>
+  </div>
+  <button class="btn btn--primario" type="submit" [disabled]="isSubmitting">{{ isSubmitting ? 'Verificando…' : 'Iniciar sesión' }}</button>
+</form>
+<p class="cambio">¿No tienes cuenta? <button type="button" (click)="goToRegister()">Crear cuenta</button></p>
