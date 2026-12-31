@@ -5,6 +5,8 @@ import { Directive, ElementRef, HostListener, Input, OnDestroy } from '@angular/
 export class PistaDirective implements OnDestroy {
   @Input('appPista') texto: string | null = '';
   private globo: HTMLElement | null = null;
+  /** Al pasar de una marca a otra el globo cambia sin volver a animarse */
+  private static ultima = 0;
 
   constructor(private el: ElementRef<HTMLElement>) {}
 
@@ -13,7 +15,7 @@ export class PistaDirective implements OnDestroy {
     this.ocultar();
     if (!this.texto) return;
     const g = document.createElement('div');
-    g.className = 'pista';
+    g.className = performance.now() - PistaDirective.ultima < 300 ? 'pista' : 'pista pista--entra';
     g.setAttribute('role', 'tooltip');
     g.textContent = this.texto;
     document.body.appendChild(g);
@@ -23,12 +25,14 @@ export class PistaDirective implements OnDestroy {
     const y = r.top - h - 8 < 8 ? r.bottom + 8 : r.top - h - 8;
     g.style.left = `${x}px`;
     g.style.top = `${y}px`;
+    g.style.transformOrigin = `${r.left + r.width / 2 - x}px ${y < r.top ? '100%' : '0'}`;
     this.globo = g;
   }
 
   @HostListener('pointerleave') @HostListener('blur') @HostListener('click')
   @HostListener('window:scroll') @HostListener('document:keydown.escape')
   ocultar(): void {
+    if (this.globo) PistaDirective.ultima = performance.now();
     this.globo?.remove();
     this.globo = null;
   }

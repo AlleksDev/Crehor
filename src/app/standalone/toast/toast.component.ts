@@ -2,12 +2,13 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ToastService, Toast } from '../../services/toast.service';
 import { Observable } from 'rxjs';
+import { SalidaDirective } from '../../shared/salida.directive';
 import { IconoComponent } from '../../shared/icono.component';
 
 @Component({
   selector: 'app-toast-container',
   standalone: true,
-  imports: [CommonModule, IconoComponent],
+  imports: [CommonModule, IconoComponent, SalidaDirective],
   templateUrl: './toast.component.html',
   styleUrl: './toast.component.css'
 })
@@ -36,5 +37,9 @@ export class ToastComponent implements OnInit {
       default:
         return 'info';
     }
+  }
+
+  porId(_: number, t: { id: number | string }): number | string {
+    return t.id;
   }
 }

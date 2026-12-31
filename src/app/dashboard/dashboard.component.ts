@@ -25,6 +25,9 @@ interface Celda { total: number; detalle: string; }
   styleUrl: './dashboard.component.css'
 })
 export class DashboardComponent implements OnInit {
+  private static visto = false;
+  /** Las barras solo se animan en la primera visita; después el dato aparece de inmediato */
+  readonly primera = !DashboardComponent.visto;
   readonly dias = DIAS;
   loading = true;
   fallo = false;
@@ -57,7 +60,10 @@ export class DashboardComponent implements OnInit {
     public color: ColorMateriaService
   ) {}
 
-  ngOnInit(): void { this.cargar(); }
+  ngOnInit(): void {
+    DashboardComponent.visto = true;
+    this.cargar();
+  }
 
   cargar(): void {
     this.loading = true;

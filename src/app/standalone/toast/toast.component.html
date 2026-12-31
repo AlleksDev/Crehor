@@ -1,5 +1,5 @@
 <div class="avisos" aria-live="polite">
-  <div *ngFor="let toast of toasts$ | async" class="aviso" [class]="'aviso aviso--' + toast.type" [attr.role]="toast.type === 'error' ? 'alert' : 'status'">
+  <div appSalida *ngFor="let toast of toasts$ | async; trackBy: porId" class="aviso" [class]="'aviso aviso--' + toast.type" [attr.role]="toast.type === 'error' ? 'alert' : 'status'">
     <app-icono [n]="getIcon(toast.type)"></app-icono>
     <p>{{ toast.message }}</p>
     <button type="button" class="btn-icono" (click)="remove(toast.id)" aria-label="Cerrar aviso">

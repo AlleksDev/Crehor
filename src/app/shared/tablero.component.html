@@ -1,5 +1,5 @@
 <div class="tablero">
-  <div class="dias" role="group" aria-label="Elegir día">
+  <div class="dias" role="group" aria-label="Elegir día" [style.--dia]="dia">
     @for (d of dias; track d; let c = $index) {
       <button type="button" class="dias__b" [attr.aria-pressed]="dia === c" [attr.aria-label]="d + ', ' + horasDelDia(c) + ' h'" (click)="dia = c">
         <span aria-hidden="true">{{ d.slice(0, 3) }}</span>
@@ -27,7 +27,7 @@
                   [class.celda--ocupada]="!x && motivo(f, c)"
                   [class.celda--lista]="!x && candidata && !motivo(f, c)"
                   [attr.aria-label]="etiqueta(f, c, x)"
-                  (click)="celda.emit({ fila: f, col: c })">
+                  (click)="tocar($event, f, c)">
                   @if (!x) {
                     @if (motivo(f, c)) { <span class="celda__motivo" aria-hidden="true">Ocupado</span> }
                     @else if (candidata) { <span class="celda__previa" aria-hidden="true" [class]="color.clase(candidata.materia)">{{ candidata.materia }}</span> }
@@ -35,7 +35,7 @@
                 </button>
               }
               @if (x) {
-                <div class="ficha" [class]="color.clase(x.materia)"
+                <div class="ficha" [appPista]="editable ? null : x.materia + (x.detalle ? '\n' + x.detalle : '')" [class]="color.clase(x.materia)"
                   [class.sube]="igual(f, c, -1)" [class.baja]="igual(f, c, 1)"
                   [style.--orden]="f + c * 2">
                   <span class="ficha__t" [class.solo-lector]="igual(f, c, -1)">{{ x.materia }}</span>

@@ -23,8 +23,26 @@ Alojada en `public/fonts`. **Gabarito** para títulos (diseñada para una plataf
 ## Reglas
 - Radios: ficha 5, control 8, panel 12.
 - Los títulos dicen el estado cuando se puede ("Faltan los horarios de 2 grupos"), sin etiquetas en mayúsculas encima.
-- El tablero (`app-tablero`) responde a su contenedor: en menos de 600 px muestra un día a la vez.
+- El tablero (`app-tablero`) responde a su contenedor: en menos de 560 px muestra un día a la vez.
 - Las tablas usan `tabla--fichas` y `data-t` para leerse en móvil.
 - Los diálogos usan `appDialogo` (foco, Escape, clic fuera).
-- Movimiento: una sola entrada, la de las fichas en la portada. El resto solo confirma acciones.
+- Las tablas y filas responden al ancho de su contenedor, no al de la pantalla.
+- Navegación: riel completo desde 1101 px, compacto de 861 a 1100, barra inferior en móvil.
+- Agregar (`btn--agregar`): botón con texto en escritorio, flotante abajo a la derecha en móvil.
 - Al imprimir siempre sale en claro.
+
+## Movimiento
+Curvas en `styles.css`: `--ease-out` (entra y sale), `--ease-in-out` (se mueve en pantalla), `--ease-drawer` (hoja inferior).
+
+| Qué | Cómo |
+|---|---|
+| Presionar un control | `scale(.97)`, 160 ms |
+| Diálogo | escala .96 a 1 en 250 ms; sale en 200 ms. En teléfono es una hoja que sube en 360 ms |
+| Aviso | entra en 250 ms y sale por el mismo lado en 200 ms |
+| Día elegido en el tablero | un solo indicador que viaja, 220 ms |
+| Ficha colocada | escala .95 a 1, 160 ms. Quitar es inmediato |
+| Hora ocupada | sacudida de 4 px, 240 ms |
+| Tema | fundido de 200 ms |
+| Barras del panel | crecen solo en la primera visita |
+
+Sin animar a propósito: búsqueda, filtros, filas de tablas y datos al recargar. Con movimiento reducido se quitan desplazamientos y escalas, y quedan los fundidos. Los estados `:hover` solo existen con puntero real.

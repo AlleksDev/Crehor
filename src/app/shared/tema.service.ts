@@ -1,4 +1,4 @@
-import { Injectable, signal } from '@angular/core';
+import { ApplicationRef, Injectable, signal } from '@angular/core';
 
 export type Tema = 'light' | 'dark';
 const CLAVE = 'crehor_tema';
@@ -10,7 +10,7 @@ export class TemaService {
     document.documentElement.dataset['theme'] === 'dark' ? 'dark' : 'light'
   );
 
-  constructor() {
+  constructor(private app: ApplicationRef) {
     matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => {
       if (!this.guardado()) this.aplicar(e.matches ? 'dark' : 'light');
     });
@@ -19,7 +19,12 @@ export class TemaService {
   alternar(): void {
     const nuevo: Tema = this.tema() === 'dark' ? 'light' : 'dark';
     try { localStorage.setItem(CLAVE, nuevo); } catch { /* almacenamiento bloqueado */ }
-    this.aplicar(nuevo);
+    const doc = document as Document & { startViewTransition?: (f: () => void) => unknown };
+    if (doc.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      doc.startViewTransition(() => { this.aplicar(nuevo); this.app.tick(); });
+    } else {
+      this.aplicar(nuevo);
+    }
   }
 
   private aplicar(tema: Tema): void {

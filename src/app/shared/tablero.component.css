@@ -17,14 +17,15 @@ tbody tr + tr td, tbody tr + tr .hora { border-top: 1px solid var(--linea); }
 }
 .ficha.sube { top: -1px; border-top-left-radius: 0; border-top-right-radius: 0; }
 .ficha.baja { bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; z-index: 2; }
-.ficha__t { flex: none; font-weight: 700; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.ficha__t { flex: none; font-weight: 700; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; hyphens: auto; }
+.ficha.baja .ficha__t { -webkit-line-clamp: 5; }
 .ficha__d { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: none; }
 
 .celda { position: absolute; inset: 0; width: 100%; background: none; border: 0; padding: 3px; cursor: pointer; color: var(--tinta-2); font: inherit; }
 .celda:focus-visible { outline: 3px solid var(--foco); outline-offset: -3px; z-index: 4; }
 .editable .ficha { pointer-events: none; }
 .ficha__x { position: absolute; right: 5px; top: 5px; padding: 2px; border-radius: 4px; background: var(--ficha-tinta); color: var(--ficha); opacity: 0; }
-.celda:hover + .ficha .ficha__x, .celda:focus-visible + .ficha .ficha__x { opacity: 1; }
+@media (hover: hover) { .celda:hover + .ficha .ficha__x, .celda:focus-visible + .ficha .ficha__x { opacity: 1; } }
 .celda:focus-visible + .ficha { outline: 3px solid var(--foco); outline-offset: 1px; z-index: 5; }
 
 .celda__previa {
@@ -32,18 +33,20 @@ tbody tr + tr td, tbody tr + tr .hora { border-top: 1px solid var(--linea); }
   border: 2px dashed var(--ficha); border-radius: var(--r-ficha);
   color: var(--tinta); font-size: .8rem; font-weight: 600; text-align: left; line-height: 1.15; overflow: hidden;
 }
-.celda:hover .celda__previa, .celda:focus-visible .celda__previa { opacity: 1; }
+@media (hover: hover) { .celda:hover .celda__previa, .celda:focus-visible .celda__previa { opacity: 1; } }
 .celda--ocupada { cursor: not-allowed; background: repeating-linear-gradient(135deg, var(--trama) 0 5px, transparent 5px 10px); }
-.celda__motivo { display: inline-block; padding: 2px 6px; border-radius: 4px; background: var(--panel); font-size: .78rem; font-weight: 600; }
+.celda__motivo { display: inline-block; padding: 2px 6px; border-radius: 4px; background: var(--panel); font-size: .82rem; font-weight: 600; }
 
 .dias { display: none; }
 
 /* En espacios angostos se ve un día a la vez, con texto a tamaño completo */
-@container (max-width: 600px) {
-  .dias { display: grid; grid-template-columns: repeat(5, 1fr); border-bottom: 1px solid var(--linea); }
-  .dias__b { display: grid; gap: 1px; justify-items: center; padding: 9px 0 8px; min-height: 52px; border: 0; background: none; color: var(--tinta-2); font: 600 1rem var(--titulos); cursor: pointer; }
-  .dias__b small { font: 500 .78rem var(--texto); }
-  .dias__b[aria-pressed='true'] { background: var(--sol); color: var(--sol-tinta); }
+@container (max-width: 560px) {
+  .dias { position: relative; isolation: isolate; display: grid; grid-template-columns: repeat(5, 1fr); border-bottom: 1px solid var(--linea); }
+  .dias__b { display: grid; gap: 1px; justify-items: center; padding: 9px 0 8px; min-height: 52px; border: 0; background: none; color: var(--tinta-2); font: 600 1rem var(--titulos); cursor: pointer; transition: color .2s ease; }
+  /* Un solo indicador que viaja al día elegido */
+  .dias::before { content: ''; position: absolute; z-index: -1; inset: 0 auto 0 0; width: 20%; background: var(--sol); transform: translateX(calc(var(--dia) * 100%)); transition: transform .22s var(--ease-in-out); }
+  .dias__b small { font: 500 .84rem var(--texto); }
+  .dias__b[aria-pressed='true'] { color: var(--sol-tinta); }
   .dias__b:focus-visible { outline: 3px solid var(--foco); outline-offset: -3px; }
   thead { display: none; }
   table { table-layout: auto; }
@@ -52,11 +55,22 @@ tbody tr + tr td, tbody tr + tr .hora { border-top: 1px solid var(--linea); }
   [data-dia='0'] td:nth-of-type(1), [data-dia='1'] td:nth-of-type(2), [data-dia='2'] td:nth-of-type(3),
   [data-dia='3'] td:nth-of-type(4), [data-dia='4'] td:nth-of-type(5) { display: table-cell; }
   .ficha { font-size: .95rem; padding: 6px 12px; }
-  .ficha__t { -webkit-line-clamp: 1; padding-right: 22px; }
+  .ficha__t { -webkit-line-clamp: 1; }
+  .ficha.baja .ficha__t { -webkit-line-clamp: 3; }
+  .editable .ficha__t { padding-right: 26px; }
   .celda__previa { opacity: .75; font-size: .9rem; }
 }
 
 @media (hover: none) { .ficha__x { opacity: .85; } }
+
+/* La ficha confirma dónde cayó; al quitarla desaparece de inmediato */
+.editable .ficha { transition: opacity .16s var(--ease-out), scale .16s var(--ease-out); }
+@starting-style { .editable .ficha { opacity: 0; scale: .95; } }
+.ficha__x, .celda__previa { transition: opacity .12s ease; }
+@media (prefers-reduced-motion: reduce) {
+  .dias::before { transition: none; }
+  @starting-style { .editable .ficha { scale: 1; } }
+}
 
 @media print {
   .tablero { border-color: #999; border-radius: 0; }

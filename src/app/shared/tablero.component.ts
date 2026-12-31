@@ -1,5 +1,6 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { IconoComponent } from './icono.component';
+import { PistaDirective } from './pista.directive';
 import { ColorMateriaService } from './color-materia.service';
 
 export interface Ficha { materia: string; detalle?: string; }
@@ -14,7 +15,7 @@ export const DIAS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes'];
 @Component({
   selector: 'app-tablero',
   standalone: true,
-  imports: [IconoComponent],
+  imports: [IconoComponent, PistaDirective],
   templateUrl: './tablero.component.html',
   styleUrl: './tablero.component.css'
 })
@@ -53,6 +54,17 @@ export class TableroComponent {
 
   motivo(f: number, c: number): string | undefined {
     return this.candidata ? this.ocupadas.get(`${f}-${c}`) : undefined;
+  }
+
+  /** Una hora ocupada responde con una sacudida corta: se oyó el toque, pero no se puede */
+  tocar(e: Event, fila: number, col: number): void {
+    if (this.motivo(fila, col) && !this.filas[fila][col] && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      (e.currentTarget as HTMLElement).animate(
+        { transform: ['translateX(0)', 'translateX(-4px)', 'translateX(4px)', 'translateX(-2px)', 'translateX(0)'] },
+        { duration: 240, easing: 'ease-out' }
+      );
+    }
+    this.celda.emit({ fila, col });
   }
 
   etiqueta(f: number, c: number, x: Ficha | null): string {

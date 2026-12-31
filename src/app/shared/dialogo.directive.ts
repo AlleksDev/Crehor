@@ -1,3 +1,4 @@
+import { despedir, sinMovimiento } from './salida';
 import { AfterViewInit, Directive, ElementRef, EventEmitter, HostListener, OnDestroy, Output } from '@angular/core';
 
 /** Comportamiento de diálogo: foco atrapado, Escape, clic en el fondo y foco devuelto al cerrar. */
@@ -15,7 +16,10 @@ export class DialogoDirective implements AfterViewInit, OnDestroy {
   ngAfterViewInit(): void {
     const caja = this.el.nativeElement;
     caja.setAttribute('aria-label', caja.querySelector('h2')?.textContent?.trim() || 'Diálogo');
-    (caja.querySelector<HTMLElement>('[data-foco], input, select') || this.enfocables()[0])?.focus();
+    // Sin desplazar: la hoja todavía viene subiendo y el navegador intentaría alcanzarla
+    (caja.querySelector<HTMLElement>('[data-foco], input, select') || this.enfocables()[0])?.focus({ preventScroll: true });
+    // Compensa la barra de desplazamiento para que la página no brinque
+    document.body.style.paddingRight = `${innerWidth - document.documentElement.clientWidth}px`;
     document.body.style.overflow = 'hidden';
   }
 
@@ -41,6 +45,17 @@ export class DialogoDirective implements AfterViewInit, OnDestroy {
 
   ngOnDestroy(): void {
     document.body.style.overflow = '';
-    this.previo?.focus?.();
+    document.body.style.paddingRight = '';
+    const hoja = innerWidth <= 600;
+    despedir(this.el.nativeElement, c => {
+      const caja = c.firstElementChild as HTMLElement;
+      caja.style.animation = 'none';
+      const final = sinMovimiento() ? 'none' : hoja ? 'translateY(100%)' : 'scale(.97)';
+      return [
+        c.animate({ backgroundColor: ['rgba(4, 13, 45, .62)', 'rgba(4, 13, 45, 0)'] }, { duration: 200, easing: 'ease', fill: 'forwards' }),
+        caja.animate({ transform: ['none', final], opacity: hoja && !sinMovimiento() ? [1, 1] : [1, 0] }, { duration: 200, easing: hoja ? 'cubic-bezier(.32, .72, 0, 1)' : 'cubic-bezier(.23, 1, .32, 1)', fill: 'forwards' })
+      ];
+    });
+    this.previo?.focus?.({ preventScroll: true });
   }
 }
