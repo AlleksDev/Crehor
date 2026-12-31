@@ -1,3 +1,4 @@
+import { RouterModule } from '@angular/router';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -9,6 +10,7 @@ import { ProfesorLineSelectorComponent } from './profesor-line-selector/profesor
 import { VistaVisualizarProfesoresComponent } from './vista-visualizar-profesores/vista-visualizar-profesores.component';
 import { ConfirmarDeleteComponent } from './confirmar-delete/confirmar-delete.component';
 import { VistaProfesoresComponent } from './vista-profesores/vista-profesores.component';
+import { CompartidoModule } from '../shared/compartido.module';
 
 @NgModule({
   declarations: [
@@ -21,6 +23,8 @@ import { VistaProfesoresComponent } from './vista-profesores/vista-profesores.co
     VistaProfesoresComponent
   ],
   imports: [
+    CompartidoModule,
+    RouterModule,
     CommonModule, 
     FormsModule,
     HttpClientModule

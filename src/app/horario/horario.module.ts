@@ -11,6 +11,7 @@ import { GruposModule } from '../grupos/grupos.module';
 import { VistaArmarHorarioComponent } from './vista-armar-horario/vista-armar-horario.component';
 import { VistaAgregarHorarioComponent } from './vista-agregar-horario/vista-agregar-horario.component';
 import { VistaHorariosComponent } from './vista-horarios/vista-horarios.component';
+import { CompartidoModule } from '../shared/compartido.module';
 
 @NgModule({
   declarations: [
@@ -22,6 +23,7 @@ import { VistaHorariosComponent } from './vista-horarios/vista-horarios.componen
     VistaArmarHorarioComponent
   ],
   imports: [
+    CompartidoModule,
     CommonModule,
     FormsModule,
     RouterModule,

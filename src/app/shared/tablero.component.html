@@ -1,0 +1,52 @@
+<div class="tablero">
+  <div class="dias" role="group" aria-label="Elegir día">
+    @for (d of dias; track d; let c = $index) {
+      <button type="button" class="dias__b" [attr.aria-pressed]="dia === c" [attr.aria-label]="d + ', ' + horasDelDia(c) + ' h'" (click)="dia = c">
+        <span aria-hidden="true">{{ d.slice(0, 3) }}</span>
+        <small aria-hidden="true">{{ horasDelDia(c) }} h</small>
+      </button>
+    }
+  </div>
+
+  <table [attr.data-dia]="dia" [class.editable]="editable">
+    <caption class="solo-lector">{{ descripcion }}</caption>
+    <thead>
+      <tr>
+        <th scope="col" class="hora"><span class="solo-lector">Hora</span></th>
+        @for (d of dias; track d) { <th scope="col">{{ d }}</th> }
+      </tr>
+    </thead>
+    <tbody>
+      @for (fila of filas; track $index; let f = $index) {
+        <tr>
+          <th scope="row" class="hora">{{ hora(f) }}</th>
+          @for (x of fila; track $index; let c = $index) {
+            <td>
+              @if (editable) {
+                <button type="button" class="celda"
+                  [class.celda--ocupada]="!x && motivo(f, c)"
+                  [class.celda--lista]="!x && candidata && !motivo(f, c)"
+                  [attr.aria-label]="etiqueta(f, c, x)"
+                  (click)="celda.emit({ fila: f, col: c })">
+                  @if (!x) {
+                    @if (motivo(f, c)) { <span class="celda__motivo" aria-hidden="true">Ocupado</span> }
+                    @else if (candidata) { <span class="celda__previa" aria-hidden="true" [class]="color.clase(candidata.materia)">{{ candidata.materia }}</span> }
+                  }
+                </button>
+              }
+              @if (x) {
+                <div class="ficha" [class]="color.clase(x.materia)"
+                  [class.sube]="igual(f, c, -1)" [class.baja]="igual(f, c, 1)"
+                  [style.--orden]="f + c * 2">
+                  <span class="ficha__t" [class.solo-lector]="igual(f, c, -1)">{{ x.materia }}</span>
+                  @if (x.detalle) { <span class="ficha__d" [class.solo-lector]="igual(f, c, -1)">{{ x.detalle }}</span> }
+                  @if (editable) { <app-icono n="cerrar" class="ficha__x"></app-icono> }
+                </div>
+              }
+            </td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
