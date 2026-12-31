@@ -2,7 +2,8 @@ import { Injectable } from '@angular/core';
 import { Imateria } from './interfaces/imateria';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
-import { catchError } from 'rxjs/operators';
+import { catchError, tap } from 'rxjs/operators';
+import { ColorMateriaService } from '../shared/color-materia.service';
 import { OfflineDbService } from '../services/offline-db.service';
 import { OfflineStateService } from '../services/offline-state.service';
 
@@ -15,7 +16,8 @@ export class MateriaService {
   constructor(
     private _http: HttpClient,
     private offlineDb: OfflineDbService,
-    private offlineState: OfflineStateService
+    private offlineState: OfflineStateService,
+    private colores: ColorMateriaService
   ) { }
 
   private createAuthorizationHeader(): HttpHeaders {
@@ -26,6 +28,10 @@ export class MateriaService {
   }
 
   getAll(): Observable<any> {
+    return this.consultar().pipe(tap(m => this.colores.registrar(m)));
+  }
+
+  private consultar(): Observable<any> {
     if (this.offlineState.currentStatus) {
       return of(this.offlineDb.getSubjects());
     }

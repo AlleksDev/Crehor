@@ -27,7 +27,9 @@ export class OfflineDbService {
     { id: 2, name: 'María', lastname: 'González', phone: '555-0102', specialism: 1, degree: 'Maestría' },
     { id: 3, name: 'Carlos', lastname: 'Ramírez', phone: '555-0103', specialism: 2, degree: 'Doctorado' },
     { id: 4, name: 'Ana', lastname: 'Torres', phone: '555-0104', specialism: 4, degree: 'Maestría' },
-    { id: 5, name: 'Roberto', lastname: 'Díaz', phone: '555-0105', specialism: 3, degree: 'Licenciatura' }
+    { id: 5, name: 'Roberto', lastname: 'Díaz', phone: '555-0105', specialism: 3, degree: 'Licenciatura' },
+    { id: 6, name: 'Sofía', lastname: 'Morales', phone: '555-0106', specialism: 2, degree: 'Maestría' },
+    { id: 7, name: 'Luis', lastname: 'Herrera', phone: '555-0107', specialism: 1, degree: 'Doctorado' }
   ];
 
   // Seed Data: Materias iniciales
@@ -44,7 +46,10 @@ export class OfflineDbService {
   private readonly seedGrupos = [
     { id: 1, grade: 1, group: 'A', hasSchedule: true, status: 'Activo', startDate: '12 de enero', hours: 11, teachers: 2 },
     { id: 2, grade: 2, group: 'A', hasSchedule: true, status: 'Activo', startDate: '12 de enero', hours: 10, teachers: 2 },
-    { id: 3, grade: 3, group: 'A', hasSchedule: false, status: 'Inactivo', startDate: '12 de enero', hours: null, teachers: null }
+    { id: 3, grade: 3, group: 'A', hasSchedule: false, status: 'Inactivo', startDate: '12 de enero', hours: null, teachers: null },
+    { id: 4, grade: 1, group: 'B', hasSchedule: true, status: 'Activo', startDate: '12 de enero', hours: 11, teachers: 2 },
+    { id: 5, grade: 2, group: 'B', hasSchedule: true, status: 'Activo', startDate: '12 de enero', hours: 10, teachers: 2 },
+    { id: 6, grade: 4, group: 'A', hasSchedule: false, status: 'Inactivo', startDate: '12 de enero', hours: null, teachers: null }
   ];
 
   // Seed Data: Horarios iniciales
@@ -75,6 +80,33 @@ export class OfflineDbService {
       { day: 4, hour: 2, teacherId: 5, subjectId: 105 },
       { day: 5, hour: 3, teacherId: 2, subjectId: 102 }, // Viernes 9am Estructuras
       { day: 5, hour: 4, teacherId: 2, subjectId: 102 }
+    ],
+    // Grupo 4: 1o B
+    '4': [
+      { day: 1, hour: 1, teacherId: 3, subjectId: 104 },
+      { day: 1, hour: 2, teacherId: 3, subjectId: 104 },
+      { day: 1, hour: 3, teacherId: 7, subjectId: 101 },
+      { day: 1, hour: 4, teacherId: 7, subjectId: 101 },
+      { day: 3, hour: 1, teacherId: 3, subjectId: 104 },
+      { day: 3, hour: 2, teacherId: 3, subjectId: 104 },
+      { day: 3, hour: 3, teacherId: 7, subjectId: 101 },
+      { day: 3, hour: 4, teacherId: 7, subjectId: 101 },
+      { day: 5, hour: 1, teacherId: 7, subjectId: 101 },
+      { day: 5, hour: 2, teacherId: 7, subjectId: 101 },
+      { day: 5, hour: 3, teacherId: 3, subjectId: 104 }
+    ],
+    // Grupo 5: 2o B
+    '5': [
+      { day: 1, hour: 2, teacherId: 5, subjectId: 105 },
+      { day: 1, hour: 3, teacherId: 5, subjectId: 105 },
+      { day: 2, hour: 1, teacherId: 7, subjectId: 102 },
+      { day: 2, hour: 2, teacherId: 7, subjectId: 102 },
+      { day: 3, hour: 2, teacherId: 5, subjectId: 105 },
+      { day: 3, hour: 3, teacherId: 5, subjectId: 105 },
+      { day: 4, hour: 1, teacherId: 7, subjectId: 102 },
+      { day: 4, hour: 2, teacherId: 7, subjectId: 102 },
+      { day: 5, hour: 4, teacherId: 7, subjectId: 102 },
+      { day: 5, hour: 5, teacherId: 7, subjectId: 102 }
     ]
   };
 

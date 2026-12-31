@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Observable, of } from 'rxjs';
+import { Observable, of, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { Iuser } from '../interface/iuser';
 import { Router } from '@angular/router';
@@ -33,7 +33,7 @@ export class UserService {
         const response = this.offlineDb.login(user.name, user.password);
         return of(response);
       } catch (err: any) {
-        throw err;
+        return throwError(() => err);
       }
     }
 
@@ -57,7 +57,7 @@ export class UserService {
         const response = this.offlineDb.register(user.name, user.password);
         return of(response);
       } catch (err: any) {
-        throw err;
+        return throwError(() => err);
       }
     }
 
@@ -74,11 +74,33 @@ export class UserService {
     );
   }
 
+  /** Entra como coordinación con datos de ejemplo, sin cuenta ni servidor. */
+  entrarDemo(): void {
+    this.offlineState.setOffline(true);
+    localStorage.setItem('crehor_demo', 'true');
+    localStorage.setItem('userId', '1');
+    localStorage.setItem('teacherId', '16');
+    localStorage.setItem('username', 'Demo');
+    this.router.navigate(['/panel']);
+  }
+
+  /** Al volver al acceso real se intenta de nuevo con el servidor. */
+  salirDemo(): void {
+    localStorage.removeItem('crehor_demo');
+    this.offlineState.setOffline(false);
+  }
+
+  get esDemo(): boolean {
+    return localStorage.getItem('crehor_demo') === 'true';
+  }
+
   logout(): void {
+    const destino = this.esDemo ? '/' : '/login';
     localStorage.removeItem('jwtToken');
     localStorage.removeItem('userId');
     localStorage.removeItem('teacherId');
     localStorage.removeItem('username');
-    this.router.navigate(['/login']);
+    this.salirDemo();
+    this.router.navigate([destino]);
   }
 }
