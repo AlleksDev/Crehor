@@ -24,6 +24,9 @@ export class GrupoFormComponent implements OnInit {
     hasSchedule: false
   }
 
+  /** El formulario espera la respuesta: si hay un error, conserva lo escrito */
+  guardando = false
+
   constructor(
     private grpSrv: GruposService,
     private toastService: ToastService
@@ -41,13 +44,16 @@ export class GrupoFormComponent implements OnInit {
 
   addGrupo(){
     if (this.grupo.grade && this.grupo.group) {
+      this.guardando = true;
       if (this.editingGroup) {
         this.grpSrv.edit(this.editingGroup.id, this.grupo).subscribe(
           (respuesta) => {
             this.toastService.showSuccess(`¡Grupo ${this.grupo.grade}º ${this.grupo.group} modificado con éxito!`);
             this.update.emit(true);
+            this.visibleChange.emit(false);
           },
           (error) => {
+            this.guardando = false;
             this.toastService.showError(mensajeDeError(error, 'Ocurrió un error al intentar modificar el grupo.'));
             console.error('Error al editar el grupo:', error);
           }
@@ -59,14 +65,15 @@ export class GrupoFormComponent implements OnInit {
             this.grupos.push(respuesta);
             this.gruposChange.emit(this.grupos);
             this.update.emit(true);
+            this.visibleChange.emit(false);
           },
           (error) => {
+            this.guardando = false;
             this.toastService.showError(mensajeDeError(error, 'Ocurrió un error al intentar agregar el grupo.'));
             console.error('Error al agregar el grupo:', error);
           }
         );
       }
-      this.visibleChange.emit(false);
     } else {
       this.toastService.showWarning('Por favor, completa todos los campos del grupo.');
     }

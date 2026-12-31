@@ -4,7 +4,7 @@
     <p>Los horarios que lo usan se quedarán con horas sin docente. No se puede deshacer.</p>
     <div class="dialogo__pie">
       <button type="button" class="btn btn--linea" data-foco (click)="cancel()">Cancelar</button>
-      <button type="button" class="btn btn--peligro" (click)="confirmDelete()">Eliminar docente</button>
+      <button type="button" class="btn btn--peligro" [disabled]="borrando" (click)="confirmDelete()">Eliminar docente</button>
     </div>
   </div>
 </div>

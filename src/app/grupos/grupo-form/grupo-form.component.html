@@ -15,7 +15,7 @@
       </div>
       <div class="dialogo__pie">
         <button type="button" class="btn btn--linea" (click)="changeVisibility()">Cancelar</button>
-        <button type="submit" class="btn btn--primario">{{ editingGroup ? 'Guardar cambios' : 'Registrar grupo' }}</button>
+        <button type="submit" class="btn btn--primario" [disabled]="guardando">{{ guardando ? 'Guardando…' : editingGroup ? 'Guardar cambios' : 'Registrar grupo' }}</button>
       </div>
     </form>
   </div>

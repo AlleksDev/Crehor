@@ -27,19 +27,28 @@ export class ConfirmarDeleteComponent {
     this.iChange.emit(-1)
   }
 
+  borrando = false
+
+  /** Se cierra al tener respuesta; antes, la lista no se enteraría del cambio */
+  private cerrar(): void {
+    this.iChange.emit(-1);
+    this.visibleChange.emit(false);
+  }
+
   confirmDelete(): void {
+    this.borrando = true;
     this.profServ.delete(this.i).subscribe({
       next: (response) => {
         this.toastService.showSuccess('Profesor eliminado con éxito.');
         const updatedList = this.profesores.filter(p => p.id !== this.i);
         this.profesoresChange.emit(updatedList);
+        this.cerrar();
       },
       error: (error) => {
         this.toastService.showError(mensajeDeError(error, 'Ocurrió un error al intentar eliminar el profesor.'));
+        this.cerrar();
         console.error('Error al eliminar:', error);
       }
     });
-    this.visibleChange.emit(false);
-    this.iChange.emit(-1);
   }
 } 

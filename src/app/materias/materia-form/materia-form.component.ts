@@ -28,6 +28,9 @@ export class MateriaFormComponent implements OnInit {
   @Input() update: boolean = true
   @Output() updateChange = new EventEmitter<boolean>()
 
+  /** El formulario espera la respuesta: si hay un error, conserva lo escrito */
+  guardando = false
+
   constructor(
     private matServ: MateriaService,
     private toastService: ToastService
@@ -73,13 +76,17 @@ export class MateriaFormComponent implements OnInit {
       return 0;
     }
 
+    this.guardando = true;
     if (this.i < 0) {
       this.matServ.add(auxMat).subscribe({
         next: (response) => {
           this.toastService.showSuccess('Materia registrada con éxito.');
           this.updateChange.emit(true);
+          this.iChange.emit(-1);
+          this.visibleChange.emit(false);
         },
         error: (error) => {
+          this.guardando = false;
           this.toastService.showError(mensajeDeError(error, 'Error al registrar la materia.'));
           console.error(error);
         }
@@ -89,15 +96,16 @@ export class MateriaFormComponent implements OnInit {
         next: (response) => {
           this.toastService.showSuccess('Materia actualizada con éxito.');
           this.updateChange.emit(true);
+          this.iChange.emit(-1);
+          this.visibleChange.emit(false);
         },
         error: (error) => {
+          this.guardando = false;
           this.toastService.showError(mensajeDeError(error, 'Error al actualizar la materia.'));
           console.error(error);
         }
       });
     }
-    this.iChange.emit(-1);
-    this.visibleChange.emit(!this.visible);
     return 0;
   }
 }

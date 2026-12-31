@@ -4,7 +4,7 @@
     <p>Los horarios que la usan se quedarán con horas sin materia. No se puede deshacer.</p>
     <div class="dialogo__pie">
       <button type="button" class="btn btn--linea" data-foco (click)="cancel()">Cancelar</button>
-      <button type="button" class="btn btn--peligro" (click)="confirmDelete()">Eliminar materia</button>
+      <button type="button" class="btn btn--peligro" [disabled]="borrando" (click)="confirmDelete()">Eliminar materia</button>
     </div>
   </div>
 </div>

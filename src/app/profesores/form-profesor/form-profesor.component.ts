@@ -29,6 +29,9 @@ export class FormProfesorComponent implements OnInit {
     degree: ''
   }
 
+  /** El formulario espera la respuesta: si hay un error, conserva lo escrito */
+  guardando = false
+
   constructor(
     private profServ: ProfesorService, 
     private espServ: EspecialidadService,
@@ -88,6 +91,7 @@ export class FormProfesorComponent implements OnInit {
         return 0;
       }
 
+      this.guardando = true;
       this.profServ.add(auxProf, this.password).subscribe({
         next: (respuesta) => {
           this.toastService.showSuccess(respuesta.username
@@ -95,9 +99,11 @@ export class FormProfesorComponent implements OnInit {
             : 'Profesor registrado con éxito.');
           this.profesores = [...this.profesores, respuesta];
           this.profesoresChange.emit(this.profesores);
+          this.iChange.emit(-1);
           this.visibleChange.emit(false);
         },
         error: (error) => {
+          this.guardando = false;
           this.toastService.showError(mensajeDeError(error, 'Error al registrar el profesor.'));
           console.error('Error al agregar:', error);
         }
@@ -108,6 +114,7 @@ export class FormProfesorComponent implements OnInit {
         return 0;
       }
 
+      this.guardando = true;
       this.profServ.edit(this.i, auxProf).subscribe({
         next: (response) => {
           this.toastService.showSuccess('Profesor actualizado con éxito.');
@@ -118,15 +125,16 @@ export class FormProfesorComponent implements OnInit {
             this.profesores[this.i] = response;
           }
           this.profesoresChange.emit([...this.profesores]);
+          this.iChange.emit(-1);
           this.visibleChange.emit(false);
         },
         error: (error) => {
+          this.guardando = false;
           this.toastService.showError(mensajeDeError(error, 'Error al actualizar el profesor.'));
           console.error(error);    
         }
       });
     }
-    this.iChange.emit(-1);
     return 0;
   }
 }

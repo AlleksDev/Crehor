@@ -27,18 +27,27 @@ export class ConfirmarDeleteMateriaComponent {
     this.iChange.emit(-1)
   }
 
+  borrando = false
+
+  /** Se cierra al tener respuesta; antes, la lista no se enteraría del cambio */
+  private cerrar(): void {
+    this.iChange.emit(-1);
+    this.visibleChange.emit(false);
+  }
+
   confirmDelete(): void {
+    this.borrando = true;
     this.matServ.delete(this.i).subscribe({
       next: (response) => {
         this.toastService.showSuccess('Materia eliminada con éxito.');
         this.updateChange.emit(true);
+        this.cerrar();
       },
       error: (error) => {
         this.toastService.showError(mensajeDeError(error, 'Ocurrió un error al intentar eliminar la materia.'));
+        this.cerrar();
         console.error('Error al eliminar materia:', error);
       }
     });
-    this.iChange.emit(-1);
-    this.visibleChange.emit(false);
   }
 } 

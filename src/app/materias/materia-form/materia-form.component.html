@@ -31,7 +31,7 @@
       </div>
       <div class="dialogo__pie">
         <button type="button" class="btn btn--linea" (click)="changeVisibility()">Cancelar</button>
-        <button type="submit" class="btn btn--primario">{{ i < 0 ? 'Registrar materia' : 'Guardar cambios' }}</button>
+        <button type="submit" class="btn btn--primario" [disabled]="guardando">{{ guardando ? 'Guardando…' : i < 0 ? 'Registrar materia' : 'Guardar cambios' }}</button>
       </div>
     </form>
   </div>
